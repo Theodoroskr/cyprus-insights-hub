@@ -18,6 +18,7 @@ import {
   type SitemapEntry,
 } from "../src/lib/sitemap";
 import { indexableCompanies } from "./indexableCompanies";
+import { articlePath } from "../src/lib/articleUrl";
 
 function readEnv(): Record<string, string> {
   const env: Record<string, string> = {};
@@ -103,7 +104,7 @@ async function main() {
         priority: "0.7",
       })),
     ...articles.map((a) => ({
-      path: `/article/${a.id}`,
+      path: articlePath(a.id, a.title),
       lastmod: dateOnly(a.published_at),
       changefreq: "monthly" as const,
       priority: "0.6",
@@ -152,7 +153,7 @@ async function main() {
   );
 
   // Stories are stored in English (Greek sources are translated), so language is "en".
-  const fresh = recentNews(articles).map((a) => ({ path: `/article/${a.id}`, title: a.title, publishedAt: a.published_at!, language: "en" }));
+  const fresh = recentNews(articles).map((a) => ({ path: articlePath(a.id, a.title), title: a.title, publishedAt: a.published_at!, language: "en" }));
   writeFileSync(resolve("public/news-sitemap.xml"), buildNewsSitemap(fresh));
   console.log(`news sitemap written: ${fresh.length} stories from the last 48 hours`);
 
