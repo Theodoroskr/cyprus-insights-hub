@@ -73,10 +73,10 @@ export default function EconomyPage() {
   const labour = useMemo(() => pivot(["unemployment_rate", "youth_unemployment_rate"]), [rows, fromDate]);
 
   const kpis = [
-    { l: `Inflation (national CPI), ${infl ? prettyPeriod(infl.period_label) : ""}`, v: pct(infl?.value), d: pp(infl?.value, infl?.prev?.value), s: "CYSTAT Consumer Price Index vs same month last year. Differs from the EU-harmonised HICP below" },
-    { l: `Real GDP growth, ${gdp ? prettyPeriod(gdp.period_label) : ""}`, v: pct(gdp?.value), d: null, s: `vs same quarter last year · ${pct(gdpQ?.value)} vs previous quarter` },
-    { l: `Unemployment rate, ${unemp ? prettyPeriod(unemp.period_label) : ""}`, v: pct(unemp?.value, false), d: pp(unemp?.value, unemp?.yearAgo?.value), s: "Labour Force Survey, ages 15+" },
-    { l: `Youth unemployment, ${youth ? prettyPeriod(youth.period_label) : ""}`, v: pct(youth?.value, false), d: pp(youth?.value, youth?.yearAgo?.value), s: "ages 15–24" },
+    { l: `Inflation (national CPI), ${infl ? prettyPeriod(infl.period_label) : ""}`, v: pct(infl?.value), d: pp(infl?.value, infl?.prev?.value), s: "CYSTAT Consumer Price Index vs same month last year. Differs from the EU-harmonised HICP below", e: "How much more a basket of everyday goods costs than the same month last year. When it rises, money buys less." },
+    { l: `Real GDP growth, ${gdp ? prettyPeriod(gdp.period_label) : ""}`, v: pct(gdp?.value), d: null, s: `vs same quarter last year · ${pct(gdpQ?.value)} vs previous quarter`, e: "Growth in what the economy produces once price rises are removed — the usual measure of whether the economy is expanding." },
+    { l: `Unemployment rate, ${unemp ? prettyPeriod(unemp.period_label) : ""}`, v: pct(unemp?.value, false), d: pp(unemp?.value, unemp?.yearAgo?.value), s: "Labour Force Survey, ages 15+", e: "People aged 15+ without work who are actively looking, as a share of everyone working or looking." },
+    { l: `Youth unemployment, ${youth ? prettyPeriod(youth.period_label) : ""}`, v: pct(youth?.value, false), d: pp(youth?.value, youth?.yearAgo?.value), s: "ages 15–24", e: "The same measure for people aged 15–24. It usually sits above the overall rate." },
   ];
   const chart = (data: Record<string, unknown>[], codes: string[], zero = false) => (
     <ResponsiveContainer>
@@ -121,6 +121,7 @@ export default function EconomyPage() {
                 <Card key={k.l}><CardContent className="p-4 space-y-1">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{k.l}</p>
                   <p className="text-2xl font-semibold font-serif">{k.v}</p>
+                  <p className="text-xs text-muted-foreground leading-snug">{k.e}</p>
                   <p className="text-xs text-muted-foreground">{k.d != null && <span className="font-medium text-foreground">{k.d > 0 ? "+" : ""}{k.d.toFixed(1)} pts · </span>}{k.s}</p>
                   <p className="text-[10px] text-muted-foreground">CYSTAT</p>
                 </CardContent></Card>
