@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginModal } from "@/components/auth/LoginModal";
 import { AnswerChart } from "@/components/barometer/AnswerChart";
+import { CyprusInNumbers } from "@/components/barometer/CyprusInNumbers";
 import { BAROMETER_PATH, T, fmtDate, type Answer, type Lang } from "@/lib/barometer";
 
 export default function PublicOpinionBarometerPage() {
@@ -64,6 +65,8 @@ export default function PublicOpinionBarometerPage() {
             <Link to="/economy" className="text-primary underline font-semibold">{t.econ} →</Link>
           </CardContent></Card>
         )}
+
+        <CyprusInNumbers lang={lang} />
 
         {s && (
           <>
