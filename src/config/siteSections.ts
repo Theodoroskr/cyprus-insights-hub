@@ -22,6 +22,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "FinTech", href: "/fintech" },
   { label: "RegTech", href: "/regtech" },
   { label: "Energy", href: "/energy" },
+  { label: "Academy", href: "/financial-literacy/academy" },
 ];
 
 export const MENU_SECTIONS: { title: string; links: NavLink[] }[] = [
