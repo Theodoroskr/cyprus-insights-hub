@@ -449,6 +449,13 @@
       "when": 1795976620994,
       "tag": "0063_academy_progress_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795981651875,
+      "tag": "0064_academy_certificate_quiz",
+      "breakpoints": true
     }
   ]
 }

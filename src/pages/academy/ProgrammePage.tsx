@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FinLitNav } from "@/components/finlit/FinLitNav";
 import { AcademyCrumbs, LangSwitch } from "@/components/academy/AcademyChrome";
+import { QuizDialog } from "@/components/academy/QuizDialog";
 import { LEVEL_LABEL, T, pick, useAcademyLang, type Lesson, type Programme } from "@/lib/academy";
 import { SITE_URL } from "@/lib/seo";
 
@@ -38,6 +39,7 @@ export default function ProgrammePage() {
   const certs = useMyCertificates();
   const qc = useQueryClient(); const navigate = useNavigate();
   const [issuing, setIssuing] = useState(false);
+  const [quizOpen, setQuizOpen] = useState(false);
   const allLessons = q.data?.lessons ?? [];
   const doneCount = allLessons.filter((x) => progress.done.has(x.id)).length;
   const cert = p ? (certs.data ?? []).find((c) => c.programme_id === p.id) : undefined;
@@ -45,7 +47,7 @@ export default function ProgrammePage() {
     setIssuing(true);
     const { data, error } = await supabase.rpc("issue_academy_certificate", { _programme_id: p!.id });
     setIssuing(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { if (/quiz/i.test(error.message)) setQuizOpen(true); else toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["academy-my-certificates"] });
     navigate(certificatePath(data as string));
   };
@@ -77,7 +79,7 @@ export default function ProgrammePage() {
           {hasAccess && allLessons.length > 0 && <section className="rounded-lg border bg-muted/40 p-4 space-y-3" aria-label={lang === "el" ? "Πρόοδος" : "Your progress"}>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-medium">{doneCount} / {allLessons.length} {lang === "el" ? "μαθήματα ολοκληρώθηκαν" : "lessons done"}</span>
               {cert ? <Button asChild size="sm"><Link to={certificatePath(cert.code)}><Award className="h-4 w-4 mr-1.5" aria-hidden />{lang === "el" ? "Δείτε και μοιραστείτε τη βεβαίωση" : "View & share certificate"}</Link></Button>
-                : doneCount === allLessons.length ? <Button size="sm" onClick={issue} disabled={issuing}><Award className="h-4 w-4 mr-1.5" aria-hidden />{lang === "el" ? "Λάβετε τη βεβαίωσή σας" : "Get your certificate"}</Button>
+                : doneCount === allLessons.length ? <Button size="sm" onClick={() => setQuizOpen(true)} disabled={issuing}><Award className="h-4 w-4 mr-1.5" aria-hidden />{lang === "el" ? "Λάβετε τη βεβαίωσή σας" : "Get your certificate"}</Button>
                 : <span className="text-muted-foreground">{lang === "el" ? "Ολοκληρώστε όλα τα μαθήματα για βεβαίωση που μπορείτε να μοιραστείτε." : "Finish every lesson to get a certificate you can share."}</span>}</div>
             <div className="h-2 rounded-full bg-muted overflow-hidden" aria-hidden><div className="h-full bg-primary" style={{ width: `${(doneCount / allLessons.length) * 100}%` }} /></div>
           </section>}
@@ -93,6 +95,7 @@ export default function ProgrammePage() {
               ))}
             </ol>
           </section>
+          <QuizDialog open={quizOpen} onOpenChange={setQuizOpen} programmeId={p.id} programmeSlug={p.slug} lang={lang} onPassed={issue} />
           {q.data!.lessons[0] && <Button asChild size="lg"><Link to={`/financial-literacy/academy/${p.slug}/${q.data!.lessons[0].slug}`}>{T.start[lang]}</Link></Button>}
         </>}
       </main>

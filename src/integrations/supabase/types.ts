@@ -265,6 +265,83 @@ export type Database = {
         }
         Relationships: []
       }
+      academy_quiz_passes: {
+        Row: {
+          passed_at: string
+          programme_id: string
+          user_id: string
+        }
+        Insert: {
+          passed_at?: string
+          programme_id: string
+          user_id: string
+        }
+        Update: {
+          passed_at?: string
+          programme_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_quiz_passes_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "academy_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_quiz_questions: {
+        Row: {
+          correct_index: number
+          id: string
+          lesson_id: string | null
+          options_el: Json
+          options_en: Json
+          programme_id: string
+          question_el: string
+          question_en: string
+          sort_order: number
+        }
+        Insert: {
+          correct_index: number
+          id?: string
+          lesson_id?: string | null
+          options_el: Json
+          options_en: Json
+          programme_id: string
+          question_el: string
+          question_en: string
+          sort_order: number
+        }
+        Update: {
+          correct_index?: number
+          id?: string
+          lesson_id?: string | null
+          options_el?: Json
+          options_en?: Json
+          programme_id?: string
+          question_el?: string
+          question_en?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_quiz_questions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "academy_lessons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "academy_quiz_questions_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "academy_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcement_sources: {
         Row: {
           auto_publish: boolean
@@ -7032,6 +7109,17 @@ export type Database = {
           view_count: number
         }[]
       }
+      get_programme_quiz: {
+        Args: { _programme_id: string }
+        Returns: {
+          lesson_slug: string
+          options_el: Json
+          options_en: Json
+          question_el: string
+          question_en: string
+          sort_order: number
+        }[]
+      }
       get_public_open_data_sources: {
         Args: never
         Returns: {
@@ -7111,6 +7199,10 @@ export type Database = {
       }
       normalize_company_name: { Args: { _name: string }; Returns: string }
       publish_cpi_edition: { Args: { _year: number }; Returns: undefined }
+      submit_academy_quiz: {
+        Args: { _answers: number[]; _programme_id: string }
+        Returns: number[]
+      }
       track_banner: { Args: { _id: string; _kind: string }; Returns: undefined }
     }
     Enums: {
