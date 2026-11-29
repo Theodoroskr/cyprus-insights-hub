@@ -14,6 +14,70 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_certificates: {
+        Row: {
+          code: string
+          company: string | null
+          display_name: string
+          id: string
+          issued_at: string
+          programme_id: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          company?: string | null
+          display_name: string
+          id?: string
+          issued_at?: string
+          programme_id: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          company?: string | null
+          display_name?: string
+          id?: string
+          issued_at?: string
+          programme_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_certificates_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "academy_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_lesson_progress: {
+        Row: {
+          completed_at: string
+          lesson_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          lesson_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          lesson_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_lesson_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "academy_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_lesson_revisions: {
         Row: {
           changed_by: string | null
@@ -6921,6 +6985,20 @@ export type Database = {
         Args: { city: string; company_name: string }
         Returns: string
       }
+      get_certificate: {
+        Args: { _code: string }
+        Returns: {
+          code: string
+          company: string
+          display_name: string
+          issued_at: string
+          lessons: number
+          minutes: number
+          programme_slug: string
+          title_el: string
+          title_en: string
+        }[]
+      }
       get_funding_preview: {
         Args: never
         Returns: {
@@ -7015,6 +7093,10 @@ export type Database = {
       }
       is_company_email: { Args: { _email: string }; Returns: boolean }
       is_venue_rep: { Args: { _listing: string }; Returns: boolean }
+      issue_academy_certificate: {
+        Args: { _programme_id: string }
+        Returns: string
+      }
       merge_compliance_items: {
         Args: { _dup: string; _keep: string }
         Returns: undefined

@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { STATIC_ENTRIES } from "../src/lib/sitemap";
-import { buildPageHtml, companyHead, lessonHead, programmeHead, sectionHead, type PageHead } from "../src/lib/pageHeads";
+import { buildPageHtml, companyHead, lessonHead, programmeHead, certificateShareHead, sectionHead, type PageHead } from "../src/lib/pageHeads";
 import { indexableCompanies } from "./indexableCompanies";
 
 function readEnv(): Record<string, string> {
@@ -73,6 +73,7 @@ async function main() {
     const ls = lessons.filter((l) => l.programme_id === p.id);
     for (const l of ls) write(template, lessonHead(p, l));
     write(template, programmeHead(p, ls));
+    write(template, certificateShareHead(p));
   }
   console.log(`page heads: wrote ${written} pages`);
 }

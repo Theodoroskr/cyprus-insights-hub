@@ -36,6 +36,12 @@ export function programmeHead(p: { slug: string; title_en: string; summary_en: s
   return { path: `/financial-literacy/academy/${p.slug}`, title: `${plainText(p.title_en, 80)} — Free Course | Financial Literacy Academy`, description: plainText(p.summary_en, 200),
     bodyHtml: `<main><h1>${esc(p.title_en)}</h1><p>${esc(p.summary_en)}</p><ol>${lessons.map((l) => `<li><a href="/financial-literacy/academy/${p.slug}/${l.slug}">${esc(l.title_en)}</a></li>`).join("")}</ol></main>` };
 }
+/** Share page for a programme's certificates: what social networks show when someone shares their certificate. */
+export function certificateShareHead(p: { slug: string; title_en: string }): PageHead {
+  return { path: `/financial-literacy/academy/certificate/share/${p.slug}`, title: `Certificate of completion: ${plainText(p.title_en, 80)} — BusinessHub Academy`,
+    description: `Completed "${plainText(p.title_en, 80)}" at the BusinessHub Academy — free short courses for business owners and teams.`, image: `${SITE}/images/academy-certificate-share.png`,
+    bodyHtml: `<main><h1>Certificate of completion: ${esc(p.title_en)}</h1><p><a href="/financial-literacy/academy/${p.slug}">Start this free programme</a></p></main>` };
+}
 
 const D = (path: string, title: string, description: string): [string, { title: string; description: string }] => [path, { title, description }];
 

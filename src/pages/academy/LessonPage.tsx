@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowLeft, ArrowRight, Clock, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Info } from "lucide-react";
+import { useAcademyProgress } from "@/hooks/useAcademyProgress";
 import { supabase } from "@/integrations/supabase/client";
 import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
@@ -41,6 +42,8 @@ export default function LessonPage() {
   const l = lessons[idx]; const p = q.data?.p;
   const prev = lessons[idx - 1]; const next = lessons[idx + 1];
   const { hasAccess } = useCompanyAccess();
+  const progress = useAcademyProgress();
+  const isDone = !!l && progress.done.has(l.id);
   const { user } = useAuth();
   const body = useQuery({
     queryKey: ["academy-lesson-body", l?.id, user?.id],
@@ -91,6 +94,11 @@ export default function LessonPage() {
           {full && l.calculator && CALCS.includes(l.calculator as CalculatorKey) && <><Calculators only={l.calculator as CalculatorKey} /><p className="text-sm"><Link to="/financial-literacy/calculators" className="underline">{lang === "el" ? "Όλοι οι υπολογιστές" : "See all calculators"}</Link></p></>}
           <LessonStats codes={l.stat_codes ?? []} title={T.official[lang]} />
           {l.resource_url && <p className="text-sm"><a className="underline" href={l.resource_url} target="_blank" rel="noopener noreferrer">{lang === "el" ? "Υποστηρικτικό υλικό" : "Supporting resource"}</a></p>}
+          {full && hasAccess && <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 p-4">
+            <Button variant={isDone ? "secondary" : "default"} disabled={progress.toggle.isPending} onClick={() => progress.toggle.mutate({ lessonId: l.id, done: !isDone })}>
+              <CheckCircle2 className="h-4 w-4 mr-1.5" aria-hidden />{isDone ? (lang === "el" ? "Ολοκληρώθηκε ✓" : "Completed ✓") : (lang === "el" ? "Σήμανση ως ολοκληρωμένο" : "Mark lesson complete")}</Button>
+            <span className="text-sm text-muted-foreground">{lessons.filter((x) => progress.done.has(x.id)).length} / {lessons.length} {lang === "el" ? "μαθήματα ολοκληρώθηκαν" : "lessons done"} · <Link className="underline" to={`/financial-literacy/academy/${p.slug}`}>{lang === "el" ? "Η βεβαίωσή σας" : "Your certificate"}</Link></span>
+          </div>}
           <nav className="flex justify-between gap-3 pt-4 border-t" aria-label="Lesson navigation">
             {prev ? <Button asChild variant="outline"><Link to={`/financial-literacy/academy/${p.slug}/${prev.slug}`}><ArrowLeft className="h-4 w-4 mr-1" />{T.prev[lang]}</Link></Button> : <span />}
             {next ? <Button asChild><Link to={`/financial-literacy/academy/${p.slug}/${next.slug}`}>{T.next[lang]}<ArrowRight className="h-4 w-4 ml-1" /></Link></Button>

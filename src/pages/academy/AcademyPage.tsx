@@ -14,6 +14,9 @@ import { LessonStats } from "@/components/academy/LessonStats";
 import { LEVEL_LABEL, T, pick, useAcademyLang, type Lesson, type Programme } from "@/lib/academy";
 import { SITE_URL } from "@/lib/seo";
 import heroImg from "@/assets/academy/tools-hero.jpg";
+import { Award } from "lucide-react";
+import { useMyCertificates } from "@/hooks/useAcademyProgress";
+import { certificatePath } from "@/lib/certificate";
 
 export default function AcademyPage() {
   const [lang, setLang] = useAcademyLang();
@@ -29,6 +32,7 @@ export default function AcademyPage() {
     },
   });
   const programmes = q.data?.programmes ?? [];
+  const certs = useMyCertificates();
   const levels = ["beginner", "intermediate", "advanced"].filter((lv) => programmes.some((p) => p.level === lv));
   return (
     <div className="min-h-screen bg-background">
@@ -59,6 +63,11 @@ export default function AcademyPage() {
             : "Original BusinessHub educational content. Not financial advice and not a professional qualification."}</p>
         </div><img src={heroImg} alt="Business owner reviewing finance charts" width={1536} height={768} className="hidden md:block md:col-span-2 h-full w-full object-cover" /></header>
 
+        {(certs.data ?? []).length > 0 && <section className="space-y-2" aria-labelledby="my-certs">
+          <h2 id="my-certs" className="text-2xl font-serif font-semibold">{lang === "el" ? "Οι βεβαιώσεις μου" : "My certificates"}</h2>
+          <ul className="flex flex-wrap gap-2">{certs.data!.map((c) => { const pr = programmes.find((x) => x.id === c.programme_id);
+            return <li key={c.code}><Link to={certificatePath(c.code)} className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted/50"><Award className="h-4 w-4 text-primary" aria-hidden />{pr ? pick(pr, "title", lang) : c.code}</Link></li>; })}</ul>
+        </section>}
         {q.isLoading ? <p className="text-muted-foreground">Loading…</p> : !programmes.length ? (
           <Card><CardContent className="p-6 text-muted-foreground">{T.empty[lang]}</CardContent></Card>
         ) : levels.map((lv) => (

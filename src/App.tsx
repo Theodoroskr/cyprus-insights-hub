@@ -80,6 +80,8 @@ const FLMethodologyPage = lazy(() => import("./pages/finlit/FinLitModules").then
 const AcademyPage = lazy(() => import("./pages/academy/AcademyPage"));
 const AcademyProgrammePage = lazy(() => import("./pages/academy/ProgrammePage"));
 const AcademyLessonPage = lazy(() => import("./pages/academy/LessonPage"));
+const AcademyCertificatePage = lazy(() => import("./pages/academy/CertificatePage"));
+const AcademyCertificateSharePage = lazy(() => import("./pages/academy/CertificateSharePage"));
 const SMEToolsPage = lazy(() => import("./pages/SMEToolsPage"));
 const MastercardIntelligencePage = lazy(() => import("./pages/MastercardIntelligencePage"));
 const SpendingPulsePage = lazy(() => import("./pages/SpendingPulsePage"));
@@ -216,6 +218,8 @@ const App = () => (
                   <Route path="/financial-literacy/campaigns" element={<FLCampaignsPage />} />
                   <Route path="/financial-literacy/methodology" element={<FLMethodologyPage />} />
                   <Route path="/financial-literacy/academy" element={<AcademyPage />} />
+                  <Route path="/financial-literacy/academy/certificate/share/:programme" element={<AcademyCertificateSharePage />} />
+                  <Route path="/financial-literacy/academy/certificate/:code" element={<AcademyCertificatePage />} />
                   <Route path="/financial-literacy/academy/:programme" element={<AcademyProgrammePage />} />
                   <Route path="/financial-literacy/academy/:programme/:lesson" element={<AcademyLessonPage />} />
                   <Route path="/intelligence/mastercard" element={<MastercardIntelligencePage />} />
