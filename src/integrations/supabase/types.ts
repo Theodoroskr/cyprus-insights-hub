@@ -638,6 +638,140 @@ export type Database = {
         }
         Relationships: []
       }
+      barometer_questions: {
+        Row: {
+          answers: Json
+          base: number | null
+          created_at: string
+          id: string
+          is_public_chart: boolean
+          question_el: string
+          question_en: string
+          sort_order: number
+          survey_id: string
+        }
+        Insert: {
+          answers?: Json
+          base?: number | null
+          created_at?: string
+          id?: string
+          is_public_chart?: boolean
+          question_el?: string
+          question_en?: string
+          sort_order?: number
+          survey_id: string
+        }
+        Update: {
+          answers?: Json
+          base?: number | null
+          created_at?: string
+          id?: string
+          is_public_chart?: boolean
+          question_el?: string
+          question_en?: string
+          sort_order?: number
+          survey_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barometer_questions_survey_id_fkey"
+            columns: ["survey_id"]
+            isOneToOne: false
+            referencedRelation: "barometer_surveys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barometer_surveys: {
+        Row: {
+          created_at: string
+          fieldwork_end: string | null
+          fieldwork_start: string | null
+          headline_el: string | null
+          headline_en: string | null
+          id: string
+          limitations_el: string | null
+          limitations_en: string | null
+          method_el: string | null
+          method_en: string | null
+          methodology_el: string | null
+          methodology_en: string | null
+          published_at: string | null
+          recruitment_source: string | null
+          report_el: string | null
+          report_en: string | null
+          report_path: string | null
+          research_credit: string
+          responses: number | null
+          results_verified: boolean
+          slug: string
+          status: string
+          summary_el: string | null
+          summary_en: string | null
+          title_el: string
+          title_en: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          fieldwork_end?: string | null
+          fieldwork_start?: string | null
+          headline_el?: string | null
+          headline_en?: string | null
+          id?: string
+          limitations_el?: string | null
+          limitations_en?: string | null
+          method_el?: string | null
+          method_en?: string | null
+          methodology_el?: string | null
+          methodology_en?: string | null
+          published_at?: string | null
+          recruitment_source?: string | null
+          report_el?: string | null
+          report_en?: string | null
+          report_path?: string | null
+          research_credit?: string
+          responses?: number | null
+          results_verified?: boolean
+          slug: string
+          status?: string
+          summary_el?: string | null
+          summary_en?: string | null
+          title_el?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          fieldwork_end?: string | null
+          fieldwork_start?: string | null
+          headline_el?: string | null
+          headline_en?: string | null
+          id?: string
+          limitations_el?: string | null
+          limitations_en?: string | null
+          method_el?: string | null
+          method_en?: string | null
+          methodology_el?: string | null
+          methodology_en?: string | null
+          published_at?: string | null
+          recruitment_source?: string | null
+          report_el?: string | null
+          report_en?: string | null
+          report_path?: string | null
+          research_credit?: string
+          responses?: number | null
+          results_verified?: boolean
+          slug?: string
+          status?: string
+          summary_el?: string | null
+          summary_en?: string | null
+          title_el?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cna_articles: {
         Row: {
           body_el: string | null
@@ -7061,6 +7195,31 @@ export type Database = {
       generate_company_slug: {
         Args: { city: string; company_name: string }
         Returns: string
+      }
+      get_barometer_public: {
+        Args: never
+        Returns: {
+          chart: Json
+          fieldwork_end: string
+          fieldwork_start: string
+          headline_el: string
+          headline_en: string
+          limitations_el: string
+          limitations_en: string
+          method_el: string
+          method_en: string
+          methodology_el: string
+          methodology_en: string
+          published_at: string
+          recruitment_source: string
+          research_credit: string
+          responses: number
+          slug: string
+          summary_el: string
+          summary_en: string
+          title_el: string
+          title_en: string
+        }[]
       }
       get_certificate: {
         Args: { _code: string }

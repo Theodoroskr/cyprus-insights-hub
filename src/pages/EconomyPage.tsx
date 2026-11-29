@@ -157,6 +157,11 @@ export default function EconomyPage() {
 
         <EurostatSection />
 
+        <Link to="/public-opinion-barometer" className="block border p-4 hover:bg-muted/40">
+          <span className="font-semibold">Business Hub Public Opinion Barometer →</span>
+          <span className="block text-sm text-muted-foreground">What people in Cyprus say about the cost of living, housing and access to benefits.</span>
+        </Link>
+
         <InfocreditCta placement="economy" interest="Economic Research" />
 
         <footer className="border-t pt-4 text-xs text-muted-foreground space-y-1">

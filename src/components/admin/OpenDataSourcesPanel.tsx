@@ -1,4 +1,5 @@
 import { FinLitFindingsPanel } from "@/components/admin/FinLitFindingsPanel";
+import { BarometerPanel } from "@/components/admin/BarometerPanel";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -121,6 +122,8 @@ export function OpenDataSourcesPanel() {
       <EurostatAdminPanel />
 
       <FinLitFindingsPanel />
+
+      <BarometerPanel />
 
       <h3 className="font-semibold pt-2">Real Estate imports</h3>
       <RealEstatePanel />

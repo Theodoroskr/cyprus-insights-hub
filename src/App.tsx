@@ -67,6 +67,7 @@ const NicosiaCountrysidePage = lazy(() => import("./pages/NicosiaCountrysidePage
 const ConferenceVenuesPage = lazy(() => import("./pages/ConferenceVenuesPage"));
 const MyVenuesPage = lazy(() => import("./pages/MyVenuesPage"));
 const EconomyPage = lazy(() => import("./pages/EconomyPage"));
+const PublicOpinionBarometerPage = lazy(() => import("./pages/PublicOpinionBarometerPage"));
 const MastercardDemoPage = lazy(() => import("./pages/demo/MastercardDemoPage"));
 const FinancialLiteracyPage = lazy(() => import("./pages/FinancialLiteracyPage"));
 const FLObservatoryPage = lazy(() => import("./pages/finlit/FinLitModules").then((m) => ({ default: m.ObservatoryPage })));
@@ -206,6 +207,7 @@ const App = () => (
                   <Route path="/explore/my-venues" element={<MyVenuesPage />} />
                   <Route path="/explore/:destination" element={<ExploreDestinationPage />} />
                   <Route path="/economy" element={<EconomyPage />} />
+                  <Route path="/public-opinion-barometer" element={<PublicOpinionBarometerPage />} />
                   <Route path="/rankings" element={<RankingsPage />} />
                   <Route path="/demo/mastercard-financial-confidence" element={<MastercardDemoPage />} />
                   <Route path="/financial-literacy" element={<FinancialLiteracyPage />} />
