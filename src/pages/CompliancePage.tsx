@@ -81,7 +81,7 @@ export default function CompliancePage() {
               <CountryRiskTable />
               <p className="text-xs text-muted-foreground mt-3">
                 {lang === "el" ? "Για τις επίσημες λίστες της FATF δείτε " : "For the official FATF lists see "}
-                <Link to="/compliance/sanctions?view=fatf" className="text-secondary underline">{ct("FATF Country Risk", lang)}</Link>.
+                <Link to="/compliance/sanctions?view=fatf" className="text-secondary underline">{ct("FATF Country Risk", lang)}</Link>{lang === "el" ? ". Πλήρη προφίλ για κάθε χώρα: " : ". Full profiles for every country: "}<Link to="/compliance/country-risk" className="text-secondary underline">{lang === "el" ? "Προφίλ κινδύνου χωρών" : "Country risk profiles"}</Link>.
               </p>
             </div>
           </section>

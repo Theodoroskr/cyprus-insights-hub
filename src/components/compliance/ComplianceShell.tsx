@@ -11,6 +11,7 @@ export const COMPLIANCE_SECTIONS = [
   { to: "/compliance", label: "Overview", end: true },
   { to: "/compliance/regulatory-updates", label: "Regulatory Updates" },
   { to: "/compliance/sanctions", label: "Sanctions & Country Risk" },
+  { to: "/compliance/country-risk", label: "Country Risk Profiles" },
   { to: "/compliance/deadlines", label: "Deadlines & Consultations" },
   { to: "/compliance/guidance", label: "Guidance & Resources" },
 ];

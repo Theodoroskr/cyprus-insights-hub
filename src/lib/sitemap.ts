@@ -32,6 +32,7 @@ export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/explore/news", changefreq: "daily", priority: "0.7" },
   { path: "/compliance/regulatory-updates", changefreq: "daily", priority: "0.7" },
   { path: "/compliance/sanctions", changefreq: "daily", priority: "0.7" },
+  { path: "/compliance/country-risk", changefreq: "weekly", priority: "0.7" },
   { path: "/compliance/deadlines", changefreq: "daily", priority: "0.7" },
   { path: "/compliance/guidance", changefreq: "monthly", priority: "0.5" },
   { path: "/regtech", changefreq: "weekly", priority: "0.8" },

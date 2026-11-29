@@ -40,6 +40,7 @@ import { DataPostsCard } from "@/components/admin/DataPostsCard";
 import { CompliancePostsCard } from "@/components/admin/CompliancePostsCard";
 import { AnnouncementsPanel } from "@/components/admin/AnnouncementsPanel";
 import { CompliancePanel } from "@/components/admin/CompliancePanel";
+import { CountryRiskPillarsPanel } from "@/components/admin/CountryRiskPillarsPanel";
 import { TourismPanel } from "@/components/admin/TourismPanel";
 import { FundingPanel } from "@/components/admin/FundingPanel";
 import { VenuesPanel } from "@/components/admin/VenuesPanel";
@@ -756,7 +757,7 @@ const EditorialDashboard = () => {
         ) : activePanel === "announcements" ? (
           <AnnouncementsPanel />
         ) : activePanel === "compliance" ? (
-          <CompliancePanel />
+          <><CompliancePanel /><CountryRiskPillarsPanel /></>
         ) : activePanel === "tourism" ? (
           <TourismPanel />
         ) : activePanel === "funding" ? (

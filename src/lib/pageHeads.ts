@@ -53,6 +53,7 @@ export const SECTION_HEADS: Record<string, { title: string; description: string 
   D("/compliance", "ComplianceHub — Cyprus AML, Sanctions & Regulatory Compliance", "Cyprus compliance news, AML and sanctions alerts, a regulatory calendar and practical guidance for compliance officers."),
   D("/compliance/regulatory-updates", "Cyprus Regulatory Updates — ComplianceHub", "Circulars, directives and announcements from Cyprus and EU regulators, each linked to the official document."),
   D("/compliance/sanctions", "Sanctions Updates for Cyprus Firms — ComplianceHub", "EU, UN and national sanctions changes relevant to Cyprus obliged entities."),
+  D("/compliance/country-risk", "Country Risk Profiles — FATF, EU High-Risk, Sanctions, Basel AML, CPI", "Free country risk profiles for AML and KYC teams: FATF lists, EU high-risk third countries, sanctions programmes, Basel AML Index and CPI scores."),
   D("/compliance/deadlines", "Cyprus Compliance Deadlines — ComplianceHub", "Upcoming regulatory reporting and compliance deadlines for Cyprus firms."),
   D("/compliance/guidance", "Cyprus Compliance Guidance — ComplianceHub", "Official guidance and practical notes for Cyprus compliance officers."),
   D("/regtech", "RegTechHub — DORA, Cyber & RegTech in Cyprus", "DORA readiness, the RegTech vendor landscape, cyber and ICT risk for Cyprus regulated firms."),

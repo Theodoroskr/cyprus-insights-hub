@@ -1,3 +1,4 @@
+import { countryRiskPath } from "../src/lib/countryRisk";
 // Runs before `vite build` (prebuild hook); writes public/sitemap.xml (index)
 // and public/sitemaps/*.xml so every sitemap URL lives on the site's own domain.
 // If the database can't be reached, the existing files are left untouched.
@@ -94,8 +95,10 @@ async function main() {
     fetchAll<{ id: string; slug: string; status: string; publish_at: string | null; updated_at: string | null }>("academy_programmes", "select=id,slug,status,publish_at,updated_at&order=sort_order.asc").catch(() => []),
     fetchAll<{ programme_id: string; slug: string; status: string; publish_at: string | null; updated_at: string | null }>("academy_lessons", "select=programme_id,slug,status,publish_at,updated_at&order=sort_order.asc").catch(() => []),
   ]);
+  const cpiCountries = await fetchAll<{ country_name: string }>("cpi_results", "select=country_name&status=eq.published&order=country_name.asc").catch(() => []);
   const staticEntries: SitemapEntry[] = [
     ...STATIC_ENTRIES,
+    ...[...new Set(cpiCountries.map((c) => c.country_name))].map((n) => ({ path: countryRiskPath(n), changefreq: "weekly" as const, priority: "0.6" })),
     ...academyEntries(acProgs, acLessons),
     ...resources.map((r) => ({ path: `/resources/${encodeURIComponent(r.slug)}`, changefreq: "monthly" as const, priority: "0.6" })),
   ];

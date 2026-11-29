@@ -1895,6 +1895,81 @@ export type Database = {
           },
         ]
       }
+      country_risk_alerts: {
+        Row: {
+          briefing_opt_in: boolean
+          country_iso3: string
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          briefing_opt_in?: boolean
+          country_iso3: string
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          briefing_opt_in?: boolean
+          country_iso3?: string
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      country_risk_pillars: {
+        Row: {
+          basel_edition: string | null
+          basel_rank: number | null
+          basel_score: number | null
+          basel_source_url: string | null
+          basel_total: number | null
+          country_iso3: string
+          eu_as_of: string | null
+          eu_high_risk: boolean | null
+          eu_source_url: string | null
+          sanctions_as_of: string | null
+          sanctions_level: string | null
+          sanctions_programmes: string[]
+          sanctions_source_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          basel_edition?: string | null
+          basel_rank?: number | null
+          basel_score?: number | null
+          basel_source_url?: string | null
+          basel_total?: number | null
+          country_iso3: string
+          eu_as_of?: string | null
+          eu_high_risk?: boolean | null
+          eu_source_url?: string | null
+          sanctions_as_of?: string | null
+          sanctions_level?: string | null
+          sanctions_programmes?: string[]
+          sanctions_source_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          basel_edition?: string | null
+          basel_rank?: number | null
+          basel_score?: number | null
+          basel_source_url?: string | null
+          basel_total?: number | null
+          country_iso3?: string
+          eu_as_of?: string | null
+          eu_high_risk?: boolean | null
+          eu_source_url?: string | null
+          sanctions_as_of?: string | null
+          sanctions_level?: string | null
+          sanctions_programmes?: string[]
+          sanctions_source_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       country_risk_scores: {
         Row: {
           country_code: string
