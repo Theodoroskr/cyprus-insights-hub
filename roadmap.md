@@ -93,3 +93,8 @@
 - [x] Select-and-publish / reject buttons in Review & records
 - [ ] MOKAS: reader ready, waits for law.gov.cy to fix its expired security certificate
 - [ ] Sanctions backlog (NSIU 87, Council of the EU 34): waiting for owner's choice
+
+## Public Academy launch (Nov 29)
+- [x] Save bilingual public previews for every lesson and publish the six programmes
+- [x] Verify signed-out visitors can browse programmes and read lesson previews
+- [x] Verify full lesson bodies remain behind confirmed company-email registration
