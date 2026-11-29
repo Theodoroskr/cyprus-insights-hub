@@ -470,6 +470,13 @@
       "when": 1795984705621,
       "tag": "0066_country_risk_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1795984963844,
+      "tag": "0067_tighten_country_risk_alerts_insert",
+      "breakpoints": true
     }
   ]
 }
