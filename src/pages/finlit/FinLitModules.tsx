@@ -7,6 +7,7 @@ import { FinLitLayout } from "@/components/finlit/FinLitLayout";
 import { SurveyScores } from "@/components/finlit/SurveyScores";
 import { StatChart } from "@/components/finlit/StatChart";
 import { Calculators, CALCULATOR_KEYS, type CalculatorKey } from "@/components/finlit/Calculators";
+import { CampaignGuides } from "@/components/finlit/CampaignGuides";
 import { Methodology } from "@/components/finlit/EducationAndMethod";
 import { BANKING, COST, CREDIT, HOUSEHOLD, StatCard, useFinLitFindings, useFinLitStats } from "@/components/finlit/useFinLitStats";
 import { datasetSource, prettyStatPeriod } from "@/lib/eurostatView";
@@ -200,14 +201,12 @@ export function ResearchPage() {
 
 export function CampaignsPage() {
   const t = useT();
-  const themes = [[t("Know your interest rate"), t("Understanding APR and the true cost of credit.")], [t("Stop the scam"), t("Spotting investment and phone fraud, and checking CySEC warnings.")], [t("Save a little, often"), t("Building an emergency fund, one month at a time.")]];
   return (
     <FinLitLayout moduleKey="campaigns" title={t("Financial Literacy Campaigns — Cyprus")}
-      description={t("Upcoming BusinessHub public awareness campaigns on borrowing costs, fraud prevention and saving.")}
-      intro={t("Public awareness campaigns are being prepared. The first planned themes are below.")}
+      description={t("Public awareness guides on borrowing costs, fraud prevention and saving, with checklists for Cyprus.")}
+      intro={t("Three practical guides: what to know, what to check, and where to go next.")}
       related={["academy", "calculators", "observatory"]}>
-      {() => <section className="grid md:grid-cols-3 gap-3">{themes.map(([name, d], i) => { const a = ([1, 4, 2] as FlAccent[])[i % 3]; return (
-        <Card key={name}><CardContent className={`p-5 space-y-1 ${FL_TINT[a]}`}><p className={`text-xs uppercase tracking-wide ${FL_TEXT[a]}`}>{t("Coming soon")}</p><p className="font-serif font-semibold text-lg">{name}</p><p className="text-sm text-muted-foreground">{d}</p></CardContent></Card>); })}</section>}
+      {() => <CampaignGuides lang={t.lang} />}
     </FinLitLayout>
   );
 }

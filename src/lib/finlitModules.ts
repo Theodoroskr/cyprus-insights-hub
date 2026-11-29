@@ -10,7 +10,7 @@ export const FINLIT_MODULES: FinLitModule[] = [
   { key: "academy", short_en: "Academy", short_el: "Ακαδημία", path: "/financial-literacy/academy", en: "Financial Education Academy", el: "Ακαδημία Χρηματοοικονομικής Εκπαίδευσης", icon: "GraduationCap", blurb: "Free short lessons in English and Greek." },
   { key: "calculators", short_en: "Calculators", short_el: "Υπολογιστές", path: "/financial-literacy/calculators", en: "Financial Calculators", el: "Χρηματοοικονομικοί Υπολογιστές", icon: "Calculator", blurb: "Six private calculators that run in your browser." },
   { key: "research", short_en: "Research", short_el: "Έρευνες", path: "/financial-literacy/research", en: "Research & Publications", el: "Έρευνες & Δημοσιεύσεις", icon: "BookOpen", blurb: "The reports behind the figures." },
-  { key: "campaigns", short_en: "Campaigns", short_el: "Εκστρατείες", path: "/financial-literacy/campaigns", en: "Financial Literacy Campaigns", el: "Εκστρατείες Χρηματοοικονομικού Αλφαβητισμού", icon: "Megaphone", blurb: "Public awareness campaigns, coming soon." },
+  { key: "campaigns", short_en: "Campaigns", short_el: "Εκστρατείες", path: "/financial-literacy/campaigns", en: "Financial Literacy Campaigns", el: "Εκστρατείες Χρηματοοικονομικού Αλφαβητισμού", icon: "Megaphone", blurb: "Guides on borrowing costs, scams and saving." },
   { key: "methodology", short_en: "Sources", short_el: "Πηγές", path: "/financial-literacy/methodology", en: "Sources & Methodology", el: "Πηγές & Μεθοδολογία", icon: "FileSearch", blurb: "Where each figure comes from and how it is updated." },
 ];
 

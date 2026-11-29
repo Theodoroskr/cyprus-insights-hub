@@ -22,7 +22,7 @@ export const EL: Record<string, string> = {
   "Free short lessons in English and Greek.": "Δωρεάν σύντομα μαθήματα στα ελληνικά και αγγλικά.",
   "Six private calculators that run in your browser.": "Έξι ιδιωτικοί υπολογιστές που λειτουργούν στον browser σας.",
   "The reports behind the figures.": "Οι εκθέσεις πίσω από τα στοιχεία.",
-  "Public awareness campaigns, coming soon.": "Εκστρατείες ενημέρωσης του κοινού, σύντομα.",
+  "Guides on borrowing costs, scams and saving.": "Οδηγοί για κόστος δανεισμού, απάτες και αποταμίευση.",
   "Where each figure comes from and how it is updated.": "Από πού προέρχεται κάθε στοιχείο και πώς ενημερώνεται.",
   // Units
   "% vs same month last year": "% σε σχέση με τον ίδιο μήνα πέρσι", "PPS per person": "ΜΑΔ ανά άτομο", "% real change": "% πραγματική μεταβολή",
@@ -99,6 +99,8 @@ export const EL: Record<string, string> = {
   "Upcoming BusinessHub public awareness campaigns on borrowing costs, fraud prevention and saving.": "Επερχόμενες εκστρατείες ενημέρωσης του BusinessHub για το κόστος δανεισμού, την πρόληψη απάτης και την αποταμίευση.",
   "Public awareness campaigns are being prepared. The first planned themes are below.": "Ετοιμάζονται εκστρατείες ενημέρωσης του κοινού. Τα πρώτα προγραμματισμένα θέματα είναι παρακάτω.",
   "Coming soon": "Σύντομα",
+  "Public awareness guides on borrowing costs, fraud prevention and saving, with checklists for Cyprus.": "Οδηγοί ενημέρωσης για το κόστος δανεισμού, την πρόληψη απάτης και την αποταμίευση, με λίστες ελέγχου για την Κύπρο.",
+  "Three practical guides: what to know, what to check, and where to go next.": "Τρεις πρακτικοί οδηγοί: τι να ξέρετε, τι να ελέγξετε και πού να συνεχίσετε.",
   "Know your interest rate": "Γνωρίστε το επιτόκιό σας", "Understanding APR and the true cost of credit.": "Κατανόηση του ΣΕΠΕ και του πραγματικού κόστους της πίστωσης.",
   "Stop the scam": "Σταματήστε την απάτη", "Spotting investment and phone fraud, and checking CySEC warnings.": "Εντοπισμός επενδυτικής και τηλεφωνικής απάτης και έλεγχος των προειδοποιήσεων της Επιτροπής Κεφαλαιαγοράς.",
   "Save a little, often": "Αποταμιεύστε λίγο, συχνά", "Building an emergency fund, one month at a time.": "Δημιουργία ταμείου έκτακτης ανάγκης, έναν μήνα τη φορά.",
