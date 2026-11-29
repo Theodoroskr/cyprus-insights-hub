@@ -84,7 +84,7 @@ export function CompanyAccessGate({ lang = "en" }: { lang?: "en" | "el" }) {
           <span>{el ? "Θέλω να λαμβάνω την εβδομαδιαία ενημέρωση του BusinessHub (προαιρετικό)." : "Send me the weekly BusinessHub business briefing (optional)."}</span></label>
         <p className="sm:col-span-2 text-xs text-muted-foreground">{el ? "Η πρόσβαση δεν εξαρτάται από την ενημέρωση. " : "Access doesn't depend on the briefing. "}<Link to="/privacy" className="underline">{el ? "Πολιτική απορρήτου" : "Privacy notice"}</Link></p>
         <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={busy}>{busy ? "…" : user ? (el ? "Επιβεβαίωση εταιρικού email" : "Verify company email") : (el ? "Δημιουργία δωρεάν λογαριασμού" : "Create free company account")}</Button>
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>{busy ? "…" : user ? (el ? "Επιβεβαίωση εταιρικού email" : "Verify company email") : (el ? "Δημιουργία δωρεάν λογαριασμού" : "Create free company account")}</Button>
           {!user && <button type="button" className="text-sm underline" onClick={() => setLogin(true)}>{el ? "Έχετε λογαριασμό; Σύνδεση" : "Already registered? Sign in"}</button>}
         </div>
       </form>)}

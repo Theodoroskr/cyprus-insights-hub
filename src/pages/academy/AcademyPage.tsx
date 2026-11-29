@@ -13,6 +13,7 @@ import { AcademyCrumbs, LangSwitch } from "@/components/academy/AcademyChrome";
 import { LessonStats } from "@/components/academy/LessonStats";
 import { LEVEL_LABEL, T, pick, useAcademyLang, type Lesson, type Programme } from "@/lib/academy";
 import { SITE_URL } from "@/lib/seo";
+import heroImg from "@/assets/academy/tools-hero.jpg";
 
 export default function AcademyPage() {
   const [lang, setLang] = useAcademyLang();
@@ -42,7 +43,7 @@ export default function AcademyPage() {
             url: `${SITE_URL}/financial-literacy/academy/${p.slug}`, provider: { "@type": "Organization", name: "BusinessHub.cy", url: SITE_URL } } })) }} />
       <main className="container mx-auto px-4 py-8 space-y-10">
         <div className="flex flex-wrap items-center justify-between gap-3"><AcademyCrumbs lang={lang} items={[]} /><LangSwitch lang={lang} setLang={setLang} /></div>
-        <header className="rounded-xl border bg-gradient-to-br from-primary/10 via-background to-background p-6 md:p-10 space-y-3">
+        <header className="grid md:grid-cols-5 overflow-hidden rounded-xl border bg-gradient-to-br from-primary/10 via-background to-background"><div className="md:col-span-3 p-6 md:p-10 space-y-3">
           <Badge variant="secondary">{T.free[lang]}</Badge>
           <h1 className="text-3xl md:text-5xl font-serif font-bold">{T.academy[lang]}</h1>
           <p className="text-lg text-muted-foreground max-w-3xl">{lang === "el"
@@ -56,7 +57,7 @@ export default function AcademyPage() {
           <p className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden />{lang === "el"
             ? "Πρωτότυπο εκπαιδευτικό υλικό του BusinessHub. Δεν αποτελεί οικονομική συμβουλή ούτε επαγγελματική πιστοποίηση."
             : "Original BusinessHub educational content. Not financial advice and not a professional qualification."}</p>
-        </header>
+        </div><img src={heroImg} alt="Business owner reviewing finance charts" width={1536} height={768} className="hidden md:block md:col-span-2 h-full w-full object-cover" /></header>
 
         {q.isLoading ? <p className="text-muted-foreground">Loading…</p> : !programmes.length ? (
           <Card><CardContent className="p-6 text-muted-foreground">{T.empty[lang]}</CardContent></Card>
