@@ -57,6 +57,8 @@ export type Database = {
           minutes: number
           objectives_el: string[]
           objectives_en: string[]
+          preview_el: string
+          preview_en: string
           programme_id: string
           publish_at: string | null
           resource_url: string | null
@@ -81,6 +83,8 @@ export type Database = {
           minutes?: number
           objectives_el?: string[]
           objectives_en?: string[]
+          preview_el?: string
+          preview_en?: string
           programme_id: string
           publish_at?: string | null
           resource_url?: string | null
@@ -105,6 +109,8 @@ export type Database = {
           minutes?: number
           objectives_el?: string[]
           objectives_en?: string[]
+          preview_el?: string
+          preview_en?: string
           programme_id?: string
           publish_at?: string | null
           resource_url?: string | null
@@ -6931,6 +6937,13 @@ export type Database = {
           title_en: string
         }[]
       }
+      get_lesson_body: {
+        Args: { _lesson_id: string }
+        Returns: {
+          body_el: string
+          body_en: string
+        }[]
+      }
       get_most_read_articles: {
         Args: { _limit?: number }
         Returns: {
@@ -6991,6 +7004,7 @@ export type Database = {
         }[]
       }
       get_rankings: { Args: never; Returns: Json }
+      has_company_access: { Args: never; Returns: boolean }
       has_premium_access: { Args: never; Returns: boolean }
       has_role: {
         Args: {
@@ -6999,6 +7013,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_company_email: { Args: { _email: string }; Returns: boolean }
       is_venue_rep: { Args: { _listing: string }; Returns: boolean }
       merge_compliance_items: {
         Args: { _dup: string; _keep: string }

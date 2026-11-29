@@ -2811,6 +2811,11 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://bhubnetwork.com/directory/company/the-institute-of-certified-public-accountants-of-cyprus-mx195mbg</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://bhubnetwork.com/directory/company/the-ultima-investments-cyprus-limited-limassol</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
@@ -2906,11 +2911,6 @@
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://bhubnetwork.com/directory/company/tria-bridge-limited-limassol</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
     <loc>https://bhubnetwork.com/directory/company/trident-trust-company-cyprus-limited-limassol</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
@@ -2967,6 +2967,11 @@
   </url>
   <url>
     <loc>https://bhubnetwork.com/directory/company/vergina-trust-limited-nicosia</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://bhubnetwork.com/directory/company/vertexalpha-services-ltd</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>

@@ -435,6 +435,13 @@
       "when": 1795590366722,
       "tag": "0061_harden_has_role_and_banner_tracking",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795961282493,
+      "tag": "0062_academy_company_access",
+      "breakpoints": true
     }
   ]
 }

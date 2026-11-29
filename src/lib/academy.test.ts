@@ -25,7 +25,7 @@ describe("language fallback", () => {
 });
 
 describe("starter programmes", () => {
-  it("has the five programmes with 6, 8, 8, 7 and 8 modules", () => {
-    expect(ACADEMY_SEED.map((p) => p.lessons.length)).toEqual([6, 8, 8, 7, 8]);
+  it("has the six programmes with 6, 8, 8, 7, 8 and 7 modules", () => {
+    expect(ACADEMY_SEED.map((p) => p.lessons.length)).toEqual([6, 8, 8, 7, 8, 7]);
   });
 });

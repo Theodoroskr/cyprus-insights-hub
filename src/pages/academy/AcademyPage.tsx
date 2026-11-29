@@ -33,8 +33,8 @@ export default function AcademyPage() {
     <div className="min-h-screen bg-background">
       <TopNavigation onSearch={() => {}} />
       <FinLitNav lang={lang} />
-      <SEOHead title={lang === "el" ? "Ακαδημία Χρηματοοικονομικού Αλφαβητισμού — Δωρεάν Χρηματοοικονομική Εκπαίδευση στην Κύπρο | BusinessHub" : "Financial Literacy Academy — Free Financial Education Cyprus | BusinessHub"}
-        description="Free financial literacy courses in Cyprus, in English and Greek: money management, responsible borrowing, digital safety, saving and investing, and finance for SMEs. Δωρεάν χρηματοοικονομική εκπαίδευση."
+      <SEOHead title={lang === "el" ? "Ακαδημία Χρηματοοικονομικού Αλφαβητισμού — Δωρεάν μαθήματα για επιχειρήσεις | BusinessHub" : "Financial Literacy Academy — Free Business Finance & AML Courses | BusinessHub"}
+        description="Free short courses for business owners and staff: business finance, cash flow, credit, digital safety, saving and investing, and AML compliance basics."
         path="/financial-literacy/academy"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "Financial Literacy", href: "/financial-literacy" }, { name: "Academy", href: "/financial-literacy/academy" }]}
         jsonLd={{ "@context": "https://schema.org", "@type": "ItemList", name: "Financial Literacy Academy", alternateName: "Ακαδημία Χρηματοοικονομικού Αλφαβητισμού",
@@ -47,7 +47,12 @@ export default function AcademyPage() {
           <h1 className="text-3xl md:text-5xl font-serif font-bold">{T.academy[lang]}</h1>
           <p className="text-lg text-muted-foreground max-w-3xl">{lang === "el"
             ? "Σύντομα, πρακτικά μαθήματα για τα χρήματα της καθημερινότητας, τον δανεισμό, την ψηφιακή ασφάλεια, την αποταμίευση και τα οικονομικά των επιχειρήσεων — με επίσημα στοιχεία για την Κύπρο."
-            : "Short, practical lessons on everyday money, borrowing, staying safe online, saving and investing, and business finance — with official Cyprus figures alongside."}</p>
+            : "Short, practical lessons on business finance, cash flow, borrowing, staying safe online, saving and investing, and AML compliance basics — for business owners and teams in any market."}</p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link to="/financial-literacy/academy/financial-literacy-for-entrepreneurs" className="rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-medium">{lang === "el" ? "Ιδιοκτήτες επιχειρήσεων: ξεκινήστε εδώ" : "Business owners: start here"}</Link>
+            <Link to="/financial-literacy/academy/aml-compliance-basics" className="rounded-md border px-4 py-2 text-sm font-medium">{lang === "el" ? "Βασικές αρχές ΚΞΧ" : "AML compliance basics"}</Link>
+            <Link to="/sme/tools" className="rounded-md border px-4 py-2 text-sm font-medium">{lang === "el" ? "Εργαλεία για επιχειρήσεις" : "Business finance tools"}</Link>
+          </div>
           <p className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden />{lang === "el"
             ? "Πρωτότυπο εκπαιδευτικό υλικό του BusinessHub. Δεν αποτελεί οικονομική συμβουλή ούτε επαγγελματική πιστοποίηση."
             : "Original BusinessHub educational content. Not financial advice and not a professional qualification."}</p>
@@ -85,7 +90,7 @@ export default function AcademyPage() {
           <Education />
         </section>
 
-        <LessonStats codes={["hicp_all", "saving_rate", "unexpected_expenses"]} title={lang === "el" ? "Τα οικονομικά των νοικοκυριών στην Κύπρο" : "Cyprus household finances in numbers"} />
+        <LessonStats codes={["hicp_all", "saving_rate", "unexpected_expenses"]} title={lang === "el" ? "Τα οικονομικά των νοικοκυριών (Κύπρος)" : "Household finances in numbers (Cyprus)"} />
       </main>
       <Footer />
     </div>

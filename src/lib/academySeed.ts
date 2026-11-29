@@ -441,4 +441,122 @@ Keep records of every contact. The longer a debt goes unpaid, the less likely it
 Review these once a year, together with your accountant.`),
     ],
   },
+  {
+    slug: "aml-compliance-basics", code: "F", level: "beginner",
+    title_en: "AML Compliance Basics", title_el: "Βασικές Αρχές Συμμόρφωσης ΚΞΧ",
+    summary_en: "What every business should know about anti-money laundering: the risk-based approach, knowing your customer, sanctions screening and reporting suspicions.",
+    summary_el: "Τι πρέπει να γνωρίζει κάθε επιχείρηση για την καταπολέμηση του ξεπλύματος χρήματος: προσέγγιση βάσει κινδύνου, γνώση πελάτη, έλεγχος κυρώσεων και αναφορά υποψιών.",
+    audience_en: "Business owners, finance staff and new compliance team members", audience_el: "Ιδιοκτήτες επιχειρήσεων, οικονομικά στελέχη και νέα μέλη ομάδων συμμόρφωσης",
+    objectives_en: ["Explain the three stages of money laundering", "Apply a risk-based approach to customers", "Collect and check customer due diligence documents", "Screen against sanctions lists", "Recognise red flags and know how to report"],
+    notice_en: "General education based on FATF standards and EU rules. Not legal advice: your obligations depend on your sector and country, so check your national supervisor's guidance.",
+    notice_el: "Γενική εκπαίδευση με βάση τα πρότυπα της FATF και τους κανόνες της ΕΕ. Δεν αποτελεί νομική συμβουλή· οι υποχρεώσεις σας εξαρτώνται από τον τομέα και τη χώρα σας.",
+    lessons: [
+      L("what-is-money-laundering", "What is money laundering?", "Τι είναι το ξέπλυμα χρήματος;", "The three stages, why criminals need ordinary businesses, and the link to terrorist financing.", "Τα τρία στάδια, γιατί οι εγκληματίες χρειάζονται κανονικές επιχειρήσεις και η σχέση με τη χρηματοδότηση της τρομοκρατίας.",
+`Money laundering is making the proceeds of crime look legitimate. It usually happens in three stages:
+
+- **Placement** — criminal cash enters the financial system, for example as deposits or purchases.
+- **Layering** — the money is moved through transfers, companies and accounts to hide where it came from.
+- **Integration** — it comes back as apparently clean income, such as property, loans or business revenue.
+
+Terrorist financing is different: the money may be clean, but it is used for harm. The same controls help detect both.
+
+### Why it matters to your business
+Ordinary firms — accountants, lawyers, estate agents, dealers in high-value goods, payment and crypto firms — are used to move or hide money. In the EU and most FATF countries these "obliged entities" must have AML controls by law, and penalties fall on the firm and its managers.
+
+### Example
+A new client pays a large invoice in cash, then asks for a refund to a different account abroad. That is a classic layering pattern.`, 6),
+      L("risk-based-approach", "The risk-based approach", "Η προσέγγιση βάσει κινδύνου", "Spend most effort where the risk is highest: customers, countries, products and channels.", "Επικεντρωθείτε εκεί όπου ο κίνδυνος είναι μεγαλύτερος: πελάτες, χώρες, προϊόντα και κανάλια.",
+`Regulators do not expect the same checks for every customer. They expect you to **understand your risks and act in proportion**.
+
+### Four risk factors
+- **Customer** — individual or company, complex ownership, politically exposed persons (PEPs).
+- **Geography** — countries on the FATF grey or black lists, or the EU high-risk third-country list.
+- **Product or service** — cash, anonymity, fast cross-border transfers, crypto-assets.
+- **Delivery channel** — onboarding without meeting the customer face to face.
+
+### Business-wide risk assessment
+Write down your main risks, the controls you have, and what is left. Review it at least once a year and when you launch something new.
+
+### Example
+A local bakery buying accounting services is low risk. A newly formed company with shareholders in three countries, asking you to handle large incoming transfers, is high risk and needs enhanced checks.`, 7),
+      L("customer-due-diligence", "Customer due diligence (KYC)", "Δέουσα επιμέλεια πελάτη (KYC)", "Identify and verify the customer, understand the purpose of the relationship and keep monitoring.", "Ταυτοποίηση και επαλήθευση του πελάτη, κατανόηση του σκοπού της σχέσης και συνεχής παρακολούθηση.",
+`Customer due diligence (CDD), often called KYC, has four parts:
+
+1. **Identify** the customer and **verify** the identity from reliable documents (passport, ID card, company registry extract).
+2. **Identify the beneficial owner** — the people who ultimately own or control a company.
+3. **Understand the purpose** and expected nature of the business relationship.
+4. **Monitor** transactions and keep the information up to date.
+
+### Simplified and enhanced checks
+- **Simplified** due diligence may apply to clearly low-risk cases, such as listed companies.
+- **Enhanced** due diligence is required for high-risk customers, PEPs and high-risk countries: source of funds and wealth, senior management approval, closer monitoring.
+
+### Example
+A company client sends its certificate of incorporation, register of shareholders and directors, and passport copies of the people behind it. You check the names against the official registry and note why the client needs your service.`, 8),
+      L("beneficial-ownership", "Beneficial ownership", "Πραγματικοί δικαιούχοι", "Find the people behind a company, typically anyone owning or controlling more than 25%.", "Εντοπίστε τα πρόσωπα πίσω από μια εταιρεία — συνήθως όποιον κατέχει ή ελέγχει πάνω από 25%.",
+`Companies, trusts and foundations can hide who really benefits. The **beneficial owner** is the natural person who ultimately owns or controls the customer.
+
+### How to find them
+- Follow the ownership chain until you reach individuals. Under EU rules, more than **25%** of shares or voting rights is an indicator of ownership.
+- Look for **control by other means** — veto rights, the right to appoint directors, nominee arrangements.
+- If no one qualifies, record the **senior managing official** and document why.
+
+### Use registers, but don't rely on them alone
+Most EU countries have a beneficial ownership register. Use it as a cross-check, and report discrepancies where your national law requires it.
+
+### Example
+Company A is 60% owned by Company B, which is 50% owned by Maria. Maria indirectly holds 30% of A and is a beneficial owner.`, 7),
+      L("sanctions-screening", "Sanctions screening", "Έλεγχος κυρώσεων", "Check customers and payments against UN, EU and national lists before you act.", "Ελέγξτε πελάτες και πληρωμές έναντι των καταλόγων του ΟΗΕ, της ΕΕ και των εθνικών καταλόγων πριν ενεργήσετε.",
+`Sanctions are legal bans on dealing with listed people, companies and sometimes whole sectors or countries. Unlike most AML rules, they apply to **everyone**, not only regulated firms.
+
+### What to screen
+- Customers, beneficial owners and directors — at onboarding and whenever lists change.
+- Counterparties and payments, especially cross-border.
+
+### Which lists
+The **UN Security Council** list, the **EU consolidated financial sanctions list**, and any national lists (for example the UK, US OFAC). Use the lists that apply where you operate.
+
+### When you get a match
+1. Check it is the same person (date of birth, nationality, address).
+2. If confirmed, **freeze** — do not carry out the transaction or release funds.
+3. Report to the competent national authority without delay.
+
+### Example
+A new supplier's director has the same name as a listed person. The date of birth differs by 20 years: record the check and the reason you cleared it.`, 7),
+      L("red-flags-and-reporting", "Red flags and suspicious activity reports", "Ενδείξεις κινδύνου και αναφορές ύποπτων συναλλαγών", "Recognise warning signs, report to your Financial Intelligence Unit, and never tip off the customer.", "Αναγνωρίστε τις προειδοποιητικές ενδείξεις, αναφέρετε στη Μονάδα Χρηματοοικονομικών Πληροφοριών και μην ενημερώσετε τον πελάτη.",
+`### Common red flags
+- Reluctance to give identity or ownership information.
+- Transactions with no clear business reason, or unusually large for the customer.
+- Many payments just below reporting thresholds.
+- Funds coming from or going to unrelated third parties or high-risk countries.
+- Pressure to act quickly, or unusual interest in your compliance procedures.
+
+### What to do
+1. Record what you saw and why it worries you.
+2. Raise it internally with your **money laundering reporting officer** (MLRO / compliance officer).
+3. If suspicion remains, they file a **suspicious transaction or activity report** with the national Financial Intelligence Unit (FIU).
+
+### Never tip off
+Do not tell the customer a report is being considered or has been made. Tipping off is a criminal offence in most countries.
+
+### Example
+A client asks you to split one payment into five smaller transfers "to avoid paperwork". Escalate it.`, 7),
+      L("records-training-governance", "Records, training and governance", "Αρχεία, εκπαίδευση και διακυβέρνηση", "Keep records for at least five years, train staff, and give someone senior clear responsibility.", "Τηρήστε αρχεία για τουλάχιστον πέντε χρόνια, εκπαιδεύστε το προσωπικό και ορίστε ένα ανώτερο στέλεχος ως υπεύθυνο.",
+`Good controls only count if you can prove them.
+
+### Record keeping
+Keep due diligence documents and transaction records for at least **five years** after the relationship ends (the EU minimum; some countries require longer). Make sure you can find them quickly when the supervisor asks.
+
+### Training
+Every relevant employee should be trained when they join and regularly afterwards, on your risks, procedures and red flags. Keep attendance records.
+
+### Governance
+- Appoint a compliance officer / MLRO with enough seniority and time.
+- Have written policies approved by management.
+- Test your controls through an internal or independent review.
+
+### Quick self-check
+Do you have a written risk assessment, a CDD procedure, a sanctions screening process, a reporting procedure and training records? If any is missing, start there.`, 6),
+    ],
+  },
 ];

@@ -80,6 +80,7 @@ const FLMethodologyPage = lazy(() => import("./pages/finlit/FinLitModules").then
 const AcademyPage = lazy(() => import("./pages/academy/AcademyPage"));
 const AcademyProgrammePage = lazy(() => import("./pages/academy/ProgrammePage"));
 const AcademyLessonPage = lazy(() => import("./pages/academy/LessonPage"));
+const SMEToolsPage = lazy(() => import("./pages/SMEToolsPage"));
 const MastercardIntelligencePage = lazy(() => import("./pages/MastercardIntelligencePage"));
 const SpendingPulsePage = lazy(() => import("./pages/SpendingPulsePage"));
 const OpenDataPage = lazy(() => import("./pages/OpenDataPage"));
@@ -176,6 +177,7 @@ const App = () => (
                   <Route path="/resources" element={<ResourcesPage />} />
                   <Route path="/resources/:slug" element={<ResourceDetailPage />} />
                   <Route path="/sme" element={<SMEPage />} />
+                  <Route path="/sme/tools" element={<SMEToolsPage />} />
                   <Route path="/regtech" element={<RegTechPage />} />
                   <Route path="/energy" element={<EnergyPage />} />
                   <Route path="/energy/news" element={<EnergyPage archive />} />

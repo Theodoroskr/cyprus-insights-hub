@@ -14,9 +14,13 @@ import { Calculators, type CalculatorKey } from "@/components/finlit/Calculators
 import { FinLitNav } from "@/components/finlit/FinLitNav";
 import { AcademyCrumbs, LangSwitch } from "@/components/academy/AcademyChrome";
 import { LessonStats } from "@/components/academy/LessonStats";
-import { T, hasGreek, pick, useAcademyLang, type Lesson, type Programme } from "@/lib/academy";
+import { LESSON_TOOLS, T, pick, useAcademyLang, type Lesson, type Programme } from "@/lib/academy";
+import { CompanyAccessGate } from "@/components/academy/CompanyAccessGate";
+import { useCompanyAccess } from "@/hooks/useCompanyAccess";
+import { useAuth } from "@/contexts/AuthContext";
 import { SITE_URL } from "@/lib/seo";
 
+const LESSON_COLS = "id, programme_id, slug, title_en, title_el, summary_en, summary_el, preview_en, preview_el, objectives_en, objectives_el, level, minutes, calculator, stat_codes, resource_url, status, publish_at, sort_order, updated_at";
 const CALCS: CalculatorKey[] = ["budget", "goal", "compound", "loan", "inflation", "emergency"];
 
 export default function LessonPage() {
@@ -27,7 +31,7 @@ export default function LessonPage() {
     queryFn: async () => {
       const { data: p, error } = await supabase.from("academy_programmes").select("*").eq("slug", pslug!).maybeSingle();
       if (error) throw error; if (!p) return null;
-      const { data: ls, error: e } = await supabase.from("academy_lessons").select("*").eq("programme_id", p.id).order("sort_order");
+      const { data: ls, error: e } = await supabase.from("academy_lessons").select(LESSON_COLS).eq("programme_id", p.id).order("sort_order");
       if (e) throw e;
       return { p: p as Programme, lessons: (ls ?? []) as Lesson[] };
     },
@@ -36,14 +40,28 @@ export default function LessonPage() {
   const idx = lessons.findIndex((l) => l.slug === lslug);
   const l = lessons[idx]; const p = q.data?.p;
   const prev = lessons[idx - 1]; const next = lessons[idx + 1];
-  const greekMissing = lang === "el" && l && !hasGreek(l, "body");
+  const { hasAccess } = useCompanyAccess();
+  const { user } = useAuth();
+  const body = useQuery({
+    queryKey: ["academy-lesson-body", l?.id, user?.id],
+    enabled: !!l && !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_lesson_body", { _lesson_id: l!.id });
+      if (error) throw error;
+      return (data ?? [])[0] ?? null;
+    },
+  });
+  const full = body.data && (body.data.body_en || body.data.body_el) ? body.data : null;
+  const greekMissing = lang === "el" && !!full && !full.body_el?.trim();
+  const preview = l ? (lang === "el" && l.preview_el?.trim() ? l.preview_el : l.preview_en) : "";
+  const tool = p && l ? LESSON_TOOLS[`${p.slug}/${l.slug}`] : undefined;
   return (
     <div className="min-h-screen bg-background">
       <TopNavigation onSearch={() => {}} />
       <FinLitNav lang={lang} />
-      {p && l && <SEOHead title={`${l.title_en} — ${p.title_en} | Financial Literacy Academy`} description={`${l.summary_en} ${l.title_el}.`}
+      {p && l && <SEOHead title={`${l.title_en} — ${p.title_en} | Financial Literacy Academy`} description={l.summary_en}
         path={`/financial-literacy/academy/${p.slug}/${l.slug}`}
-        jsonLd={{ "@context": "https://schema.org", "@type": "LearningResource", name: l.title_en, alternateName: l.title_el, description: l.summary_en, inLanguage: ["en", "el"], isAccessibleForFree: true,
+        jsonLd={{ "@context": "https://schema.org", "@type": "LearningResource", name: l.title_en, alternateName: l.title_el, description: l.summary_en, inLanguage: ["en", "el"], isAccessibleForFree: false, hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: ".lesson-full" },
           timeRequired: `PT${l.minutes}M`, learningResourceType: "Lesson", isPartOf: { "@type": "Course", name: p.title_en, url: `${SITE_URL}/financial-literacy/academy/${p.slug}` },
           provider: { "@type": "Organization", name: "BusinessHub.cy" } }} />}
       <main className="container mx-auto px-4 py-8 max-w-3xl space-y-6">
@@ -63,10 +81,14 @@ export default function LessonPage() {
           </header>
           {greekMissing && <p className="rounded-md bg-muted p-3 text-sm flex gap-2"><Info className="h-4 w-4 mt-0.5 shrink-0" aria-hidden />{T.greekPending.el}</p>}
           {(p.notice_en || p.notice_el) && <p className="rounded-md border border-l-4 border-l-primary bg-muted/40 p-3 text-sm">{pick(p, "notice", lang)}</p>}
-          <article className="prose max-w-none text-foreground prose-headings:font-serif prose-headings:text-foreground prose-strong:text-foreground prose-a:text-primary" lang={greekMissing ? "en" : lang}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>{pick(l, "body", lang)}</ReactMarkdown>
+          <article className={`${full ? "lesson-full " : ""}prose max-w-none text-foreground prose-headings:font-serif prose-headings:text-foreground prose-strong:text-foreground prose-a:text-primary`} lang={greekMissing ? "en" : lang}>
+            {full ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{lang === "el" && full.body_el?.trim() ? full.body_el : full.body_en}</ReactMarkdown>
+              : preview ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{preview}</ReactMarkdown>
+              : <ul>{(lang === "el" && l.objectives_el?.length ? l.objectives_el : l.objectives_en ?? []).map((o) => <li key={o}>{o}</li>)}</ul>}
           </article>
-          {l.calculator && CALCS.includes(l.calculator as CalculatorKey) && <><Calculators only={l.calculator as CalculatorKey} /><p className="text-sm"><Link to="/financial-literacy/calculators" className="underline">{lang === "el" ? "Όλοι οι υπολογιστές" : "See all calculators"}</Link></p></>}
+          {!full && !hasAccess && <CompanyAccessGate lang={lang} />}
+          {tool && <p className="rounded-md border p-3 text-sm">{lang === "el" ? "Δοκιμάστε το εργαλείο: " : "Try the tool: "}<Link className="underline font-medium" to={`/sme/tools#${tool.tool}`}>{tool[lang]}</Link></p>}
+          {full && l.calculator && CALCS.includes(l.calculator as CalculatorKey) && <><Calculators only={l.calculator as CalculatorKey} /><p className="text-sm"><Link to="/financial-literacy/calculators" className="underline">{lang === "el" ? "Όλοι οι υπολογιστές" : "See all calculators"}</Link></p></>}
           <LessonStats codes={l.stat_codes ?? []} title={T.official[lang]} />
           {l.resource_url && <p className="text-sm"><a className="underline" href={l.resource_url} target="_blank" rel="noopener noreferrer">{lang === "el" ? "Υποστηρικτικό υλικό" : "Supporting resource"}</a></p>}
           <nav className="flex justify-between gap-3 pt-4 border-t" aria-label="Lesson navigation">

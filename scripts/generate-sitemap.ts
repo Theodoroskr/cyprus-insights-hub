@@ -9,6 +9,7 @@ import {
   COMPANIES_PER_SITEMAP,
   SITE_URL,
   STATIC_ENTRIES,
+  academyEntries,
   buildSitemapIndex,
   buildUrlset,
   buildNewsSitemap,
@@ -89,8 +90,13 @@ async function main() {
     fetchAll<{ slug: string }>("organisations", "select=slug&country=eq.GR&order=slug.asc").catch(() => [] as { slug: string }[]),
   ]);
 
+  const [acProgs, acLessons] = await Promise.all([
+    fetchAll<{ id: string; slug: string; status: string; publish_at: string | null; updated_at: string | null }>("academy_programmes", "select=id,slug,status,publish_at,updated_at&order=sort_order.asc").catch(() => []),
+    fetchAll<{ programme_id: string; slug: string; status: string; publish_at: string | null; updated_at: string | null }>("academy_lessons", "select=programme_id,slug,status,publish_at,updated_at&order=sort_order.asc").catch(() => []),
+  ]);
   const staticEntries: SitemapEntry[] = [
     ...STATIC_ENTRIES,
+    ...academyEntries(acProgs, acLessons),
     ...resources.map((r) => ({ path: `/resources/${encodeURIComponent(r.slug)}`, changefreq: "monthly" as const, priority: "0.6" })),
   ];
 

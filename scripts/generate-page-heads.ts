@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { STATIC_ENTRIES } from "../src/lib/sitemap";
-import { buildPageHtml, companyHead, sectionHead, type PageHead } from "../src/lib/pageHeads";
+import { buildPageHtml, companyHead, lessonHead, programmeHead, sectionHead, type PageHead } from "../src/lib/pageHeads";
 import { indexableCompanies } from "./indexableCompanies";
 
 function readEnv(): Record<string, string> {
@@ -64,6 +64,16 @@ async function main() {
   for (const c of items) write(template, { path: `/compliance/regulatory-updates/${c.slug}`, title: `${c.title_en || c.official_title || c.slug} — ComplianceHub`, description: c.summary_en ?? "Regulatory update for Cyprus firms.", type: "article" });
   for (const r of res) write(template, { path: `/resources/${r.slug}`, title: r.title, description: r.description ?? r.title });
   for (const c of companies) if (c.slug) write(template, companyHead(c));
+  // Academy: anonymous reads return only live programmes/lessons (RLS), and never the full lesson text.
+  const [progs, lessons] = await Promise.all([
+    safe(fetchAll<{ id: string; slug: string; title_en: string; summary_en: string }>("academy_programmes", "select=id,slug,title_en,summary_en&order=sort_order.asc")),
+    safe(fetchAll<{ programme_id: string; slug: string; title_en: string; summary_en: string; preview_en: string }>("academy_lessons", "select=programme_id,slug,title_en,summary_en,preview_en&order=sort_order.asc")),
+  ]);
+  for (const p of progs) {
+    const ls = lessons.filter((l) => l.programme_id === p.id);
+    for (const l of ls) write(template, lessonHead(p, l));
+    write(template, programmeHead(p, ls));
+  }
   console.log(`page heads: wrote ${written} pages`);
 }
 main().catch((e) => console.warn("page heads partial:", e.message, `(${written} written)`));

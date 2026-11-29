@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 export type AcademyStatus = "draft" | "review" | "published" | "archived";
 export type Programme = { id: string; slug: string; code: string; title_en: string; title_el: string; summary_en: string; summary_el: string; audience_en: string; audience_el: string; level: string; objectives_en: string[]; objectives_el: string[]; notice_en: string | null; notice_el: string | null; status: AcademyStatus; publish_at: string | null; sort_order: number };
-export type Lesson = { id: string; programme_id: string; slug: string; title_en: string; title_el: string; summary_en: string; summary_el: string; body_en: string; body_el: string; objectives_en: string[]; objectives_el: string[]; level: string; minutes: number; calculator: string | null; stat_codes: string[]; resource_url: string | null; status: AcademyStatus; publish_at: string | null; sort_order: number; updated_at?: string };
+export type Lesson = { id: string; programme_id: string; slug: string; title_en: string; title_el: string; summary_en: string; summary_el: string; body_en: string; body_el: string; preview_en: string; preview_el: string; objectives_en: string[]; objectives_el: string[]; level: string; minutes: number; calculator: string | null; stat_codes: string[]; resource_url: string | null; status: AcademyStatus; publish_at: string | null; sort_order: number; updated_at?: string };
 
 export type Lang = "en" | "el";
 const KEY = "bh-academy-lang";
@@ -45,7 +45,26 @@ export const T = {
   prev: { en: "Previous", el: "Προηγούμενο" },
   back: { en: "All programmes", el: "Όλα τα προγράμματα" },
   greekPending: { en: "", el: "Η ελληνική μετάφραση αυτού του μαθήματος ετοιμάζεται. Εμφανίζεται το αγγλικό κείμενο." },
-  free: { en: "Free · no sign-up needed", el: "Δωρεάν · χωρίς εγγραφή" },
+  free: { en: "Free with a company account", el: "Δωρεάν με εταιρικό λογαριασμό" },
   official: { en: "Official figures", el: "Επίσημα στοιχεία" },
   empty: { en: "The first programmes are being reviewed and will appear here soon.", el: "Τα πρώτα προγράμματα ελέγχονται και θα εμφανιστούν σύντομα." },
 } as const;
+
+/** A lesson page is public only when the programme and the lesson are both live. */
+export const lessonIsPublic = (p: { status: string; publish_at: string | null }, l: { status: string; publish_at: string | null }, now = new Date()) => isLive(p, now) && isLive(l, now);
+
+/** Admin publishing check for one programme. */
+export function programmeCheck(p: { status: string; publish_at: string | null }, lessons: { status: string; publish_at: string | null }[], now = new Date()) {
+  const eligible = lessons.filter((l) => lessonIsPublic(p, l, now)).length;
+  const publishedLessons = lessons.filter((l) => l.status === "published").length;
+  const hiddenByDraft = p.status !== "published" && publishedLessons > 0;
+  return { eligible, publishedLessons, hiddenByDraft };
+}
+
+/** Lesson ↔ SME tool links (programme slug/lesson slug → tool id on /sme/tools). */
+export const LESSON_TOOLS: Record<string, { tool: "cash-flow-runway" | "late-payment-impact" | "funding-readiness"; en: string; el: string }> = {
+  "financial-literacy-for-entrepreneurs/business-cash-flow": { tool: "cash-flow-runway", en: "Cash Flow Runway Calculator", el: "Υπολογιστής διάρκειας ταμειακών διαθεσίμων" },
+  "financial-literacy-for-entrepreneurs/managing-overdue-receivables": { tool: "late-payment-impact", en: "Late Payment Impact Calculator", el: "Υπολογιστής κόστους καθυστερημένων πληρωμών" },
+  "financial-literacy-for-entrepreneurs/financial-planning-for-business": { tool: "funding-readiness", en: "Funding Readiness Checklist", el: "Λίστα ετοιμότητας χρηματοδότησης" },
+};
+export const TOOL_LESSON = Object.fromEntries(Object.entries(LESSON_TOOLS).map(([k, v]) => [v.tool, k])) as Record<string, string>;

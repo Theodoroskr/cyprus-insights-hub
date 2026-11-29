@@ -36,6 +36,7 @@ export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/compliance/guidance", changefreq: "monthly", priority: "0.5" },
   { path: "/regtech", changefreq: "weekly", priority: "0.8" },
   { path: "/sme", changefreq: "weekly", priority: "0.8" },
+  { path: "/sme/tools", changefreq: "monthly", priority: "0.7" },
   { path: "/interviews", changefreq: "weekly", priority: "0.7" },
   { path: "/trade", changefreq: "weekly", priority: "0.7" },
   { path: "/real-estate", changefreq: "monthly", priority: "0.7" },
@@ -147,4 +148,15 @@ export function buildNewsSitemap(items: NewsSitemapItem[], base = SITE_URL, publ
       "    </news:news>", "  </url>"].join("\n")),
     "</urlset>", "",
   ].join("\n");
+}
+
+/** Public Academy URLs: live programmes and their live lessons only (both must be published and past their publish date). */
+export function academyEntries(programmes: { id: string; slug: string; status: string; publish_at: string | null; updated_at?: string | null }[], lessons: { programme_id: string; slug: string; status: string; publish_at: string | null; updated_at?: string | null }[], now = new Date()): SitemapEntry[] {
+  const live = (r: { status: string; publish_at: string | null }) => r.status === "published" && (!r.publish_at || new Date(r.publish_at) <= now);
+  const out: SitemapEntry[] = [];
+  for (const p of programmes.filter(live)) {
+    out.push({ path: `/financial-literacy/academy/${p.slug}`, lastmod: p.updated_at?.slice(0, 10), changefreq: "monthly", priority: "0.6" });
+    for (const l of lessons.filter((x) => x.programme_id === p.id && live(x))) out.push({ path: `/financial-literacy/academy/${p.slug}/${l.slug}`, lastmod: l.updated_at?.slice(0, 10), changefreq: "monthly", priority: "0.5" });
+  }
+  return out;
 }

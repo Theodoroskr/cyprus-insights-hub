@@ -6,7 +6,36 @@ import { SITE_HOST } from "./edition";
 
 const SITE = SITE_HOST;
 
-export interface PageHead { path: string; title: string; description: string; image?: string; type?: string }
+export interface PageHead { path: string; title: string; description: string; image?: string; type?: string; /** Public page text placed in the initial HTML (replaced when the app starts). */ bodyHtml?: string }
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const inline = (t: string) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+/** Minimal Markdown (headings, bullets, bold, paragraphs) to HTML for crawler-visible previews. */
+export function previewHtml(md: string): string {
+  const out: string[] = []; let list = false;
+  for (const raw of md.split("\n")) {
+    const line = raw.trim();
+    const li = /^[-*] (.*)$/.exec(line) ?? /^\d+\. (.*)$/.exec(line);
+    if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    if (!line) continue;
+    const h = /^(#{1,4}) (.*)$/.exec(line);
+    out.push(h ? `<h${h[1].length + 1}>${inline(h[2])}</h${h[1].length + 1}>` : `<p>${inline(line)}</p>`);
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+
+/** Head + crawlable preview for a public Academy lesson. */
+export function lessonHead(p: { slug: string; title_en: string }, l: { slug: string; title_en: string; summary_en: string; preview_en: string }): PageHead {
+  const path = `/financial-literacy/academy/${p.slug}/${l.slug}`;
+  return { path, type: "article", title: `${plainText(l.title_en, 80)} — ${plainText(p.title_en, 60)} | Financial Literacy Academy`, description: plainText(l.summary_en, 200),
+    bodyHtml: `<main><h1>${esc(l.title_en)}</h1><p>${esc(l.summary_en)}</p>${previewHtml(l.preview_en || "")}<p><a href="/financial-literacy/academy/${p.slug}">${esc(p.title_en)}</a> · Register with your company email to continue.</p></main>` };
+}
+export function programmeHead(p: { slug: string; title_en: string; summary_en: string }, lessons: { slug: string; title_en: string }[]): PageHead {
+  return { path: `/financial-literacy/academy/${p.slug}`, title: `${plainText(p.title_en, 80)} — Free Course | Financial Literacy Academy`, description: plainText(p.summary_en, 200),
+    bodyHtml: `<main><h1>${esc(p.title_en)}</h1><p>${esc(p.summary_en)}</p><ol>${lessons.map((l) => `<li><a href="/financial-literacy/academy/${p.slug}/${l.slug}">${esc(l.title_en)}</a></li>`).join("")}</ol></main>` };
+}
 
 const D = (path: string, title: string, description: string): [string, { title: string; description: string }] => [path, { title, description }];
 
@@ -47,7 +76,8 @@ export const SECTION_HEADS: Record<string, { title: string; description: string 
   D("/funding", "Funding & Subsidies for Cyprus Businesses", "Open grants, subsidies and EU funding calls for Cyprus businesses, verified against official call documents."),
   D("/company-announcements", "Cyprus Company Announcements", "Disclosures and announcements from Cyprus listed and private companies, each linked to its filing."),
   D("/financial-literacy", "Financial Literacy Cyprus", "Practical money guides, research and tools for households and small businesses in Cyprus."),
-  D("/financial-literacy/academy", "Financial Literacy Academy — Cyprus", "Short lessons on budgeting, credit, saving and investing for Cyprus residents."),
+  D("/financial-literacy/academy", "Financial Literacy Academy — Free Business Finance & AML Courses", "Free short courses for business owners and staff: business finance, cash flow, credit, digital safety, saving and investing, and AML compliance basics."),
+  D("/sme/tools", "Free Business Finance Tools — Cash Runway, Late Payments, Funding Readiness", "Free calculators for small and medium businesses: cash flow runway, the cost of late-paying customers and a funding readiness checklist."),
   D("/financial-literacy/observatory", "Financial Literacy Observatory — Cyprus", "Research findings on financial literacy in Cyprus."),
   D("/financial-literacy/household", "Household Finances in Cyprus", "Household budgeting and money management for Cyprus residents."),
   D("/financial-literacy/cost-of-living", "Cost of Living in Cyprus", "Prices, inflation and cost-of-living data for Cyprus households."),
@@ -108,6 +138,7 @@ export function buildPageHtml(template: string, p: PageHead): string {
     `<meta data-rh="true" name="twitter:title" content="${title}" />`,
     `<meta data-rh="true" name="twitter:description" content="${desc}" />`,
   ].join("\n    ");
+  if (p.bodyHtml) html = html.replace('<div id="root"></div>', `<div id="root">${p.bodyHtml}</div>`);
   return html.replace("</head>", `    ${tags}\n  </head>`);
 }
 
