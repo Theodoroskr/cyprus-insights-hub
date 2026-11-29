@@ -10,6 +10,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   cost_of_living: "Cost of living · Κόστος διαβίωσης",
   labour: "Jobs · Απασχόληση",
   income: "Household income · Εισόδημα νοικοκυριών",
+  housing: "Housing affordability · Προσιτότητα κατοικίας",
   consumption: "Household spending · Κατανάλωση",
   savings: "Savings · Αποταμίευση",
   earnings: "Earnings · Αποδοχές",
