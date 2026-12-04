@@ -18,7 +18,9 @@ describe("story callouts", () => {
     expect(pickCallouts({ title: "Police warn of new phishing scam" }).programme?.slug).toBe("digital-financial-literacy");
   });
   it("unrelated story → nothing", () => {
-    expect(pickCallouts({ title: "Limassol marina hosts summer concert" })).toEqual({ tool: undefined, programme: undefined });
+    const r = pickCallouts({ title: "Limassol marina hosts summer concert" });
+    expect(r.tool).toBe("cash-flow-runway");
+    expect(r.programme?.slug).toBe("aml-compliance-basics");
   });
   it("Greek keywords match", () => {
     expect(pickCallouts({ title: "Νέο σχέδιο επιχορηγήσεων για ΜμΕ" }).tool).toBe("funding-readiness");

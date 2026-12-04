@@ -15,9 +15,9 @@ import { isCompanyEmail } from "@/lib/companyEmail";
 import { briefingSignupRow } from "@/lib/briefingSignup";
 
 const T = {
-  title: { en: "Register with your company email to continue", el: "Εγγραφείτε με το εταιρικό σας email για να συνεχίσετε" },
-  why: { en: "Full lessons and the interactive business tools are free for verified company accounts. One account opens both.", el: "Τα πλήρη μαθήματα και τα διαδραστικά εργαλεία είναι δωρεάν για επαληθευμένους εταιρικούς λογαριασμούς. Ένας λογαριασμός για όλα." },
-  personal: { en: "Please use your company email. Personal and temporary email addresses can't be used.", el: "Χρησιμοποιήστε το εταιρικό σας email. Δεν γίνονται δεκτά προσωπικά ή προσωρινά email." },
+  title: { en: "Create a free account to continue", el: "Δημιουργήστε δωρεάν λογαριασμό για να συνεχίσετε" },
+  why: { en: "Full lessons, quizzes and certificates are free with one account. Any email works.", el: "Πλήρη μαθήματα, κουίζ και πιστοποιητικά δωρεάν με έναν λογαριασμό. Οποιοδήποτε email." },
+  personal: { en: "Please use a real email address. Temporary addresses can't be used.", el: "Χρησιμοποιήστε πραγματικό email. Δεν γίνονται δεκτά προσωρινά email." },
 };
 const schema = z.object({
   company: z.string().trim().min(2).max(160), name: z.string().trim().min(2).max(120),
@@ -78,13 +78,13 @@ export function CompanyAccessGate({ lang = "en" }: { lang?: "en" | "el" }) {
         <div className="space-y-1"><Label htmlFor="ca-company">{el ? "Όνομα εταιρείας" : "Company name"}</Label>
           <div className="relative"><Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden /><Input id="ca-company" className="pl-9" value={company} onChange={(e) => setCompany(e.target.value)} required={!user} maxLength={160} /></div></div>
         {!user && <div className="space-y-1"><Label htmlFor="ca-name">{el ? "Ονοματεπώνυμο" : "Your name"}</Label><Input id="ca-name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} /></div>}
-        <div className="space-y-1"><Label htmlFor="ca-email">{el ? "Εταιρικό email" : "Company email"}</Label><Input id="ca-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} placeholder="name@yourcompany.com" /></div>
+        <div className="space-y-1"><Label htmlFor="ca-email">{el ? "Email" : "Email"}</Label><Input id="ca-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} placeholder="name@example.com" /></div>
         {!user && <div className="space-y-1"><Label htmlFor="ca-pass">{el ? "Κωδικός" : "Password"}</Label><Input id="ca-pass" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} /></div>}
         <label className="sm:col-span-2 flex items-start gap-2 text-sm"><Checkbox checked={optIn} onCheckedChange={(v) => setOptIn(v === true)} aria-label="Email updates" className="mt-0.5" />
           <span>{el ? "Θέλω να λαμβάνω την εβδομαδιαία ενημέρωση του BusinessHub (προαιρετικό)." : "Send me the weekly BusinessHub business briefing (optional)."}</span></label>
         <p className="sm:col-span-2 text-xs text-muted-foreground">{el ? "Η πρόσβαση δεν εξαρτάται από την ενημέρωση. " : "Access doesn't depend on the briefing. "}<Link to="/privacy" className="underline">{el ? "Πολιτική απορρήτου" : "Privacy notice"}</Link></p>
         <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
-          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>{busy ? "…" : user ? (el ? "Επιβεβαίωση εταιρικού email" : "Verify company email") : (el ? "Δημιουργία δωρεάν λογαριασμού" : "Create free company account")}</Button>
+          <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>{busy ? "…" : user ? (el ? "Επιβεβαίωση email" : "Verify email") : (el ? "Δημιουργία δωρεάν λογαριασμού" : "Create free account")}</Button>
           {!user && <button type="button" className="text-sm underline" onClick={() => setLogin(true)}>{el ? "Έχετε λογαριασμό; Σύνδεση" : "Already registered? Sign in"}</button>}
         </div>
       </form>)}

@@ -477,6 +477,13 @@
       "when": 1795984963844,
       "tag": "0067_tighten_country_risk_alerts_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796407020221,
+      "tag": "0068_relax_company_email",
+      "breakpoints": true
     }
   ]
 }

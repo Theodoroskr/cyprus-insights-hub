@@ -30,5 +30,6 @@ export function pickCallouts({ title, tags, body }: StoryText): { tool?: ToolId;
   const text = [title ?? "", (tags ?? []).join(" "), (body ?? "").slice(0, 1200)].join(" \n ");
   const tool = TOOL_RULES.find(([, re]) => re.test(text))?.[0];
   const key = PROGRAMME_RULES.find(([, re]) => re.test(text))?.[0];
-  return { tool, programme: key ? CALLOUT_PROGRAMMES[key] : undefined };
+  // Every story promotes something: stories with no topic match get the broadest tool and course.
+  return { tool: tool ?? "cash-flow-runway", programme: CALLOUT_PROGRAMMES[key ?? "aml"] };
 }

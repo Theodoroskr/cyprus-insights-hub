@@ -22,7 +22,8 @@ describe("SME tools", () => {
 
 describe("company email", () => {
   it("rejects personal and throwaway domains", () => {
-    expect(isCompanyEmail("anna@gmail.com")).toBe(false);
+    expect(isCompanyEmail("anna@gmail.com")).toBe(true);
+    expect(isCompanyEmail("nikos@cytanet.com.cy")).toBe(true);
     expect(isCompanyEmail("x@mailinator.com")).toBe(false);
     expect(isCompanyEmail("anna@acme-shipping.co.uk")).toBe(true);
     expect(isCompanyEmail("not-an-email")).toBe(false);
