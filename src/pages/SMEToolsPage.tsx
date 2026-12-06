@@ -6,6 +6,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { BusinessTool, TOOLS, type ToolId } from "@/components/sme/BusinessTools";
 import { CompanyAccessGate } from "@/components/academy/CompanyAccessGate";
 import { useCompanyAccess } from "@/hooks/useCompanyAccess";
+import { FreeDownloads } from "@/components/academy/FreeDownloads";
 import heroImg from "@/assets/academy/tools-hero.jpg";
 import runwayImg from "@/assets/academy/tool-runway.jpg";
 import lateImg from "@/assets/academy/tool-late-payment.jpg";
@@ -62,6 +63,7 @@ export default function SMEToolsPage() {
           </nav>
 
           <section id="tools" className="space-y-6 scroll-mt-24">{TOOLS.map((t) => <BusinessTool key={t.id} id={t.id} />)}</section>
+          <FreeDownloads />
           {loading || hasAccess ? null : (
             <section id="register" className="grid md:grid-cols-5 gap-6 items-start scroll-mt-24">
               <div className="md:col-span-2 space-y-3 rounded-xl bg-muted/50 p-5">

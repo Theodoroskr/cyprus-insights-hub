@@ -17,6 +17,7 @@ import heroImg from "@/assets/academy/tools-hero.jpg";
 import { Award } from "lucide-react";
 import { useMyCertificates } from "@/hooks/useAcademyProgress";
 import { certificatePath } from "@/lib/certificate";
+import { FreeDownloads } from "@/components/academy/FreeDownloads";
 
 export default function AcademyPage() {
   const [lang, setLang] = useAcademyLang();
@@ -62,6 +63,8 @@ export default function AcademyPage() {
             ? "Πρωτότυπο εκπαιδευτικό υλικό του BusinessHub. Δεν αποτελεί οικονομική συμβουλή ούτε επαγγελματική πιστοποίηση."
             : "Original BusinessHub educational content. Not financial advice and not a professional qualification."}</p>
         </div><img src={heroImg} alt="Business owner reviewing finance charts" width={1536} height={768} className="hidden md:block md:col-span-2 h-full w-full object-cover" /></header>
+
+        <FreeDownloads lang={lang} />
 
         {(certs.data ?? []).length > 0 && <section className="space-y-2" aria-labelledby="my-certs">
           <h2 id="my-certs" className="text-2xl font-serif font-semibold">{lang === "el" ? "Οι βεβαιώσεις μου" : "My certificates"}</h2>
