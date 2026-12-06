@@ -17,8 +17,8 @@ Deno.serve(async req => {
     admin = caller.via === 'admin';
   }
   const body = await req.json().catch(() => null);
-  if (!body || !['preview','run'].includes(body.action) || !['regulatory','procurement'].includes(body.kind)) return json({error:'Invalid action or briefing kind'},400);
-  if (body.action === 'preview' && !admin) return json({error:'Admins only'},403);
+  if (!body || !['preview','run','send_now'].includes(body.action) || !['regulatory','procurement'].includes(body.kind)) return json({error:'Invalid action or briefing kind'},400);
+  if ((body.action === 'preview' || body.action === 'send_now') && !admin) return json({error:'Admins only'},403);
   try {
     const now = new Date(), kind = body.kind;
     const {data:s,error:se} = await sb.from('linkedin_autopost_settings').select('*').eq('id',true).maybeSingle();

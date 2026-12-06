@@ -21,12 +21,7 @@ export interface TenderRow {
   authority_name_en: string | null; deadline_at: string | null; cancelled: boolean;
   superseded_by: string | null; official_url: string | null; value_without_vat: number | null; currency: string | null;
 }
-const clean = (s: string, max: number) => {
-  const text = s.replace(/\s+/g, ' ').trim();
-  if (text.length <= max) return text;
-  const cut = text.slice(0,max-1), space = cut.lastIndexOf(' ');
-  return `${space > 0 ? cut.slice(0,space) : cut}…`;
-};
+const full = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const official = (s: string | null) => { try { return !!s && new URL(s).protocol === 'https:'; } catch { return false; } };
 export function regulatoryPicks(rows: RegulatoryRow[], used: Set<string>, now: Date) {
   const day = briefClock(now).date;
@@ -46,18 +41,18 @@ export function tenderPicks(rows: TenderRow[], used: Set<string>, now: Date) {
 export function regulatoryMessage(rows: RegulatoryRow[], now: Date) {
   return [`CYPRUS & EU REGULATORY BRIEF | ${briefClock(now).date}`, ...rows.map((r, i) => {
     const link = `${SITE_URL}/compliance/regulatory-updates/${encodeURIComponent(r.slug ?? r.id)}?utm_source=linkedin&utm_medium=social&utm_campaign=executive_regulatory`;
-    const lines = [`${i+1}. ${r.authority}: ${clean(r.title_en ?? '', 160)}`, clean(r.summary_en ?? '', 320)];
+    const lines = [`${i+1}. ${r.authority}: ${full(r.title_en)}`, full(r.summary_en)];
     if (r.auto_published) lines.push('Not yet reviewed by an editor.');
-    else { if (r.audience?.length) lines.push(`For: ${r.audience.join(', ')}`); if (r.action_en?.trim()) lines.push(`Action: ${clean(r.action_en, 180)}`); }
+    else { if (r.audience?.length) lines.push(`For: ${r.audience.join(', ')}`); if (r.action_en?.trim()) lines.push(`Action: ${full(r.action_en)}`); }
     if (r.deadline_date) lines.push(`Source deadline: ${r.deadline_date}`);
-    lines.push(`Official source: ${r.canonical_url}`, `Details: ${link}`);
+    lines.push(`Official source: ${r.canonical_url}`, `Read more: ${link}`);
     return lines.join('\n');
   }), 'Public information, not legal advice. Follow BusinessHub.cy for regulatory intelligence.'].join('\n\n');
 }
 export function procurementMessage(rows: TenderRow[], now: Date) {
   return [`GREECE PUBLIC TENDERS RADAR | ${briefClock(now).date}`, ...rows.map((r,i) => {
     const deadline = new Date(r.deadline_at ?? '').toLocaleString('en-GB', { timeZone:'Europe/Athens', dateStyle:'medium', timeStyle:'short' });
-    return [`${i+1}. ${clean(r.title_en ?? '', 180)}`, `Buyer: ${clean(r.authority_name_en ?? '', 140)}`,
+    return [`${i+1}. ${full(r.title_en)}`, `Buyer: ${full(r.authority_name_en)}`,
       `Budget (ex VAT): ${r.value_without_vat === null ? 'Not stated' : `${Number(r.value_without_vat).toLocaleString('en-GB')} ${r.currency ?? 'EUR'}`}`,
       `Deadline: ${deadline} (Athens time)`, `Official notice: ${r.official_url}`].join('\n');
   }), `Browse open opportunities: ${SITE_URL}/greece/opportunities?lang=en&utm_source=linkedin&utm_medium=social&utm_campaign=executive_procurement`, 'English summaries; the official Greek notice governs.'].join('\n\n');

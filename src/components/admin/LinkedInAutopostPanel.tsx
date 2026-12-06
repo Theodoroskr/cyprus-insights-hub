@@ -42,6 +42,13 @@ export function LinkedInAutopostPanel() {
   }, onSuccess: data => setBriefPreview(data.message ?? data.reason),
   onError: (e: Error) => toast({title:'Preview unavailable',description:e.message,variant:'destructive'}) });
 
+  const sendBrief = useMutation({ mutationFn: async (kind: 'regulatory' | 'procurement') => {
+    const {data,error} = await supabase.functions.invoke('post-linkedin-briefs',{body:{action:'send_now',kind}});
+    if (error) throw new Error(error instanceof FunctionsHttpError ? await error.context.text() : error.message);
+    return data;
+  }, onSuccess: data => { toast({title: data.posted ? 'Posted to LinkedIn' : 'Not posted', description: data.reason}); briefs.refetch(); },
+  onError: (e: Error) => toast({title:'Post failed',description:e.message,variant:'destructive'}) });
+
   const settings = useQuery({
     queryKey: ["li-settings"],
     queryFn: async () => {
@@ -147,6 +154,8 @@ export function LinkedInAutopostPanel() {
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('regulatory')}>Preview regulatory brief</Button>
               <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('procurement')}>Preview tender radar</Button>
+              <Button disabled={sendBrief.isPending} onClick={() => { if (confirm("Post today's regulatory brief to LinkedIn now? It can only go out once today.")) sendBrief.mutate('regulatory'); }}>Post regulatory brief now</Button>
+              <Button disabled={sendBrief.isPending} onClick={() => { if (confirm("Post today's tender radar to LinkedIn now? It can only go out once today.")) sendBrief.mutate('procurement'); }}>Post tender radar now</Button>
             </div>
             {briefPreview && <pre className="whitespace-pre-wrap break-words text-sm">{briefPreview}</pre>}
             {(briefs.data ?? []).map(b => <div key={b.id} className="border-b border-border py-2 text-sm">
