@@ -16,6 +16,9 @@ export interface CandidateArticle {
   source_id: string | null;
   published_at: string | null;
   image_url?: string | null;
+  title_el?: string | null;
+  summary_el?: string | null;
+  what_happened_el?: string | null;
 }
 
 /** Branded section pictures on the site, used when a story has no photo of its own. */
@@ -193,12 +196,25 @@ export function storyText(a: CandidateArticle): string {
   return summary ? `${title}\n\n${summary}` : title;
 }
 
-/** Facebook post text: headline, short summary, @followers. The link is attached separately. */
-export function buildPostMessage(a: CandidateArticle): string {
-  return withFollowersTag(storyText(a));
+/** Facebook posts are in Greek (owner's rule), falling back to English field by field; LinkedIn/X stay English. */
+export function greekStoryText(a: CandidateArticle): string {
+  const title = (a.title_el || a.title || "").trim();
+  const summary = plain(a.summary_el || a.what_happened_el || a.summary || a.what_happened, 280);
+  return summary ? `${title}\n\n${summary}` : title;
 }
 
-/** Caption for a photo post: headline, summary and a clickable link to the article. */
+/** Link that opens the story in Greek when a Greek version exists. */
+export function greekArticleLink(a: CandidateArticle): string {
+  return a.title_el ? `${articleLink(a.id)}?lang=el` : articleLink(a.id);
+}
+
+/** Facebook post text: Greek headline, short summary, @followers. The link is attached separately. */
+export function buildPostMessage(a: CandidateArticle): string {
+  return withFollowersTag(greekStoryText(a));
+}
+
+/** Caption for a photo post: Greek headline, summary and a clickable link to the article. */
 export function buildPhotoCaption(a: CandidateArticle): string {
-  return withFollowersTag(`${storyText(a)}\n\nRead more: ${articleLink(a.id)}`);
+  const more = a.title_el ? "Διαβάστε περισσότερα" : "Read more";
+  return withFollowersTag(`${greekStoryText(a)}\n\n${more}: ${greekArticleLink(a)}`);
 }

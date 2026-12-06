@@ -27,10 +27,8 @@
 - Leads: `InfocreditCta` → `submit-enquiry` → admin-only `commercial_enquiries` + admin bell; `cta_events` is anonymous counts. Why: no public PII.
 - Sitemap: prebuild `scripts/generate-sitemap.ts` writes static `public/sitemap.xml` + `public/sitemaps/*.xml` (helpers in `src/lib/sitemap.ts`), keeping old files if the database is unreachable. Why: search engines only accept sitemaps on the site's own host.
 - RSS: prebuild writes `public/rss*`. Why: feeds on site domain.
-- Facebook auto-posting: hourly `post-to-facebook` (07:00–21:00 Cyprus) posts new `cna_articles` within the admin daily limit, max 3 per run, once per article (`facebook_posts`, rules in `_shared/facebookPosting.ts`); token only in the connector. Why: no duplicates, floods or stored tokens.
+- Facebook auto-posting: hourly `post-to-facebook` (07:00–21:00 Cyprus) posts new `cna_articles` within the admin daily limit, max 3 per run, once per article (`facebook_posts`, rules in `_shared/facebookPosting.ts`); Greek text, `?lang=el` links; token only in the connector. Why: no duplicates, floods or stored tokens.
 - Head tags: `RouteSEODefaults` (App.tsx) sets a self-referencing canonical/og:url via `canonicalUrl()` + `ROUTE_META` text (`src/lib/seo.ts`); pages without `SEOHead` need a `ROUTE_META` entry; `index.html` has no canonical and its fallback meta tags carry `data-rh="true"`. Why: one canonical/description per page.
-- `ping-indexnow`: one Bing ping per page.
-- CySEC firms page lists licences, never warnings. Why: licence data only.
 - Postbuild writes story preview heads. Why: robots skip JS.
 - `fin_lit_findings` are public only after admin approval. Why: PDF figures need checks.
 - Academy rows public only when published and past `publish_at` (RLS). Why: no unreviewed lessons.

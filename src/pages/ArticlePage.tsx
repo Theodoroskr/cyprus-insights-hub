@@ -214,7 +214,8 @@ export default function ArticlePage() {
   // On the Greece edition the reader's EL/EN choice (shared with the Greece pages) carries over.
   const greekSite = onGrHost() || !(article.edition ?? ["cy"]).includes("cy");
   const urlLang = new URLSearchParams(location.search).get("lang");
-  const saved = greekSite ? ((urlLang === "en" || urlLang === "el" ? urlLang : localStorage.getItem("gr-lang")) as StoryLang | null) : null;
+  // An explicit ?lang= (e.g. from a Greek Facebook post) wins on every edition.
+  const saved = (urlLang === "en" || urlLang === "el" ? urlLang : greekSite ? localStorage.getItem("gr-lang") : null) as StoryLang | null;
   const lang = storyLanguage(article, langChoice ?? saved, greekSite);
   const date = article.published_at
     ? new Date(article.published_at).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" })

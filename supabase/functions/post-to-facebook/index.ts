@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
 import {
-  articleLink, buildPhotoCaption, buildPostMessage, countPostedToday, cyprusClock, hubImage, libraryImageFor, pickArticles, postImageFor,
+  greekArticleLink, buildPhotoCaption, buildPostMessage, countPostedToday, cyprusClock, hubImage, libraryImageFor, pickArticles, postImageFor,
   postsThisRun, LAST_POST_HOUR,
   type CandidateArticle,
 } from "../_shared/facebookPosting.ts";
@@ -131,7 +131,7 @@ async function publishStory(
     }
   }
   try {
-    return { id: await graphPost(pageId, "feed", { message: buildPostMessage(a), link: articleLink(a.id) }, token), image: null };
+    return { id: await graphPost(pageId, "feed", { message: buildPostMessage(a), link: greekArticleLink(a) }, token), image: null };
   } catch {
     throw lastErr;
   }
@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: candidates, error } = await sb.from("cna_articles")
-      .select("id,title,summary,what_happened,vertical,source_id,published_at,image_url")
+      .select("id,title,summary,what_happened,vertical,source_id,published_at,image_url,title_el,summary_el,what_happened_el")
       .eq("status", "published").contains("edition", ["cy"])
       .gte("published_at", new Date(now.getTime() - 36 * 3600_000).toISOString())
       .lte("published_at", now.toISOString())
@@ -205,7 +205,7 @@ Deno.serve(async (req) => {
     // Stories already posted today: the next picks come from other sections/publishers and never reuse their picture.
     const todayIds = (recent ?? []).filter((r) => countPostedToday([r.created_at], now) === 1).map((r) => r.article_id);
     const { data: todayArts } = todayIds.length
-      ? await sb.from("cna_articles").select("id,title,summary,what_happened,vertical,source_id,published_at,image_url").in("id", todayIds)
+      ? await sb.from("cna_articles").select("id,title,summary,what_happened,vertical,source_id,published_at,image_url,title_el,summary_el,what_happened_el").in("id", todayIds)
       : { data: [] };
     const picks = pickArticles(usable as CandidateArticle[], new Set((done ?? []).map((d) => d.article_id)), quota, postedTitles, todayArts as CandidateArticle[]);
     if (!picks.length) {
