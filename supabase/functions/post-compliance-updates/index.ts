@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
 
     const [{ data: fb }, { data: lis }, { data: xs }] = await Promise.all([
       sb.from("facebook_autopost_settings").select("enabled,page_id").eq("id", true).maybeSingle(),
-      sb.from("linkedin_autopost_settings").select("enabled,organization_urn").eq("id", true).maybeSingle(),
+      sb.from("linkedin_autopost_settings").select("enabled,organization_urn,executive_briefs_enabled").eq("id", true).maybeSingle(),
       sb.from("x_autopost_settings").select("enabled").eq("id", true).maybeSingle(),
     ]);
     const item = pick;
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
     const messages = { facebook: longMessage(item, "facebook"), linkedin: longMessage(item, "linkedin"), x: shortMessage(item) };
     const jobs: { platform: "facebook" | "linkedin" | "x"; run: () => Promise<string> }[] = [];
     if (fb?.enabled && fb.page_id && !done.has("facebook")) jobs.push({ platform: "facebook", run: () => facebookPhotoPost(fb.page_id, image, messages.facebook) });
-    if (lis?.enabled && lis.organization_urn && !done.has("linkedin")) {
+    if (lis?.enabled && !lis.executive_briefs_enabled && lis.organization_urn && !done.has("linkedin")) {
       jobs.push({ platform: "linkedin", run: () => linkedinLinkPost(lis.organization_urn, { text: messages.linkedin, link: itemLink(item, "linkedin"), title: item.title_en ?? item.official_title, imageUrl: image }) });
     }
     if (xs?.enabled && !done.has("x")) jobs.push({ platform: "x", run: () => xPost(messages.x) });

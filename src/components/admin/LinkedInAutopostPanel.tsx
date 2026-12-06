@@ -29,6 +29,18 @@ export function LinkedInAutopostPanel() {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [limitDraft, setLimitDraft] = useState<string>("");
+  const [briefPreview, setBriefPreview] = useState<string | null>(null);
+  const briefs = useQuery({ queryKey: ['li-briefs'], queryFn: async () => {
+    const {data,error} = await supabase.from('linkedin_executive_briefs').select('*').order('created_at',{ascending:false}).limit(20);
+    if (error) throw error;
+    return data ?? [];
+  }});
+  const previewBrief = useMutation({ mutationFn: async (kind: 'regulatory' | 'procurement') => {
+    const {data,error} = await supabase.functions.invoke('post-linkedin-briefs',{body:{action:'preview',kind}});
+    if (error) throw new Error(error instanceof FunctionsHttpError ? await error.context.text() : error.message);
+    return data;
+  }, onSuccess: data => setBriefPreview(data.message ?? data.reason),
+  onError: (e: Error) => toast({title:'Preview unavailable',description:e.message,variant:'destructive'}) });
 
   const settings = useQuery({
     queryKey: ["li-settings"],
@@ -86,8 +98,7 @@ export function LinkedInAutopostPanel() {
         <CardHeader>
           <CardTitle>LinkedIn auto-posting</CardTitle>
           <CardDescription>
-            New stories post to the chosen LinkedIn company page between 08:00 and 21:00 Cyprus time, spread through the day,
-            up to the daily limit. Each story is posted once.
+            {s?.executive_briefs_enabled ? 'Executive briefs: 08:30 regulatory updates and 13:30 Greece procurement, Cyprus time. Empty slots are skipped. General stories and separate compliance/data posts are paused on LinkedIn.' : 'New stories post between 08:00 and 21:00 Cyprus time, up to the daily limit. Each story is posted once.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -127,7 +138,24 @@ export function LinkedInAutopostPanel() {
             <Label htmlFor="li-enabled">Post automatically{!s?.organization_urn ? " (choose a company page first)" : ""}</Label>
           </div>
 
-          <div className="flex items-end gap-2 max-w-xs">
+          <div className="flex items-center gap-3">
+            <Switch id="li-briefs" checked={!!s?.executive_briefs_enabled} disabled={save.isPending}
+              onCheckedChange={v => save.mutate({executive_briefs_enabled:v})} />
+            <Label htmlFor="li-briefs">Executive briefings (two daily slots)</Label>
+          </div>
+          {s?.executive_briefs_enabled && <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('regulatory')}>Preview regulatory brief</Button>
+              <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('procurement')}>Preview tender radar</Button>
+            </div>
+            {briefPreview && <pre className="whitespace-pre-wrap break-words text-sm">{briefPreview}</pre>}
+            {(briefs.data ?? []).map(b => <div key={b.id} className="border-b border-border py-2 text-sm">
+              <span>{b.local_date} · {b.kind} · {b.status}</span>
+              {b.error && <p className="text-destructive">{b.error}</p>}
+              <details><summary>Post text</summary><p className="whitespace-pre-wrap break-words">{b.message}</p></details>
+            </div>)}
+          </div>}
+          {!s?.executive_briefs_enabled && <div className="flex items-end gap-2 max-w-xs">
             <div className="grid gap-2 flex-1">
               <Label htmlFor="li-limit">Stories per day (max)</Label>
               <Input
@@ -141,9 +169,9 @@ export function LinkedInAutopostPanel() {
               disabled={!limitDraft || Number(limitDraft) < 1 || Number(limitDraft) > 50}
               onClick={() => { save.mutate({ daily_limit: Number(limitDraft) }); setLimitDraft(""); }}
             >Save</Button>
-          </div>
+          </div>}
 
-          <div className="flex flex-wrap items-center gap-3">
+          {!s?.executive_briefs_enabled && <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => runNow.mutate()} disabled={!s?.enabled || runNow.isPending} className="gap-1.5">
               <Send className="h-4 w-4" /> {runNow.isPending ? "Posting…" : "Post now"}
             </Button>
@@ -151,7 +179,7 @@ export function LinkedInAutopostPanel() {
               Posts 1 waiting story now (still within today's limit).
               {s?.last_run_at ? ` Last run ${new Date(s.last_run_at).toLocaleString("en-GB")}.` : ""}
             </span>
-          </div>
+          </div>}
           {s?.last_error && <p className="text-sm text-destructive">Last problem: {s.last_error}</p>}
         </CardContent>
       </Card>
@@ -166,7 +194,7 @@ export function LinkedInAutopostPanel() {
             <p className="text-sm text-muted-foreground">Nothing posted yet.</p>
           ) : (
             <ul className="divide-y divide-border">
-              {posts.data!.map((p) => (
+              {(posts.data ?? []).map((p) => (
                 <li key={p.id} className="py-2 flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <a href={`/article/${p.article_id}`} className="font-medium hover:underline line-clamp-1">{p.title}</a>

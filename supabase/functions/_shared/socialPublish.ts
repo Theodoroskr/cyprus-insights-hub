@@ -106,6 +106,19 @@ export async function linkedinLinkPost(org: string, o: { text: string; link: str
 }
 
 // ---------- X ----------
+/** Native text-first briefing, without a link-preview card. */
+export async function linkedinTextPost(org: string, text: string): Promise<string> {
+  const { res } = await li('/rest/posts', {
+    method: 'POST',
+    body: JSON.stringify({ author: org, commentary: text.replace(/[(){}\[\]<>@|~_*#\\]/g, c => `\\${c}`),
+      visibility: 'PUBLIC', distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
+      lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false }),
+  });
+  const id = res.headers.get('x-restli-id');
+  if (!id) throw new Error('LinkedIn accepted the request but returned no post ID; check before retrying');
+  return id;
+}
+
 const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 
 async function xOauthHeader(method: string, url: string) {

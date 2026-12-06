@@ -98,3 +98,8 @@
 - [x] Save bilingual public previews for every lesson and publish the six programmes
 - [x] Verify signed-out visitors can browse programmes and read lesson previews
 - [x] Verify full lesson bodies remain behind confirmed company-email registration
+
+## LinkedIn executive briefs (Dec 6)
+- [x] Build source-backed regulatory and procurement briefs with duplicate protection
+- [x] Replace LinkedIn general/compliance/data posts with two daily Cyprus-time slots; preserve Facebook/X
+- [x] Verify signed-in previews, scheduling and tests (first scheduled public delivery pending)

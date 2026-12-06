@@ -3833,6 +3833,7 @@ export type Database = {
         Row: {
           daily_limit: number
           enabled: boolean
+          executive_briefs_enabled: boolean
           id: boolean
           last_error: string | null
           last_run_at: string | null
@@ -3844,6 +3845,7 @@ export type Database = {
         Insert: {
           daily_limit?: number
           enabled?: boolean
+          executive_briefs_enabled?: boolean
           id?: boolean
           last_error?: string | null
           last_run_at?: string | null
@@ -3854,12 +3856,53 @@ export type Database = {
         Update: {
           daily_limit?: number
           enabled?: boolean
+          executive_briefs_enabled?: boolean
           id?: boolean
           last_error?: string | null
           last_run_at?: string | null
           organization_name?: string | null
           organization_urn?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      linkedin_executive_briefs: {
+        Row: {
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          local_date: string
+          message: string
+          organization_urn: string
+          post_id: string | null
+          source_ids: string[]
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          local_date: string
+          message: string
+          organization_urn: string
+          post_id?: string | null
+          source_ids: string[]
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          local_date?: string
+          message?: string
+          organization_urn?: string
+          post_id?: string | null
+          source_ids?: string[]
+          status?: string
         }
         Relationships: []
       }

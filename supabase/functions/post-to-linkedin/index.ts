@@ -126,6 +126,7 @@ Deno.serve(async (req) => {
 
     const { data: s } = await sb.from("linkedin_autopost_settings").select("*").eq("id", true).maybeSingle();
     if (!s?.enabled || !s.organization_urn) return json({ skipped: "LinkedIn posting is off or no company page chosen" });
+    if (s.executive_briefs_enabled) return json({ skipped: "Executive briefings replace general story posts" });
     const now = new Date();
     const { hour } = cyprusClock(now);
     if (!force && (hour < FIRST_POST_HOUR || hour > LAST_POST_HOUR)) return json({ skipped: "Outside posting hours" });
