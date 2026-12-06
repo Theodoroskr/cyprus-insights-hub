@@ -115,13 +115,23 @@ export function sectionHead(path: string): PageHead | null {
   return null;
 }
 
-export function companyHead(c: { slug: string; company_name: string; city?: string | null; activity_description?: string | null; registration_no?: string | null }): PageHead {
-  const where = c.city ? ` in ${c.city}` : "";
-  return {
-    path: `/directory/company/${c.slug}`,
-    title: `${plainText(c.company_name, 90)} — Cyprus Company Profile`,
-    description: plainText(`${c.company_name}${where}${c.registration_no ? ` (reg. ${c.registration_no})` : ""}: ${c.activity_description || "registered company in Cyprus"}. Registration, activity and licence details.`, 200),
-  };
+type CompanySeo = { company_name: string; city?: string | null; activity_description?: string | null; registration_no?: string | null; organisation_status?: string | null };
+
+/** Google title/description for a company page: name, registration number, city and register status. Shared by the page and its pre-rendered head. */
+export function companySeoText(c: CompanySeo): { title: string; description: string } {
+  const name = plainText(c.company_name, 80);
+  const reg = (c.registration_no || "").trim();
+  const city = (c.city || "").trim();
+  const status = (c.organisation_status || "").trim();
+  const title = `${name}${reg ? ` (${reg})` : ""} — ${city ? `${city}, ` : ""}Cyprus Company`;
+  const facts = [reg && `registration ${reg}`, city && `based in ${city}`, status && `status: ${status}`].filter(Boolean).join(", ");
+  const activity = (c.activity_description || "").trim();
+  const description = plainText(`${name}${facts ? ` — ${facts}` : ""}. ${activity ? `${activity}. ` : ""}Registry details, activity, licences and news on BusinessHub.cy.`, 200);
+  return { title, description };
+}
+
+export function companyHead(c: CompanySeo & { slug: string }): PageHead {
+  return { path: `/directory/company/${c.slug}`, ...companySeoText(c) };
 }
 
 /** Copy of the built index.html with this page's own title, description, canonical and share tags. */

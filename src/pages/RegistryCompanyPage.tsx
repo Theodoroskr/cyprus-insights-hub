@@ -1,3 +1,4 @@
+import { companySeoText } from "@/lib/pageHeads";
 import { NoIndex } from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -128,8 +129,8 @@ export default function RegistryCompanyPage() {
   return (
     <div className="min-h-screen bg-background select-none" onCopy={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()}>
       <SEOHead
-        title={`${company.company_name} — Cyprus Company Profile`}
-        description={`${company.company_name}${company.city ? ` in ${company.city}` : ""} — ${company.activity_description || "Registered company in Cyprus"}. Registration, NACE code, and business details.`}
+        title={companySeoText(company).title}
+        description={companySeoText(company).description}
         path={`/directory/company/${company.slug || companyId}`}
         breadcrumbs={[
           { name: "Home", href: "/" },

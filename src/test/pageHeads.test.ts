@@ -16,6 +16,11 @@ describe("publish-time page heads", () => {
     expect(html.match(/name="description"/g)).toHaveLength(1);
   });
   it("names the company in its page title", () => {
-    expect(companyHead({ slug: "acme-nicosia", company_name: "ACME LTD", city: "Nicosia" }).title).toBe("ACME LTD — Cyprus Company Profile");
+    expect(companyHead({ slug: "acme-nicosia", company_name: "ACME LTD", city: "Nicosia" }).title).toBe("ACME LTD — Nicosia, Cyprus Company");
+  });
+  it("puts registration number, city and status in the company title and description", () => {
+    const h = companyHead({ slug: "a", company_name: "ACME LTD", city: "Limassol", registration_no: "HE12345", organisation_status: "Active" });
+    expect(h.title).toBe("ACME LTD (HE12345) — Limassol, Cyprus Company");
+    expect(h.description).toContain("registration HE12345, based in Limassol, status: Active");
   });
 });

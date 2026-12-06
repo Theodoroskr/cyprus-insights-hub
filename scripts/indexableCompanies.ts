@@ -4,9 +4,9 @@
 // can be served with their own head on request.
 import { INDEXABLE_COMPANY_FILTER } from "../src/lib/pageHeads";
 
-export interface IndexableCompany { id: string; slug: string; company_name: string; city: string | null; activity_description: string | null; registration_no: string | null }
+export interface IndexableCompany { id: string; slug: string; company_name: string; city: string | null; activity_description: string | null; registration_no: string | null; organisation_status: string | null }
 type FetchAll = <T>(table: string, query: string) => Promise<T[]>;
-const COLS = "id,slug,company_name,city,activity_description,registration_no";
+const COLS = "id,slug,company_name,city,activity_description,registration_no,organisation_status";
 
 export async function indexableCompanies(fetchAll: FetchAll): Promise<IndexableCompany[]> {
   const [flagged, curated, linked] = await Promise.all([
