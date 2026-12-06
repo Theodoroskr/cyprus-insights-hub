@@ -50,13 +50,24 @@ export const emptySourceForm = (): SourceFormInput => ({
   grSection: "business", intervalHours: 24, autoPublish: false, rightsConfirmed: false, active: true, notes: "",
 });
 
+/** "/a/b/a/b" or "/a/b//a/b/" → "/a/b" (a path pasted onto itself). */
+export function collapseRepeatedPath(path: string): string {
+  const trimmed = path.replace(/\/+$/, "");
+  const parts = trimmed.split("/").filter(Boolean);
+  const n = parts.length;
+  if (n >= 2 && n % 2 === 0 && parts.slice(0, n / 2).join("/") === parts.slice(n / 2).join("/")) {
+    return `/${parts.slice(0, n / 2).join("/")}${path.endsWith("/") ? "/" : ""}`;
+  }
+  return path;
+}
+
 /** Split a pasted page address into the site address and the page path the collector requests. */
 export function splitPageUrl(raw: string): { url: string; scrape_path: string } | null {
   let u: URL;
   try { u = new URL(raw.trim()); } catch { return null; }
   if (u.protocol !== "https:" && u.protocol !== "http:") return null;
   if (!u.hostname.includes(".")) return null;
-  const path = `${u.pathname || "/"}${u.search}`;
+  const path = `${collapseRepeatedPath(u.pathname || "/")}${u.search}`;
   return { url: u.origin, scrape_path: path || "/" };
 }
 

@@ -39,3 +39,15 @@ describe("back-office news sources", () => {
     expect(sourceSlug("Hellenic Bank News", ["hellenic-bank-news"])).toBe("hellenic-bank-news-2");
   });
 });
+
+import { collapseRepeatedPath, splitPageUrl as split2 } from "@/lib/contentSource";
+describe("repeated page path", () => {
+  it("collapses a path pasted twice", () => {
+    expect(collapseRepeatedPath("/en/group/investor-relations/en/group/investor-relations")).toBe("/en/group/investor-relations");
+    expect(split2("https://x.gr/en/about/en/about")?.scrape_path).toBe("/en/about");
+  });
+  it("keeps normal paths", () => {
+    expect(collapseRepeatedPath("/news/news")).toBe("/news");
+    expect(collapseRepeatedPath("/en/news")).toBe("/en/news");
+  });
+});
