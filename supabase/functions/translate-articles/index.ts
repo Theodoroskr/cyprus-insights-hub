@@ -42,15 +42,22 @@ Deno.serve(async (req) => {
     }
 
     // mode "greek_full": Greek analysis + full text for Greece-edition stories, so the page reads in one language.
+    // Cyprus Edition stories are included too: a Greek Facebook post links the story with ?lang=el, and the
+    // page only reads in Greek when its text (not just the headline) exists in Greek.
     if (body?.mode === "greek_full") {
       const n = Math.min(Math.max(Number(body?.limit) || 6, 1), 12);
-      const { data: list, error: e1 } = await supabase.from("cna_articles")
-        .select("id,summary,summary_el,what_happened,why_it_matters,what_to_do,body_markdown")
-        .contains("edition", ["gr"]).not("title_el", "is", null)
-        .is("what_happened_el", null).is("body_el", null)
-        .or("what_happened.not.is.null,body_markdown.not.is.null")
-        .order("published_at", { ascending: false, nullsFirst: false }).limit(n);
-      if (e1) throw e1;
+      const needGreek = async (edition: string) => {
+        const { data, error } = await supabase.from("cna_articles")
+          .select("id,summary,summary_el,what_happened,why_it_matters,what_to_do,body_markdown")
+          .contains("edition", [edition]).not("title_el", "is", null)
+          .is("what_happened_el", null).is("body_el", null)
+          .or("what_happened.not.is.null,body_markdown.not.is.null")
+          .order("published_at", { ascending: false, nullsFirst: false }).limit(n);
+        if (error) throw error;
+        return data ?? [];
+      };
+      const gr = await needGreek("gr");
+      const list = [...gr, ...(gr.length < n ? await needGreek("cy") : [])].slice(0, n);
       let done = 0; const errs: string[] = [];
       const work = [...(list ?? [])];
       await Promise.all(Array.from({ length: 4 }, async () => {
