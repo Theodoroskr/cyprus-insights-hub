@@ -194,6 +194,7 @@ export default function CountryRiskPage() {
         return (
           <>
             <SEOHead title={seoTitle} description={seoDesc} path={slug ? countryRiskPath(name ?? slug) : COUNTRY_RISK_PATH}
+              jsonLd={name ? { "@context": "https://schema.org", "@type": "WebPage", name: seoTitle, description: seoDesc, about: { "@type": "Country", name }, isAccessibleForFree: true } : { "@context": "https://schema.org", "@type": "CollectionPage", name: seoTitle, description: seoDesc, isAccessibleForFree: true }}
               breadcrumbs={[{ name: "ComplianceHub", href: "/compliance" }, { name: "Country risk", href: COUNTRY_RISK_PATH }, ...(name ? [{ name, href: countryRiskPath(name) }] : [])]} />
             {isLoading && <p className="text-sm text-muted-foreground py-8">…</p>}
             {isError && <p className="text-sm text-destructive py-8">{t.fail}</p>}

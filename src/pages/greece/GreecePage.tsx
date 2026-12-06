@@ -1,3 +1,4 @@
+import { canonicalUrl } from "@/lib/seo";
 import NotFound from "@/pages/NotFound";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -127,8 +128,13 @@ const adLabel = (lang: Lang) => (lang === "el" ? "Διαφημιστείτε ε�
 function Shell({ lang, setLang, title, children, path }: { lang: Lang; setLang: (l: Lang) => void; title: string; path: string; children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
-      <Helmet><link rel="alternate" type="application/rss+xml" title="BusinessHub.gr — Ελλάδα" href="/rss/greece.xml" /></Helmet>
-      <SEOHead title={`${title} | BusinessHub.gr`} description={lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα — τράπεζες, εταιρικές ανακοινώσεις, χρηματοδοτήσεις και οικονομικά δεδομένα." : "Business intelligence for Greece — banking, company announcements, funding and economic data."} path={path} />
+      <Helmet>
+        <link rel="alternate" type="application/rss+xml" title="BusinessHub.gr — Ελλάδα" href="/rss/greece.xml" />
+        <link rel="alternate" hrefLang="el" href={canonicalUrl(path)} />
+        <link rel="alternate" hrefLang="en" href={`${canonicalUrl(path)}?lang=en`} />
+        <link rel="alternate" hrefLang="x-default" href={canonicalUrl(path)} />
+      </Helmet>
+      <SEOHead title={`${title} | BusinessHub.gr`} description={lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα — τράπεζες, εταιρικές ανακοινώσεις, χρηματοδοτήσεις και οικονομικά δεδομένα." : "Business intelligence for Greece — banking, company announcements, funding and economic data."} path={path} canonical={lang === "en" ? `${canonicalUrl(path)}?lang=en` : undefined} />
       <div className="py-3"><div className="container mx-auto px-4"><AdSlot size="wide-banner" slotId="greece-top" label={adLabel(lang)} /></div></div>
       <TopNavigation onSearch={() => {}} lang={lang} />
       <div className="border-b border-border bg-muted/40">
