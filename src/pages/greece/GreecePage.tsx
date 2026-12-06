@@ -1,3 +1,4 @@
+import NotFound from "@/pages/NotFound";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -302,6 +303,7 @@ export default function GreecePage() {
   };
   const el = lang === "el"; const sec = section ? (GR_SECTIONS.find((s) => s.slug === section) ?? GR_PAGES.find((s) => s.slug === section)) : undefined;
   const title = slug ? (el ? "Οργανισμός" : "Organisation") : section ? ((el ? sec?.el : sec?.en) ?? (el ? "Ελλάδα" : "Greece")) : (el ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece");
+  if (section && !sec && !["business-pulse", "opportunities"].includes(section)) return <NotFound />;
   const path = slug ? `/greece/org/${slug}` : section ? `/greece/${section}` : "/greece";
   return <Shell lang={lang} setLang={changeLang} title={title} path={path}>
     {slug ? <Org slug={slug} lang={lang} />

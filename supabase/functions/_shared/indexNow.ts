@@ -1,3 +1,4 @@
+import { headlineSlug } from "./headlineSlug.ts";
 /**
  * IndexNow: tells Bing (and other IndexNow engines — Yandex, Seznam, Naver) about new pages
  * the moment they exist, instead of waiting for the next publish to refresh the sitemap.
@@ -17,12 +18,14 @@ export const LOOKBACK_HOURS = 72;
 export interface PageCandidate {
   kind: "article" | "news" | "interview" | "resource";
   idOrSlug: string;
+  /** Story headline, so the pinged address is the final one, not the short id link that redirects. */
+  title?: string | null;
 }
 
 export function pageUrl(p: PageCandidate): string {
   const seg = encodeURIComponent(p.idOrSlug);
   switch (p.kind) {
-    case "article": return `${SITE_ORIGIN}/article/${seg}`;
+    case "article": { const h = headlineSlug(p.title); return `${SITE_ORIGIN}/article/${seg}${h ? `/${h}` : ""}`; }
     case "news": return `${SITE_ORIGIN}/news/${seg}`;
     case "interview": return `${SITE_ORIGIN}/interviews/${seg}`;
     case "resource": return `${SITE_ORIGIN}/resources/${seg}`;

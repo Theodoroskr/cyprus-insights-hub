@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useParams, Link } from "react-router-dom";
 import { 
   ArrowLeft, 
@@ -36,6 +37,7 @@ const ProfilePage = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
+          <NoIndex />
           <h1 className="text-2xl font-bold text-primary mb-4">Profile Not Found</h1>
           <Link to="/">
             <Button variant="outline">

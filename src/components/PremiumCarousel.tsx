@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { articleImage, FALLBACK_IMAGE } from "@/lib/fallbackImage";
 import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
@@ -112,7 +113,7 @@ export function PremiumCarousel() {
         >
           {articles.map((article) => (
             <Link
-              to={`/article/${article.id}`}
+              to={articlePath(article.id, article.title)}
               key={article.id}
               className="group relative flex-shrink-0 w-[300px] rounded-xl overflow-hidden cursor-pointer snap-start"
             >

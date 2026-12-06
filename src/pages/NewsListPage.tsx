@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { isInternationalStory, INTERNATIONAL_LABEL, matchesScope, readScope, writeScope, type StoryScope } from "@/lib/storyOrigin";
 import { ScopeToggle } from "@/components/ScopeToggle";
 import { useState, useEffect, useMemo } from "react";
@@ -55,7 +56,7 @@ export default function NewsListPage() {
 
   const items: Item[] = useMemo(() => {
     const a: Item[] = blendNews(news as any[]).filter((n: any) => matchesScope(n, scope)).map((n: any) => ({
-      id: n.id, title: n.title, excerpt: n.summary, href: `/article/${n.id}`, date: n.published_at,
+      id: n.id, title: n.title, excerpt: n.summary, href: articlePath(n.id, n.title), date: n.published_at,
       image: storyImage(n.image_url, n.vertical, n.id, n.body_markdown), label: (LABEL[n.vertical] || "News") + (isInternationalStory(n) ? ` · ${INTERNATIONAL_LABEL}` : ""), vertical: n.vertical,
     }));
     if (hub !== "all" || scope === "international") {

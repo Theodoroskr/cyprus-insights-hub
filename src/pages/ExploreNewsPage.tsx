@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ export default function ExploreNewsPage() {
             <p className="text-sm text-muted-foreground">{EL(lang, "No tourism stories yet.", "Δεν υπάρχουν ακόμη ειδήσεις.")}</p>
           ) : (
             <>
-              <Link to={`/article/${lead.id}`} className="group grid md:grid-cols-12 gap-6 bg-muted/50 p-4 md:p-6 mb-8">
+              <Link to={articlePath(lead.id, lead.title)} className="group grid md:grid-cols-12 gap-6 bg-muted/50 p-4 md:p-6 mb-8">
                 <div className="md:col-span-7 aspect-[16/10] overflow-hidden bg-muted">
                   <img src={storyImage(lead.image_url, lead.vertical, lead.id, lead.body_markdown)} alt="" className="w-full h-full object-cover" />
                 </div>
@@ -56,7 +57,7 @@ export default function ExploreNewsPage() {
               <div className="mb-8"><AdSlot size="leaderboard" slotId={HUB_MID_SLOTS.tourismhub} /></div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {rest.map((a, i) => (
-                  <Link key={a.id} to={`/article/${a.id}`} className="group block">
+                  <Link key={a.id} to={articlePath(a.id, a.title)} className="group block">
                     <div className="aspect-[16/10] overflow-hidden bg-muted mb-3">
                       <img src={listImage(rest, i)} alt="" loading="lazy" className="w-full h-full object-cover" />
                     </div>

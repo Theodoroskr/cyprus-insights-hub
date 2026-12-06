@@ -1,3 +1,4 @@
+import NotFound from "@/pages/NotFound";
 import { useMemo, useState } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -144,7 +145,7 @@ export default function RealEstatePage() {
   const firstTransferYear = allTransfers.length ? Math.min(...allTransfers.map((r) => r.year)) : null;
   const years = Array.from(new Set(allContracts.map((r) => r.year))).sort();
 
-  if (districtSlug && !district) return <Navigate to="/real-estate" replace />;
+  if (districtSlug && !district) return <NotFound />;
   const loading = contractsQ.isLoading || transfersQ.isLoading;
   const name = district ? district.en : "Cyprus";
   const title = district ? `${district.en} Real Estate Market Statistics | BusinessHub` : `Cyprus Real Estate Market Statistics ${lc?.year ?? ""} | BusinessHub`;

@@ -1,3 +1,4 @@
+import NotFound from "@/pages/NotFound";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -140,7 +141,7 @@ export default function CorruptionPerceptionsPage() {
   const euSrc = { href: bench("eu")?.source_url ?? CPI_SOURCES.eu, label: `${t.source}: Transparency International (EU)` };
   const globalSrc = { href: bench("global")?.source_url ?? CPI_SOURCES.cpi, label: `${t.source}: Transparency International` };
 
-  if (!MARKETS.includes(m)) return <Navigate to="/research/corruption-perceptions/cyprus" replace />;
+  if (!MARKETS.includes(m)) return <NotFound />;
   const setLang = (l: Lang) => { const p = new URLSearchParams(params); if (l === defaultLang(m)) p.delete("lang"); else p.set("lang", l); setParams(p, { replace: true }); };
   const h1 = latest ? headline(m, lang, own?.score ?? results.find((r) => r.country_iso3 === iso && r.edition_year === latest.edition_year)?.score, euAvg, globalAvg) : "";
 

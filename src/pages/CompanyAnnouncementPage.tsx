@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, BadgeCheck, Building2, ExternalLink, Share2 } from "lucide-react";
@@ -126,7 +127,7 @@ export default function CompanyAnnouncementPage() {
         {related.length > 0 && (
           <section className="mt-8">
             <h2 className="font-serif text-xl font-bold mb-3">{t("related", lang)}</h2>
-            <ul className="space-y-1.5">{related.map((r) => <li key={r.id}><Link to={`/article/${r.id}`} className="text-sm hover:text-secondary">{r.title}</Link></li>)}</ul>
+            <ul className="space-y-1.5">{related.map((r) => <li key={r.id}><Link to={articlePath(r.id, r.title)} className="text-sm hover:text-secondary">{r.title}</Link></li>)}</ul>
           </section>
         )}
 

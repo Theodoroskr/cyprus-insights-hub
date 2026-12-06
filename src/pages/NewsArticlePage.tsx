@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Building2, User } from "lucide-react";
@@ -37,7 +38,7 @@ export default function NewsArticlePage() {
   }, [slug]);
 
   if (loading) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div></div>;
-  if (!article) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Article not found</div></div>;
+  if (!article) return <div className="min-h-screen bg-background"><NoIndex /><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Article not found</div></div>;
 
   return (
     <div className="min-h-screen bg-background">

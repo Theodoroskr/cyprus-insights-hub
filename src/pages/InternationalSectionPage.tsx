@@ -1,3 +1,4 @@
+import NotFound from "@/pages/NotFound";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -272,7 +273,7 @@ function SectionTabs({ current }: { current: IntlSectionSlug }) {
 
 export default function InternationalSectionPage() {
   const { section } = useParams();
-  if (!isIntlSection(section)) return <Navigate to={INTL_PATH} replace />;
+  if (!isIntlSection(section)) return <NotFound />;
   const meta = intlSection(section);
   const home = intlHome(currentHost());
   let body: ReactNode;

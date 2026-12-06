@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -95,7 +96,7 @@ export function SearchResults({ query, onClose }: SearchResultsProps) {
                     </div>
                     <div className="space-y-3">
                       {news.map((item) => (
-                        <Link key={item.id} to={`/article/${item.id}`} className="block bento-card p-4 hover:border-secondary/40 cursor-pointer">
+                        <Link key={item.id} to={articlePath(item.id, item.title)} className="block bento-card p-4 hover:border-secondary/40 cursor-pointer">
                           <Badge variant="outline" className="mb-2">{verticalLabel(item.vertical)}</Badge>
                           <h4 className="font-medium text-primary mb-1">{item.title}</h4>
                           {item.summary && <p className="text-sm text-muted-foreground line-clamp-2">{item.summary}</p>}
@@ -136,7 +137,7 @@ export function SearchResults({ query, onClose }: SearchResultsProps) {
 
               <TabsContent value="news" className="space-y-3">
                 {news.map((item) => (
-                  <Link key={item.id} to={`/article/${item.id}`} className="block bento-card p-4 hover:border-secondary/40 cursor-pointer">
+                  <Link key={item.id} to={articlePath(item.id, item.title)} className="block bento-card p-4 hover:border-secondary/40 cursor-pointer">
                     <Badge variant="outline" className="mb-2">{verticalLabel(item.vertical)}</Badge>
                     <h4 className="font-medium text-primary mb-1">{item.title}</h4>
                     {item.summary && <p className="text-sm text-muted-foreground">{item.summary}</p>}

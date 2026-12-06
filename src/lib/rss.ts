@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 // Pure helpers used by scripts/generate-rss.ts to build the RSS feeds
 // served from the site's own domain (/rss.xml and /rss/<hub>.xml).
 
@@ -67,7 +68,7 @@ export function newsToItem(row: NewsRow): RssItem | null {
   if (!row.title || !row.published_at) return null;
   return {
     title: row.title.trim(),
-    path: `/article/${row.id}`,
+    path: articlePath(row.id, row.title),
     description: plainSummary(row.summary || row.what_happened),
     publishedAt: row.published_at,
     category: hubLabel(row.vertical),

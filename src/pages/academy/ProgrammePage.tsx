@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -64,7 +65,7 @@ export default function ProgrammePage() {
       <main className="container mx-auto px-4 py-8 space-y-8 max-w-4xl">
         <div className="flex flex-wrap items-center justify-between gap-3"><AcademyCrumbs lang={lang} items={p ? [{ label: pick(p, "title", lang) }] : []} /><LangSwitch lang={lang} setLang={setLang} /></div>
         {q.isLoading ? <p className="text-muted-foreground">Loading…</p> : !p ? (
-          <Card><CardContent className="p-6 space-y-3"><p>{lang === "el" ? "Το πρόγραμμα δεν βρέθηκε." : "This programme isn't available."}</p><Button asChild variant="outline"><Link to="/financial-literacy/academy">{T.back[lang]}</Link></Button></CardContent></Card>
+          <Card><NoIndex /><CardContent className="p-6 space-y-3"><p>{lang === "el" ? "Το πρόγραμμα δεν βρέθηκε." : "This programme isn't available."}</p><Button asChild variant="outline"><Link to="/financial-literacy/academy">{T.back[lang]}</Link></Button></CardContent></Card>
         ) : <>
           <header className="space-y-3">
             <div className="flex items-center gap-2"><span className="h-10 w-10 rounded-md bg-primary text-primary-foreground grid place-items-center font-serif font-bold text-lg">{p.code}</span><Badge variant="outline">{LEVEL_LABEL[p.level]?.[lang]}</Badge>

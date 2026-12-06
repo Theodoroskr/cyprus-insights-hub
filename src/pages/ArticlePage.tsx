@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { isInternationalStory, INTERNATIONAL_LABEL } from "@/lib/storyOrigin";
 import { articleImage, FALLBACK_IMAGE } from "@/lib/fallbackImage";
 import { SOCIAL_SAME_AS } from "@/config/social";
@@ -197,6 +198,7 @@ export default function ArticlePage() {
   if (!article) {
     return (
       <div className="min-h-screen bg-background">
+        <NoIndex />
         <TopNavigation onSearch={() => {}} />
         <div className="container mx-auto px-4 py-20 text-center">
           <h1 className="text-2xl font-serif font-bold mb-4">Article not found</h1>

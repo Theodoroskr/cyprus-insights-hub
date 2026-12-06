@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Clock, Flame, ArrowRight } from "lucide-react";
@@ -64,7 +65,7 @@ export function HubNewsBlock({ title, verticals, hubKey, accent = "text-secondar
 
         <div className="grid lg:grid-cols-12 gap-0">
           <div className="lg:col-span-5 lg:pr-6 lg:border-r border-border pb-6 lg:pb-0">
-            <Link to={`/article/${lead.id}`} className="block group">
+            <Link to={articlePath(lead.id, lead.title)} className="block group">
               <div className="relative overflow-hidden mb-4">
                 <img src={lead.image} alt={lead.title} className="w-full h-64 md:h-80 object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                 <Badge className="absolute top-3 left-3 bg-foreground text-background rounded-none text-[10px] uppercase tracking-wider">{lead.label}</Badge>
@@ -82,7 +83,7 @@ export function HubNewsBlock({ title, verticals, hubKey, accent = "text-secondar
           <div className="lg:col-span-4 lg:px-6 lg:border-r border-border py-6 lg:py-0 border-t lg:border-t-0">
             <div className="divide-y divide-border">
               {secondary.map((a) => (
-                <Link to={`/article/${a.id}`} key={a.id} className="block py-4 first:pt-0 group">
+                <Link to={articlePath(a.id, a.title)} key={a.id} className="block py-4 first:pt-0 group">
                   <Badge variant="outline" className="rounded-none text-[10px] uppercase tracking-wider mb-2 border-muted-foreground/30">{a.label}</Badge>
                   <h4 className="font-serif text-lg font-bold text-foreground leading-snug mb-2 line-clamp-3 group-hover:text-secondary transition-colors">{a.title}</h4>
                   <p className="article-body text-sm line-clamp-2 mb-2">{a.summary}</p>
@@ -98,7 +99,7 @@ export function HubNewsBlock({ title, verticals, hubKey, accent = "text-secondar
               <span className="section-label">Most read in {title}</span>
             </div>
             {sideList.map((a, i) => (
-              <Link to={`/article/${a.id}`} key={a.id} className="group flex items-start gap-3 py-3 border-b border-border last:border-b-0">
+              <Link to={articlePath(a.id, a.title)} key={a.id} className="group flex items-start gap-3 py-3 border-b border-border last:border-b-0">
                 <span className="text-2xl font-serif font-black text-muted-foreground/15 leading-none min-w-[1.5rem] text-right pt-1 group-hover:text-secondary">{i + 1}</span>
                 <h5 className="flex-1 font-serif text-[13px] font-bold text-foreground leading-snug line-clamp-3 group-hover:text-secondary">{a.title}</h5>
                 <img src={a.image} alt="" className="w-[72px] h-[72px] flex-shrink-0 rounded object-cover" />
@@ -110,7 +111,7 @@ export function HubNewsBlock({ title, verticals, hubKey, accent = "text-secondar
         {feed.length > 0 && (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-10 pt-8 border-t border-border">
             {feed.map((a) => (
-              <Link to={`/article/${a.id}`} key={a.id} className="group block">
+              <Link to={articlePath(a.id, a.title)} key={a.id} className="group block">
                 <div className="relative overflow-hidden aspect-video mb-3">
                   <img src={a.image} alt={a.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 </div>

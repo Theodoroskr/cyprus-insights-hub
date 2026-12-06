@@ -50,19 +50,21 @@ async function main() {
   const template = readFileSync(tplPath, "utf8");
   for (const e of STATIC_ENTRIES) { const h = sectionHead(e.path); if (h) write(template, h); }
   if (!API_URL || !API_KEY) throw new Error("database URL/key not set");
-  const [dests, places, anns, items, res, companies] = await Promise.all([
+  const [dests, places, anns, items, res, companies, dirNews] = await Promise.all([
     safe(fetchAll<{ slug: string; name_en: string; intro_en: string | null }>("tour_destinations", "select=slug,name_en,intro_en&status=eq.published")),
     safe(fetchAll<{ slug: string; name_en: string; summary_en: string | null }>("tour_listings", "select=slug,name_en,summary_en&status=eq.published")),
     safe(fetchAll<{ slug: string; title: string; summary: string | null; company_name: string | null }>("company_announcements", "select=slug,title,summary,company_name&status=eq.published")),
     safe(fetchAll<{ slug: string; title_en: string | null; official_title: string | null; summary_en: string | null }>("compliance_items", "select=slug,title_en,official_title,summary_en&status=eq.published&slug=not.is.null")),
     safe(fetchAll<{ slug: string; title: string; description: string | null }>("resources", "select=slug,title,description&is_published=eq.true")),
     indexableCompanies(fetchAll).catch((e) => { console.warn("page heads: companies", e.message); return []; }),
+    safe(fetchAll<{ slug: string; title: string; excerpt: string | null }>("directory_articles", "select=slug,title,excerpt&is_published=eq.true")),
   ]);
   for (const d of dests) write(template, { path: `/explore/${d.slug}`, title: `${d.name_en} — Explore Cyprus | TourismHub`, description: d.intro_en ?? `Visiting ${d.name_en}, Cyprus.` });
   for (const p of places) write(template, { path: `/explore/place/${p.slug}`, title: `${p.name_en} — TourismHub`, description: p.summary_en ?? `${p.name_en}, Cyprus.` });
   for (const a of anns) write(template, { path: `/company-announcements/${a.slug}`, title: a.title, description: a.summary ?? `${a.company_name ?? "Company"} announcement.`, type: "article" });
   for (const c of items) write(template, { path: `/compliance/regulatory-updates/${c.slug}`, title: `${c.title_en || c.official_title || c.slug} — ComplianceHub`, description: c.summary_en ?? "Regulatory update for Cyprus firms.", type: "article" });
   for (const r of res) write(template, { path: `/resources/${r.slug}`, title: r.title, description: r.description ?? r.title });
+  for (const a of dirNews) write(template, { path: `/news/${a.slug}`, title: a.title, description: a.excerpt ?? a.title, type: "article" });
   for (const c of companies) if (c.slug) write(template, companyHead(c));
   // Academy: anonymous reads return only live programmes/lessons (RLS), and never the full lesson text.
   const [progs, lessons] = await Promise.all([

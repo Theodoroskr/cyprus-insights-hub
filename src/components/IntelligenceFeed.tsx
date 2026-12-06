@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { storyImage, distinctNeighbours } from "@/lib/fallbackImage";
 import { useEffect, useState } from "react";
 import { ScopeToggle } from "@/components/ScopeToggle";
@@ -32,7 +33,7 @@ function LatestRegulatory() {
       <ul className="space-y-3">
         {items.map((a) => (
           <li key={a.id}>
-            <Link to={`/article/${a.id}`} className="block text-sm font-serif text-foreground leading-snug hover:text-secondary line-clamp-3">{a.title}</Link>
+            <Link to={articlePath(a.id, a.title)} className="block text-sm font-serif text-foreground leading-snug hover:text-secondary line-clamp-3">{a.title}</Link>
             <span className="text-[11px] text-muted-foreground">{new Date(a.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
           </li>
         ))}
@@ -164,7 +165,7 @@ export function IntelligenceFeed() {
                   imageUrl={feedImages[index]}
                   articleId={article.id}
                   vertical={article.vertical}
-                  href={`/article/${article.id}`}
+                  href={articlePath(article.id, article.title)}
                   isLead={index === 0}
                   bodyMarkdown={article.body_markdown}
                   tags={article.tags}

@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
@@ -25,7 +26,7 @@ export function StoryPackage() {
         </div>
 
         <div className="grid md:grid-cols-12 gap-6">
-          <Link to={`/article/${first.id}`} className="md:col-span-6 group block">
+          <Link to={articlePath(first.id, first.title)} className="md:col-span-6 group block">
             <div className="overflow-hidden aspect-[16/9] bg-muted mb-3">
               <img src={storyImage(first.image_url, first.vertical, first.id, first.body_markdown)} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
             </div>
@@ -35,7 +36,7 @@ export function StoryPackage() {
           <ul className="md:col-span-6 divide-y divide-border">
             {rest.map((s, i) => (
               <li key={s.id}>
-                <Link to={`/article/${s.id}`} className="group flex gap-4 py-3 first:pt-0">
+                <Link to={articlePath(s.id, s.title)} className="group flex gap-4 py-3 first:pt-0">
                   <div className="w-24 h-16 flex-shrink-0 overflow-hidden bg-muted">
                     <img src={listImage(rest, i)} alt="" className="w-full h-full object-cover" />
                   </div>

@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -93,7 +94,7 @@ export default function SearchPage() {
                     <h3 className="font-semibold text-foreground flex items-center gap-2 mb-3"><Newspaper className="h-4 w-4 text-secondary" /> News stories</h3>
                     <div className="space-y-2">
                       {stories.slice(0, 8).map((s, i) => (
-                  <Link key={s.id} to={`/article/${s.id}`} className="flex items-center gap-4 p-3 border border-border rounded-lg hover:shadow-md transition-all group bg-card">
+                  <Link key={s.id} to={articlePath(s.id, s.title)} className="flex items-center gap-4 p-3 border border-border rounded-lg hover:shadow-md transition-all group bg-card">
                     <img src={listImage(stories, i)} alt="" className="w-24 h-16 rounded object-cover flex-shrink-0" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">
@@ -163,7 +164,7 @@ export default function SearchPage() {
             <TabsContent value="stories">
               <div className="space-y-2">
                 {stories.map((s, i) => (
-                  <Link key={s.id} to={`/article/${s.id}`} className="flex items-center gap-4 p-3 border border-border rounded-lg hover:shadow-md transition-all group bg-card">
+                  <Link key={s.id} to={articlePath(s.id, s.title)} className="flex items-center gap-4 p-3 border border-border rounded-lg hover:shadow-md transition-all group bg-card">
                     <img src={listImage(stories, i)} alt="" className="w-24 h-16 rounded object-cover flex-shrink-0" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">

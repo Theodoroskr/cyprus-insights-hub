@@ -6,6 +6,7 @@ import { resolve } from "path";
 describe("IndexNow", () => {
   it("builds story addresses on the site's own domain", () => {
     expect(pageUrl({ kind: "article", idOrSlug: "a7c5494b" })).toBe("https://bhubnetwork.com/article/a7c5494b");
+    expect(pageUrl({ kind: "article", idOrSlug: "a7c5494b", title: "Bank of Cyprus profits rise" })).toBe("https://bhubnetwork.com/article/a7c5494b/bank-of-cyprus-profits-rise");
     expect(pageUrl({ kind: "news", idOrSlug: "cysec-crypto-guidelines-2025" })).toBe("https://bhubnetwork.com/news/cysec-crypto-guidelines-2025");
   });
 

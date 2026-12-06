@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import ReactMarkdown from "react-markdown";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -40,6 +41,7 @@ export default function SponsoredArticlePage() {
   if (!item) {
     return (
       <div className="min-h-screen bg-background">
+        <NoIndex />
         <TopNavigation onSearch={() => {}} />
         <div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Article not found</div>
         <Footer />

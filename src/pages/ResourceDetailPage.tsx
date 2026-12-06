@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -32,7 +33,7 @@ export default function ResourceDetailPage() {
         {isLoading ? (
           <Skeleton className="h-96 w-full" />
         ) : !r ? (
-          <p className="text-muted-foreground">This resource isn't available.</p>
+          <><NoIndex /><p className="text-muted-foreground">This resource isn't available.</p></>
         ) : (
           <article>
             <Badge className="bg-foreground text-background rounded-none text-[10px] uppercase tracking-wider mb-3">

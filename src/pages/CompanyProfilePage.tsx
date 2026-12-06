@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Building2, MapPin, Globe, Users, ExternalLink, Lock, Shield, FileText, BarChart3, UserCheck, AlertTriangle, Eye, EyeOff } from "lucide-react";
@@ -51,7 +52,7 @@ export default function CompanyProfilePage() {
   }, [slug]);
 
   if (loading) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div></div>;
-  if (!company) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Company not found</div></div>;
+  if (!company) return <div className="min-h-screen bg-background"><NoIndex /><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Company not found</div></div>;
 
   const newsArticles = articles.filter(a => a.article_type === 'news');
   const interviewArticles = articles.filter(a => a.article_type === 'interview' || a.article_type === 'insight');

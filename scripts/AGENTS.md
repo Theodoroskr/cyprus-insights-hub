@@ -1,1 +1,2 @@
 - `generate-page-heads.ts` (postbuild) writes per-page HTML heads with self canonical (`src/lib/pageHeads.ts`); company sitemaps list only `indexableCompanies`. Why: robots read HTML before JS; identical shells got another canonical.
+- `generate-page-heads.ts` also writes `/news/<slug>` heads for published `directory_articles`. Why: pages served without a canonical were reported as duplicates.

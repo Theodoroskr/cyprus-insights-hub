@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Search, Building2, MapPin, Star, ChevronLeft, ChevronRight, Globe, Linkedin } from "lucide-react";
@@ -181,6 +182,7 @@ export default function RegistryCityPage() {
               {loading && <p className="text-center py-8 text-muted-foreground">Loading...</p>}
               {!loading && companies.length === 0 && (
                 <div className="text-center py-16 text-muted-foreground">
+                  <NoIndex />
                   <Building2 className="h-12 w-12 mx-auto mb-4 opacity-30" />
                   <p>No companies found.</p>
                 </div>

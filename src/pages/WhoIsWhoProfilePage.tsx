@@ -1,3 +1,5 @@
+import { articlePath } from "@/lib/articleUrl";
+import { NoIndex } from "@/components/NoIndex";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Building2, Newspaper, Mic, Quote } from "lucide-react";
@@ -34,7 +36,7 @@ export default function WhoIsWhoProfilePage() {
   }, [slug]);
 
   if (loading) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div></div>;
-  if (!person) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Profile not found</div></div>;
+  if (!person) return <div className="min-h-screen bg-background"><NoIndex /><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Profile not found</div></div>;
 
   return (
     <div className="min-h-screen bg-background">
@@ -129,7 +131,7 @@ export default function WhoIsWhoProfilePage() {
             <ul className="divide-y divide-border border border-border rounded-lg bg-card">
               {news.map((n) => (
                 <li key={n.id} className="p-4">
-                  <Link to={`/article/${n.id}`} className="font-medium text-foreground hover:text-secondary">{n.title}</Link>
+                  <Link to={articlePath(n.id, n.title)} className="font-medium text-foreground hover:text-secondary">{n.title}</Link>
                   <p className="text-xs text-muted-foreground">{new Date(n.published_at || n.created_at).toLocaleDateString("en-GB")}</p>
                 </li>
               ))}

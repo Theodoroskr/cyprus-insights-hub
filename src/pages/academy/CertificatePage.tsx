@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { Award, ShieldCheck } from "lucide-react";
@@ -41,7 +42,7 @@ export default function CertificatePage() {
       <main className="container mx-auto px-4 py-8 max-w-3xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3"><AcademyCrumbs lang={lang} items={[{ label: el ? "Βεβαίωση" : "Certificate" }]} /><LangSwitch lang={lang} setLang={setLang} /></div>
         {q.isLoading ? <p className="text-muted-foreground">Loading…</p> : q.isError ? <p className="text-destructive">{el ? "Δεν ήταν δυνατή η φόρτωση." : "Couldn't load this certificate."}</p> : !c ? (
-          <Card><CardContent className="p-6 space-y-3"><p>{el ? "Δεν βρέθηκε βεβαίωση με αυτόν τον αριθμό." : "No certificate with this number was found."}</p>
+          <Card><NoIndex /><CardContent className="p-6 space-y-3"><p>{el ? "Δεν βρέθηκε βεβαίωση με αυτόν τον αριθμό." : "No certificate with this number was found."}</p>
             <Button asChild variant="outline"><Link to="/financial-literacy/academy">{el ? "Στην Ακαδημία" : "Go to the Academy"}</Link></Button></CardContent></Card>
         ) : <>
           <section className="rounded-xl border-[10px] border-double border-primary/70 bg-card p-8 md:p-12 text-center space-y-3" aria-label={el ? "Βεβαίωση" : "Certificate"}>

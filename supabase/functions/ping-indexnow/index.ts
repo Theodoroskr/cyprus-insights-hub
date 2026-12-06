@@ -24,14 +24,14 @@ Deno.serve(async (req) => {
   try {
     const since = new Date(Date.now() - LOOKBACK_HOURS * 3600_000).toISOString();
     const [arts, dirArts, res] = await Promise.all([
-      sb.from("cna_articles").select("id").eq("status", "published").gte("published_at", since).order("published_at", { ascending: false }).limit(1000),
+      sb.from("cna_articles").select("id, title").eq("status", "published").gte("published_at", since).order("published_at", { ascending: false }).limit(1000),
       sb.from("directory_articles").select("slug, article_type").eq("is_published", true).gte("updated_at", since).limit(200),
       sb.from("resources").select("slug").eq("is_published", true).gte("updated_at", since).limit(200),
     ]);
     if (arts.error) throw new Error(`cna_articles: ${arts.error.message}`);
 
     const candidates: PageCandidate[] = [
-      ...(arts.data ?? []).map((a) => ({ kind: "article" as const, idOrSlug: a.id })),
+      ...(arts.data ?? []).map((a) => ({ kind: "article" as const, idOrSlug: a.id, title: a.title })),
       ...(dirArts.data ?? []).filter((d) => d.slug).map((d) => ({ kind: d.article_type === "interview" ? "interview" as const : "news" as const, idOrSlug: d.slug })),
       ...(res.data ?? []).filter((r) => r.slug).map((r) => ({ kind: "resource" as const, idOrSlug: r.slug })),
     ];

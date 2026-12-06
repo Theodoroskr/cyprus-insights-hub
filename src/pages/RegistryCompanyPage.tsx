@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Building2, MapPin, Calendar, FileText, Lock, ChevronRight, Hash, Briefcase, Tag, Crown, Eye, EyeOff, ShieldCheck, Scale, BookOpen, ExternalLink, ShoppingCart, CheckCircle2 } from "lucide-react";
@@ -106,6 +107,7 @@ export default function RegistryCompanyPage() {
   if (!company) {
     return (
       <div className="min-h-screen bg-background">
+        <NoIndex />
         <TopNavigation onSearch={() => {}} />
         <div className="container mx-auto px-4 py-20 text-center">
           <Building2 className="h-16 w-16 mx-auto mb-4 text-muted-foreground/30" />

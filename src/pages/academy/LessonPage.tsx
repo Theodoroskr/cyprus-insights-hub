@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -73,7 +74,7 @@ export default function LessonPage() {
           <LangSwitch lang={lang} setLang={setLang} />
         </div>
         {q.isLoading ? <p className="text-muted-foreground">Loading…</p> : !p || !l ? (
-          <Card><CardContent className="p-6 space-y-3"><p>{lang === "el" ? "Το μάθημα δεν βρέθηκε." : "This lesson isn't available."}</p><Button asChild variant="outline"><Link to="/financial-literacy/academy">{T.back[lang]}</Link></Button></CardContent></Card>
+          <Card><NoIndex /><CardContent className="p-6 space-y-3"><p>{lang === "el" ? "Το μάθημα δεν βρέθηκε." : "This lesson isn't available."}</p><Button asChild variant="outline"><Link to="/financial-literacy/academy">{T.back[lang]}</Link></Button></CardContent></Card>
         ) : <>
           <header className="space-y-2">
             <p className="text-sm text-muted-foreground">{lang === "el" ? "Μάθημα" : "Lesson"} {idx + 1} / {lessons.length} · <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden />{l.minutes} {T.minutes[lang]}</span>

@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -83,7 +84,7 @@ export function VerticalConnection() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <Badge variant="secondary" className="mb-2 text-xs">{c.articleVertical}</Badge>
-                  <Link to={`/article/${c.articleId}`} className="font-medium text-sm text-primary leading-tight line-clamp-2 hover:text-secondary">{c.articleTitle}</Link>
+                  <Link to={articlePath(c.articleId, c.articleTitle)} className="font-medium text-sm text-primary leading-tight line-clamp-2 hover:text-secondary">{c.articleTitle}</Link>
                   {c.articleDate && <p className="text-xs text-muted-foreground mt-1">{c.articleDate}</p>}
                 </div>
               </div>

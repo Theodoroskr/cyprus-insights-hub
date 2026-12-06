@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ export default function EnergyPage({ archive = false }: { archive?: boolean }) {
         ) : (
           <>
             {!archive && !topic && featured && (
-              <Link to={`/article/${featured.id}`} className="group grid md:grid-cols-12 gap-6 bg-muted/50 p-4 md:p-6 mb-8">
+              <Link to={articlePath(featured.id, featured.title)} className="group grid md:grid-cols-12 gap-6 bg-muted/50 p-4 md:p-6 mb-8">
                 <div className="md:col-span-7 aspect-[16/10] overflow-hidden bg-muted">
                   <img src={storyImage(featured.image_url, featured.vertical, featured.id, featured.body_markdown)} alt="" className="w-full h-full object-cover" />
                 </div>
@@ -122,7 +123,7 @@ export default function EnergyPage({ archive = false }: { archive?: boolean }) {
             {latest.length === 0 ? <p className="text-sm text-muted-foreground mb-8">{T(lang, "No stories match.", "Καμία ειδήση.")}</p> : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
                 {latest.map((a, i) => (
-                  <Link key={a.id} to={`/article/${a.id}`} className="group block">
+                  <Link key={a.id} to={articlePath(a.id, a.title)} className="group block">
                     <div className="aspect-[16/10] overflow-hidden bg-muted mb-3">
                       <img src={listImage(latest, i)} alt="" loading="lazy" className="w-full h-full object-cover" />
                     </div>
@@ -141,7 +142,7 @@ export default function EnergyPage({ archive = false }: { archive?: boolean }) {
                 <h2 className="section-label mb-4">BusinessHub {T(lang, "Analysis", "Ανάλυση")}</h2>
                 <div className="grid md:grid-cols-3 gap-6">
                   {analysis.map((a) => (
-                    <Link key={a.id} to={`/article/${a.id}`} className="group block border-l-2 border-energy pl-4">
+                    <Link key={a.id} to={articlePath(a.id, a.title)} className="group block border-l-2 border-energy pl-4">
                       <h3 className="font-serif font-semibold leading-snug group-hover:text-secondary">{a.title}</h3>
                       <p className="text-sm text-muted-foreground mt-2 line-clamp-3"><strong>{T(lang, "What happened", "Τι συνέβη")}:</strong> {a.what_happened}</p>
                     </Link>

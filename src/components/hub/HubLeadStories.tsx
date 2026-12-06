@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { isInternationalStory, INTERNATIONAL_LABEL } from "@/lib/storyOrigin";
 import { ReactNode, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -41,7 +42,7 @@ export function LeadStoriesView({ hub, latest, aside, below, allNewsHref = "/new
 
   return (
     <>
-      <Link to={`/article/${lead.id}`} className="group grid md:grid-cols-12 gap-5 md:gap-8 bg-muted/50 p-4 md:p-6">
+      <Link to={articlePath(lead.id, lead.title)} className="group grid md:grid-cols-12 gap-5 md:gap-8 bg-muted/50 p-4 md:p-6">
         <div className="md:col-span-7 overflow-hidden aspect-[16/10] bg-muted">
           <img src={lead.image} alt={lead.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
         </div>
@@ -58,7 +59,7 @@ export function LeadStoriesView({ hub, latest, aside, below, allNewsHref = "/new
         <div className="lg:col-span-9">
         <div className="grid sm:grid-cols-3 gap-6 content-start">
           {secondary.map((a, idx) => (
-            <Link to={`/article/${a.id}`} key={a.id} className="group block">
+            <Link to={articlePath(a.id, a.title)} key={a.id} className="group block">
               <div className="overflow-hidden aspect-[4/3] bg-muted mb-3">
                 <img src={a.image} alt="" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </div>
@@ -83,7 +84,7 @@ export function LeadStoriesView({ hub, latest, aside, below, allNewsHref = "/new
           <ul className="divide-y divide-border" aria-label="Latest stories">
             {latest.map((a) => (
               <li key={a.id} className="py-3">
-                <Link to={`/article/${a.id}`} className="block font-serif text-[15px] font-semibold text-foreground leading-snug hover:text-secondary transition-colors line-clamp-3">
+                <Link to={articlePath(a.id, a.title)} className="block font-serif text-[15px] font-semibold text-foreground leading-snug hover:text-secondary transition-colors line-clamp-3">
                   {a.title || a.what_happened}
                 </Link>
                 {isInternationalStory(a) && <span className="text-[10px] font-semibold uppercase tracking-wider text-secondary mr-2">{INTERNATIONAL_LABEL}</span>}
@@ -130,7 +131,7 @@ export function MoreStories({ items, heading = "More stories" }: { items: any[];
       <h3 className="section-label mb-3">{heading}</h3>
       <div className="grid sm:grid-cols-2 gap-x-6 divide-y sm:divide-y-0 divide-border">
         {items.map((a, i) => (
-          <Link key={a.id} to={`/article/${a.id}`} className="group flex gap-3 py-3 sm:border-b border-border">
+          <Link key={a.id} to={articlePath(a.id, a.title)} className="group flex gap-3 py-3 sm:border-b border-border">
             <div className="w-24 h-16 shrink-0 overflow-hidden bg-muted">
               <img src={imgs[i]} alt="" className="w-full h-full object-cover" loading="lazy" />
             </div>

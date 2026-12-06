@@ -1,3 +1,4 @@
+import { NoIndex } from "@/components/NoIndex";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Building2, Newspaper, Mic } from "lucide-react";
@@ -29,7 +30,7 @@ export default function PeopleProfilePage() {
   }, [slug]);
 
   if (loading) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Loading...</div></div>;
-  if (!person) return <div className="min-h-screen bg-background"><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Person not found</div></div>;
+  if (!person) return <div className="min-h-screen bg-background"><NoIndex /><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Person not found</div></div>;
 
   const newsArticles = articles.filter(a => a.article_type === 'news' || a.article_type === 'insight');
   const interviewArticles = articles.filter(a => a.article_type === 'interview');

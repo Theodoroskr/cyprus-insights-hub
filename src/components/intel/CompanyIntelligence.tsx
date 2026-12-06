@@ -1,3 +1,4 @@
+import { articlePath } from "@/lib/articleUrl";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -85,7 +86,7 @@ export function CompanyIntelligence({ directoryCompanyId }: { directoryCompanyId
           <ul className="divide-y divide-border">
             {news.map((n: any) => (
               <li key={n.id} className="py-3">
-                <Link to={`/article/${n.id}`} className="font-medium text-foreground hover:text-secondary">{n.title}</Link>
+                <Link to={articlePath(n.id, n.title)} className="font-medium text-foreground hover:text-secondary">{n.title}</Link>
                 <div className="text-xs text-muted-foreground mt-1 flex gap-2 items-center">
                   {fmt(n.published_at || n.created_at)}
                   {n.event_type && <Badge variant="outline" className="text-[10px]">{EVENT_LABELS[n.event_type] || n.event_type}</Badge>}
