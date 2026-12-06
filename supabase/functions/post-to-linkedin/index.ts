@@ -3,7 +3,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
 import {
-  articleLink, buildPostMessage, countPostedToday, cyprusClock, hubImage, libraryImageFor, pickArticles, postImageFor,
+  articleLink, storyText, countPostedToday, cyprusClock, hubImage, libraryImageFor, pickArticles, postImageFor,
   postsThisRun, LAST_POST_HOUR, type CandidateArticle,
 } from "../_shared/facebookPosting.ts";
 
@@ -92,7 +92,7 @@ async function publish(org: string, a: CandidateArticle, recentlyUsed: string[])
     method: "POST",
     body: JSON.stringify({
       author: org,
-      commentary: buildPostMessage(a).replace(/[(){}\[\]<>@|~_*#\\]/g, (c) => `\\${c}`),
+      commentary: storyText(a).replace(/[(){}\[\]<>@|~_*#\\]/g, (c) => `\\${c}`),
       visibility: "PUBLIC",
       distribution: { feedDistribution: "MAIN_FEED", targetEntities: [], thirdPartyDistributionChannels: [] },
       content: { article },

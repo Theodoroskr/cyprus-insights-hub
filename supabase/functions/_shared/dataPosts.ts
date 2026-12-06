@@ -1,5 +1,5 @@
 // Pure rules for the daily "official data" social post (used by post-data-highlight and tests).
-import { cyprusClock, SITE_URL } from "./facebookPosting.ts";
+import { cyprusClock, SITE_URL, withFollowersTag } from "./facebookPosting.ts";
 
 const LIBRARY_BASE = "https://oralbierakmfxcqncjnz.supabase.co/storage/v1/object/public/banner-images/social-library";
 
@@ -228,7 +228,8 @@ export function dataLink(p: DataPost, platform: string): string {
 
 /** Full text for Facebook and LinkedIn. */
 export function longMessage(p: DataPost, platform: "facebook" | "linkedin"): string {
-  return [p.headline, "", ...p.lines, "", `Source: ${p.source}.`, `All the figures: ${dataLink(p, platform)}`, "", p.hashtags.join(" ")].join("\n");
+  const text = [p.headline, "", ...p.lines, "", `Source: ${p.source}.`, `All the figures: ${dataLink(p, platform)}`, "", p.hashtags.join(" ")].join("\n");
+  return platform === "facebook" ? withFollowersTag(text) : text;
 }
 
 /** X post: headline + as many figure lines as fit in 280 characters (links count as 23). */

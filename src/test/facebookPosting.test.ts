@@ -76,7 +76,7 @@ describe("post picture", () => {
     for (const s of ["general", "fintech", "compliance", "regtech", "sme"]) expect(SOCIAL_IMAGE_LIBRARY[s].length).toBeGreaterThanOrEqual(4);
   });
   it("caption ends with a link to the article", () =>
-    expect(buildPhotoCaption(art("xyz", "2026-11-09T05:00:00Z"))).toMatch(/Read more: https:\/\/bhubnetwork\.com\/article\/xyz$/));
+    expect(buildPhotoCaption(art("xyz", "2026-11-09T05:00:00Z"))).toMatch(/Read more: https:\/\/bhubnetwork\.com\/article\/xyz\n\n@followers$/));
 });
 
 import { isSameHeadline } from "../../supabase/functions/_shared/facebookPosting";

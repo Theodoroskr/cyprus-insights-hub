@@ -179,14 +179,26 @@ function plain(text: string | null | undefined, max: number): string {
   return `${(sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,.;:]+$/, "")}…`;
 }
 
-/** Facebook post text: headline, short summary. The link is attached separately. */
-export function buildPostMessage(a: CandidateArticle): string {
+export const FOLLOWERS_TAG = "@followers";
+
+/** Every automatic Facebook post ends with @followers (owner's rule; Facebook only), added once. */
+export function withFollowersTag(text: string): string {
+  const t = text.trimEnd();
+  return t.includes(FOLLOWERS_TAG) ? t : `${t}\n\n${FOLLOWERS_TAG}`;
+}
+
+export function storyText(a: CandidateArticle): string {
   const title = (a.title ?? "").trim();
   const summary = plain(a.summary || a.what_happened, 280);
   return summary ? `${title}\n\n${summary}` : title;
 }
 
+/** Facebook post text: headline, short summary, @followers. The link is attached separately. */
+export function buildPostMessage(a: CandidateArticle): string {
+  return withFollowersTag(storyText(a));
+}
+
 /** Caption for a photo post: headline, summary and a clickable link to the article. */
 export function buildPhotoCaption(a: CandidateArticle): string {
-  return `${buildPostMessage(a)}\n\nRead more: ${articleLink(a.id)}`;
+  return withFollowersTag(`${storyText(a)}\n\nRead more: ${articleLink(a.id)}`);
 }

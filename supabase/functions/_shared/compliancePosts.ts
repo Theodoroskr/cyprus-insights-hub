@@ -1,5 +1,5 @@
 // Twice-daily ComplianceHub social posts: one published regulatory update per slot, on every account with posting on.
-import { cyprusClock, libraryImageFor, SITE_URL } from "./facebookPosting.ts";
+import { cyprusClock, libraryImageFor, SITE_URL, withFollowersTag } from "./facebookPosting.ts";
 
 /** Cyprus-time hours of the two daily posts (the daily data post has 11:00). */
 export const SLOT_HOURS = [10, 16];
@@ -63,7 +63,7 @@ export function longMessage(i: PostItem, platform: "facebook" | "linkedin"): str
   const lines = [head, "", (i.title_en ?? i.official_title).trim(), "", trim(i.summary_en ?? "", 600)];
   if (i.deadline_date) lines.push("", `Deadline stated by the source: ${fmtDate(i.deadline_date)}`);
   lines.push("", `Official document and details: ${itemLink(i, platform)}`, "", hashtags(i).join(" "));
-  return lines.join("\n");
+  return platform === "facebook" ? withFollowersTag(lines.join("\n")) : lines.join("\n");
 }
 
 /** X post within 280 characters (links count as 23). */
