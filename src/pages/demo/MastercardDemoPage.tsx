@@ -8,33 +8,15 @@ import { ScoreSnapshot } from "@/components/finlit/ScoreSnapshot";
 import { headlineFigures, headlineFindings } from "@/lib/finlitHeadline";
 import { Calculators } from "@/components/finlit/Calculators";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { scoreExplain } from "@/lib/finlitExplain";
 import { TrendChart as DemoTrendChart, CompareBars as DemoCompareBars } from "@/components/finlit/SnapshotCharts";
 import { ConfidenceTools } from "@/components/demo/ConfidenceTools";
 import { StatCard, useFinLitFindings, useFinLitStats } from "@/components/finlit/useFinLitStats";
 
-const C = {
-  en: {
-    sub: "Proposed Partnership Demonstration – Not an Official Mastercard Programme",
-    title: "Cyprus Financial Confidence",
-    kicker: "Financial confidence for everyone in Cyprus", cta: "Test your money confidence", k1: "Overall financial literacy score", k2: "Adults reaching the target score", k3: "Answer the compound-interest question correctly", surveyed: "survey", published: "published", loading: "Loading…",
-    intro: "A preview of how BusinessHub.cy's financial literacy platform could look as a joint public programme. All figures are live official data from OECD, the Central Bank of Cyprus and Eurostat.",
-    scores: "How confident is Cyprus with money?", figures: "Household finances today", tools: "Try the money tools",
-    check: "Test your money confidence", tap: "Tap any score to see what it means.", trend: "Cyprus vs Europe over time", glance: "Cyprus vs EU at a glance",
-    note: "Private demonstration for discussion purposes only. Mastercard has not endorsed or approved this programme. Visible to BusinessHub administrators only.",
-    back: "View the public Financial Literacy pages",
-  },
-  el: {
-    sub: "Επίδειξη Προτεινόμενης Συνεργασίας – Δεν αποτελεί Επίσημο Πρόγραμμα της Mastercard",
-    title: "Οικονομική Αυτοπεποίθηση στην Κύπρο",
-    kicker: "Οικονομική αυτοπεποίθηση για όλους στην Κύπρο", cta: "Δοκιμάστε την αυτοπεποίθησή σας", k1: "Συνολική βαθμολογία χρηματοοικονομικού αλφαβητισμού", k2: "Ενήλικες που φτάνουν τον στόχο", k3: "Απαντούν σωστά στην ερώτηση ανατοκισμού", surveyed: "έρευνα", published: "δημοσίευση", loading: "Φόρτωση…",
-    intro: "Προεπισκόπηση του πώς θα μπορούσε να μοιάζει η πλατφόρμα χρηματοοικονομικού αλφαβητισμού του BusinessHub.cy ως κοινό πρόγραμμα. Όλα τα στοιχεία είναι επίσημα, από τον ΟΟΣΑ, την Κεντρική Τράπεζα της Κύπρου και τη Eurostat.",
-    scores: "Πόσο σίγουρη νιώθει η Κύπρος με τα χρήματα;", figures: "Τα οικονομικά των νοικοκυριών σήμερα", tools: "Δοκιμάστε τα εργαλεία",
-    check: "Δοκιμάστε την οικονομική σας αυτοπεποίθηση", tap: "Πατήστε μια βαθμολογία για να δείτε τι σημαίνει.", trend: "Κύπρος και Ευρώπη με τον χρόνο", glance: "Κύπρος και ΕΕ με μια ματιά",
-    note: "Ιδιωτική επίδειξη μόνο για συζήτηση. Η Mastercard δεν έχει εγκρίνει αυτό το πρόγραμμα. Ορατό μόνο στους διαχειριστές του BusinessHub.",
-    back: "Δείτε τις δημόσιες σελίδες",
-  },
-};
+type Copy = Record<string, string>;
+const EMPTY: Copy = new Proxy({}, { get: () => "" }) as Copy;
 
 export default function MastercardDemoPage() {
   const { isAdmin, loading } = useIsAdmin();
@@ -42,9 +24,14 @@ export default function MastercardDemoPage() {
   const s = useFinLitStats();
   const f = useFinLitFindings();
   const [tile, setTile] = useState<number | null>(null);
-  if (loading) return null;
+  // The demo text is admin-only in the database, so it never ships in the public page bundle.
+  const copy = useQuery({
+    queryKey: ["private-demo", "mastercard"], enabled: isAdmin,
+    queryFn: async () => (await supabase.from("private_demo_content").select("content").eq("slug", "mastercard").maybeSingle()).data?.content as Record<"en" | "el", Copy> | undefined,
+  });
+  if (loading || (isAdmin && copy.isLoading)) return null;
   if (!isAdmin || !MASTERCARD_DEMO.enabled) return <Navigate to="/" replace />;
-  const t = C[lang];
+  const t = copy.data?.[lang] ?? EMPTY;
   const headline = headlineFindings(f.data ?? []);
   const fig = headlineFigures(f.data ?? []);
   const compound = fig.compound;

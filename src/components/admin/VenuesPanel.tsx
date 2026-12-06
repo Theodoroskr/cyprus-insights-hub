@@ -122,7 +122,7 @@ export function VenuesPanel() {
 }
 
 function SignedLink({ path }: { path: string }) {
-  const open = async () => { const { data, error } = await supabase.storage.from("venue-submissions").createSignedUrl(path, 300); error ? toast.error(error.message) : window.open(data.signedUrl, "_blank"); };
+  const open = async () => { const { data, error } = await supabase.storage.from("venue-submissions").createSignedUrl(path, 60); error ? toast.error(error.message) : window.open(data.signedUrl, "_blank"); };
   return <button type="button" onClick={open} className="underline mr-2 text-xs">{path.split("/").pop()}</button>;
 }
 
@@ -268,7 +268,7 @@ function MediaTab({ d, refresh, vName }: { d: Row; refresh: () => void; vName: (
   );
 }
 function MediaPreview({ m }: { m: Row }) {
-  const q = useQuery({ queryKey: ["venue-media-preview", m.id, m.public_url], queryFn: async () => m.public_url ?? (await supabase.storage.from("venue-submissions").createSignedUrl(m.storage_path, 600)).data?.signedUrl ?? null });
+  const q = useQuery({ queryKey: ["venue-media-preview", m.id, m.public_url], queryFn: async () => m.public_url ?? (await supabase.storage.from("venue-submissions").createSignedUrl(m.storage_path, 60)).data?.signedUrl ?? null });
   if (!q.data) return null;
   return m.kind === "brochure" ? <a href={q.data} target="_blank" rel="noreferrer" className="underline block my-2">Open PDF</a> : <img src={q.data} alt="" className="my-2 h-32 w-full object-contain bg-muted" />;
 }

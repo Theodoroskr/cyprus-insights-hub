@@ -53,6 +53,33 @@ export type Database = {
           },
         ]
       }
+      academy_lesson_opens: {
+        Row: {
+          lesson_id: string
+          opened_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lesson_id: string
+          opened_at?: string
+          user_id: string
+        }
+        Update: {
+          lesson_id?: string
+          opened_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_lesson_opens_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "academy_lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       academy_lesson_progress: {
         Row: {
           completed_at: string
@@ -4435,6 +4462,25 @@ export type Database = {
           updated_at?: string
           verified_at?: string | null
           whoiswho_quote?: string | null
+        }
+        Relationships: []
+      }
+      private_demo_content: {
+        Row: {
+          content: NonNullable<Json>
+          slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: NonNullable<Json>
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          content?: NonNullable<Json>
+          slug?: string
+          updated_at?: string
         }
         Relationships: []
       }

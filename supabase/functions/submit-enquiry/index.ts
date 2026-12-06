@@ -25,7 +25,6 @@ const Body = z.object({
   started_at: z.number().optional(),
 });
 
-const FREE_MAIL = /@(gmail|yahoo|hotmail|outlook|live|icloud|aol|proton(mail)?|gmx|mail)\./i;
 
 async function hash(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -66,13 +65,17 @@ Deno.serve(async (req) => {
 
   await sb.from("cta_events").insert({ event: "submit", placement: (b.placement ?? "unknown").slice(0, 60), path: b.origin_path?.slice(0, 200) ?? null, interest: b.interest });
 
-  // Notify authorised staff (admins) in the app; no personal data in the notification body beyond company.
+  // Notify admins with fixed wording (no visitor text) and at most one unread alert each, so anonymous
+  // submissions cannot flood or write into staff notifications.
   const { data: admins } = await sb.from("user_roles").select("user_id").eq("role", "admin");
   if (admins?.length) {
-    await sb.from("notifications").insert(admins.map((a) => ({
-      user_id: a.user_id, type: "commercial_enquiry", title: `New enquiry: ${b.interest}`,
-      body: `${b.company} (${b.industry}, ${b.country})${FREE_MAIL.test(b.email) ? " · personal email" : ""}`,
-      href: "/editorial?tab=mastercard",
+    const { data: unread } = await sb.from("notifications").select("user_id")
+      .eq("type", "commercial_enquiry").eq("read", false).in("user_id", admins.map((a) => a.user_id));
+    const has = new Set((unread ?? []).map((n) => n.user_id));
+    const todo = admins.filter((a) => !has.has(a.user_id));
+    if (todo.length) await sb.from("notifications").insert(todo.map((a) => ({
+      user_id: a.user_id, type: "commercial_enquiry", title: "New commercial enquiry",
+      body: "Open the enquiries list to review new submissions.", href: "/editorial?tab=mastercard",
     })));
   }
   return json({ ok: true, id: row.id });
