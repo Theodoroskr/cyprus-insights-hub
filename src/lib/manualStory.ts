@@ -34,7 +34,7 @@ export interface ManualStoryInput {
   imageUrl: string;
   videoUrl: string; // optional YouTube link, shown as a player under the headline
   publishNow: boolean;
-  /** Which edition shows the story: Cyprus (English), Greece (Greek) or both. */
+  /** Which edition shows the story; translations can be retained in either edition. */
   edition: StoryEdition;
   headlineEl: string;
   summaryEl: string;
@@ -45,14 +45,15 @@ export interface ManualStoryInput {
   grSection: string;        // Greece edition section slug (GR_SECTIONS)
   organisationSlug: string; // optional bank/organisation page on the Greece edition
   crossBorderNote: string;  // optional Greece–Cyprus angle
+  originalLanguage?: "en" | "el";
 }
 
 export type StoryEdition = "cy" | "gr" | "both";
 
 export const STORY_EDITIONS: { value: StoryEdition; label: string }[] = [
-  { value: "cy", label: "Cyprus Edition (English)" },
-  { value: "gr", label: "Greece Edition (Greek)" },
-  { value: "both", label: "Both editions (English + Greek)" },
+  { value: "cy", label: "Cyprus Edition" },
+  { value: "gr", label: "Greece Edition" },
+  { value: "both", label: "Both editions" },
 ];
 
 const hasEn = (e: StoryEdition) => e !== "gr";
@@ -91,7 +92,8 @@ export function storyProblem(f: ManualStoryInput): string | null {
 export function storyRow(f: ManualStoryInput, now = new Date()) {
   const isPr = f.kind === "press_release";
   const edition = f.edition ?? "cy";
-  const en = hasEn(edition), gr = hasGr(edition);
+  const en = hasEn(edition) || Boolean(f.headline.trim()), gr = hasGr(edition);
+  const greekText = gr || Boolean(f.headlineEl?.trim());
   const url = f.sourceUrl.trim() ? canonicalArticleUrl(f.sourceUrl.trim()) ?? f.sourceUrl.trim() : null;
   const tags = Array.from(new Set([
     ...(isPr ? [PRESS_RELEASE_TAG] : []),
@@ -103,12 +105,12 @@ export function storyRow(f: ManualStoryInput, now = new Date()) {
   const bodyEn = en ? wrap(f.body,
     `**Press release issued by ${issuer}.** Published as received; BusinessHub has not independently verified its claims.`,
     `**Press contact:** ${contact}`) : null;
-  const bodyEl = gr ? wrap(f.bodyEl ?? "",
+  const bodyEl = greekText ? wrap(f.bodyEl ?? "",
     `**Δελτίο Τύπου από: ${issuer}.** Δημοσιεύεται όπως ελήφθη· το BusinessHub δεν έχει επαληθεύσει ανεξάρτητα όσα αναφέρει.`,
     `**Επικοινωνία Τύπου:** ${contact}`) : null;
   const t = (v: string | undefined) => (v ?? "").trim() || null;
   return {
-    // A Greece-only story has no English text; its Greek headline/summary fill the required fields.
+    // Without English text, a Greece-only story uses Greek for the required fields.
     title: en ? f.headline.trim() : (f.headlineEl ?? "").trim(),
     summary: en ? f.summary.trim() : t(f.summaryEl),
     vertical: f.vertical,
@@ -116,12 +118,12 @@ export function storyRow(f: ManualStoryInput, now = new Date()) {
     what_happened: en ? t(f.whatHappened) : null,
     why_it_matters: en ? t(f.whyItMatters) : null,
     what_to_do: en ? t(f.whatToDo) : null,
-    title_el: gr ? t(f.headlineEl) : null,
-    summary_el: gr ? t(f.summaryEl) : null,
+    title_el: greekText ? t(f.headlineEl) : null,
+    summary_el: greekText ? t(f.summaryEl) : null,
     body_el: bodyEl,
-    what_happened_el: gr ? t(f.whatHappenedEl) : null,
-    why_it_matters_el: gr ? t(f.whyItMattersEl) : null,
-    what_to_do_el: gr ? t(f.whatToDoEl) : null,
+    what_happened_el: greekText ? t(f.whatHappenedEl) : null,
+    why_it_matters_el: greekText ? t(f.whyItMattersEl) : null,
+    what_to_do_el: greekText ? t(f.whatToDoEl) : null,
     gr_section: gr ? t(f.grSection) : null,
     organisation_slug: gr ? t(f.organisationSlug) : null,
     cross_border_note: gr ? t(f.crossBorderNote) : null,
@@ -136,7 +138,7 @@ export function storyRow(f: ManualStoryInput, now = new Date()) {
     video_url: f.videoUrl.trim() || null,
     tags,
     event_type: isPr ? "press_release" : "editorial",
-    original_language: en ? "en" : "el",
+    original_language: f.originalLanguage ?? (hasEn(edition) ? "en" : "el"),
     status: (f.publishNow ? "published" : "draft") as "published" | "draft",
     published_at: f.publishNow ? now.toISOString() : null,
   };

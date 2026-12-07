@@ -108,3 +108,6 @@
 - [x] Build source-labelled weekly document carousels within existing executive slots
 - [x] Verify admin preview (temporary test account), PDF rendering, LinkedIn unpublished upload, duplicate safeguards and enable weekly publishing
 - [ ] First public carousel delivery: scheduled Monday Dec 14 at 08:30 Cyprus time; delivery confirmation waits for that run
+
+## PR translation
+- [x] Add and verify Greek ↔ English AI translation when entering stories/press releases (both directions checked in the editor; no test article published)
