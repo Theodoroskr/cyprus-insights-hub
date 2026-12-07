@@ -4,6 +4,9 @@ import App from "./App.tsx";
 import "./index.css";
 import { installImageFallback } from "./lib/fallbackImage";
 import { hostRedirect } from "./lib/edition";
+import { applyReferrerLang } from "./lib/siteLang";
+
+applyReferrerLang();
 
 // Send visitors to the right domain (businesshub.gr / businesshub.cy) before anything renders.
 const moveTo = hostRedirect(window.location.hostname, window.location.pathname, window.location.search + window.location.hash);

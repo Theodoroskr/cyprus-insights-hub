@@ -14,3 +14,18 @@ describe("site language", () => {
     expect(uiText("All news", "en")).toBe("All news");
   });
 });
+
+import { defaultLangFromReferrer } from "@/lib/siteLang";
+describe("language preference", () => {
+  it("a saved choice applies when the address has no ?lang=", () => {
+    expect(siteLangFromLocation("/news", "", "bhubnetwork.com", "el")).toBe("el");
+    expect(siteLangFromLocation("/greece", "", "bhubnetwork.com", "en")).toBe("en");
+    expect(siteLangFromLocation("/news", "?lang=en", "bhubnetwork.com", "el")).toBe("en");
+  });
+  it("visitors from Facebook get Greek on their first visit", () => {
+    expect(defaultLangFromReferrer("https://m.facebook.com/", "", null)).toBe("el");
+    expect(defaultLangFromReferrer("https://l.facebook.com/l.php", "?lang=en", null)).toBeNull();
+    expect(defaultLangFromReferrer("https://m.facebook.com/", "", "en")).toBeNull();
+    expect(defaultLangFromReferrer("https://google.com/", "", null)).toBeNull();
+  });
+});

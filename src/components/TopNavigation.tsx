@@ -5,7 +5,7 @@ import { BrandLockup } from "@/components/brand/BrandLockup";
 import { EditionSwitcher } from "@/components/brand/EditionSwitcher";
 import { NetworkHomeLink } from "@/components/brand/NetworkHomeLink";
 import { NewsTicker } from "@/components/NewsTicker";
-import { PinSiteLang, uiText, useSiteLang } from "@/lib/siteLang";
+import { PinSiteLang, saveSiteLang, uiText, useSiteLang } from "@/lib/siteLang";
 import { forwardRef, useEffect, useState, type AnchorHTMLAttributes } from "react";
 import { OPEN_MENU_EVENT } from "@/components/mobile/MobileTabBar";
 import { InstallAppButton } from "@/components/mobile/InstallAppButton";
@@ -103,7 +103,18 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
       <div className="bg-foreground text-background text-[10px] tracking-[0.15em] uppercase font-sans">
         <div className="container mx-auto px-4 flex items-center justify-between h-7">
           <NetworkHomeLink className="font-semibold text-secondary hover:text-background transition-colors" />
-          <EditionSwitcher lang={lang} tone="dark" className="ml-auto sm:ml-0" />
+          <div className="flex items-center gap-3 ml-auto sm:ml-0">
+            <EditionSwitcher lang={lang} tone="dark" />
+            <div role="group" aria-label="Site language" className="flex items-center gap-1 border-l border-background/30 pl-3">
+              {(["en", "el"] as const).map((l) => (
+                <button key={l} type="button" aria-pressed={lang === l} onClick={() => {
+                  saveSiteLang(l);
+                  const q = new URLSearchParams(location.search); q.set("lang", l);
+                  navigate({ pathname: location.pathname, search: `?${q}`, hash: location.hash }, { replace: true });
+                }} className={lang === l ? "font-bold text-background" : "text-background/60 hover:text-background"}>{l.toUpperCase()}</button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

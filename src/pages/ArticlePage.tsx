@@ -30,7 +30,7 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 import { PRESS_RELEASE_TAG } from "@/lib/manualStory";
 import { ANALYSIS_LABELS, GR_DOMAIN_LIVE, GR_SECTIONS, greeceUrl, grHref, onGrHost } from "@/lib/edition";
-import { PinSiteLang } from "@/lib/siteLang";
+import { PinSiteLang, saveSiteLang, savedSiteLang } from "@/lib/siteLang";
 import { hasGreekText, storyLanguage, storyText, type StoryLang } from "@/lib/storyLanguage";
 
 interface Article {
@@ -86,7 +86,7 @@ export default function ArticlePage() {
   const [bookmarked, setBookmarked] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [langChoice, setLangChoiceState] = useState<StoryLang | null>(null);
-  const setLangChoice = (l: StoryLang) => { try { localStorage.setItem("gr-lang", l); } catch { /* ignore */ } setLangChoiceState(l); };
+  const setLangChoice = (l: StoryLang) => { try { localStorage.setItem("gr-lang", l); } catch { /* ignore */ } saveSiteLang(l); setLangChoiceState(l); };
   const [mostRead, setMostRead] = useState<{ article_id: string; title: string }[]>([]);
   const viewTracked = useRef(false);
   const articleRef = useRef<HTMLDivElement>(null);
@@ -216,7 +216,7 @@ export default function ArticlePage() {
   const greekSite = onGrHost() || !(article.edition ?? ["cy"]).includes("cy");
   const urlLang = new URLSearchParams(location.search).get("lang");
   // An explicit ?lang= (e.g. from a Greek Facebook post) wins on every edition.
-  const saved = (urlLang === "en" || urlLang === "el" ? urlLang : greekSite ? localStorage.getItem("gr-lang") : null) as StoryLang | null;
+  const saved = (urlLang === "en" || urlLang === "el" ? urlLang : savedSiteLang() ?? (greekSite ? localStorage.getItem("gr-lang") : null)) as StoryLang | null;
   const lang = storyLanguage(article, langChoice ?? saved, greekSite);
   const date = article.published_at
     ? new Date(article.published_at).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" })

@@ -14,10 +14,38 @@ export function pinSiteLang(path: string, lang: SiteLang) {
   subs.forEach((f) => f());
 }
 
-/** Language from the address: `?lang=` wins; Greece pages default to Greek. */
-export function siteLangFromLocation(pathname: string, search: string, host = typeof window !== "undefined" ? window.location.hostname : ""): SiteLang {
+const PREF_KEY = "site-lang";
+
+/** The reader's saved language choice (header EN/EL switch, or Greek after arriving from Facebook). */
+export function savedSiteLang(): SiteLang | null {
+  try { const v = localStorage.getItem(PREF_KEY); return v === "el" || v === "en" ? v : null; } catch { return null; }
+}
+
+export function saveSiteLang(lang: SiteLang) {
+  try { localStorage.setItem(PREF_KEY, lang); } catch { /* ignore */ }
+  subs.forEach((f) => f());
+}
+
+/** Facebook audiences read Greek: a first visit from Facebook with no `?lang=` and no saved choice saves Greek. */
+export function defaultLangFromReferrer(referrer: string, search: string, saved: SiteLang | null): SiteLang | null {
+  if (saved) return null;
+  const v = new URLSearchParams(search).get("lang");
+  if (v === "el" || v === "en") return null;
+  try { return /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(new URL(referrer).hostname) ? "el" : null; } catch { return null; }
+}
+
+/** Run once at start-up. */
+export function applyReferrerLang() {
+  if (typeof window === "undefined") return;
+  const l = defaultLangFromReferrer(document.referrer, window.location.search, savedSiteLang());
+  if (l) saveSiteLang(l);
+}
+
+/** Language from the address: `?lang=` wins, then the reader's saved choice; Greece pages default to Greek. */
+export function siteLangFromLocation(pathname: string, search: string, host = typeof window !== "undefined" ? window.location.hostname : "", saved: SiteLang | null = null): SiteLang {
   const v = new URLSearchParams(search).get("lang");
   if (v === "el" || v === "en") return v;
+  if (saved) return saved;
   const greece = pathname === "/greece" || pathname.startsWith("/greece/") || /(^|\.)businesshub\.gr$/.test(host);
   return greece ? "el" : "en";
 }
@@ -25,8 +53,9 @@ export function siteLangFromLocation(pathname: string, search: string, host = ty
 export function useSiteLang(): SiteLang {
   const { pathname, search } = useLocation();
   const p = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => pinned, () => pinned);
+  const saved = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, savedSiteLang, () => null);
   if (p && p.path === pathname) return p.lang;
-  return siteLangFromLocation(pathname, search);
+  return siteLangFromLocation(pathname, search, undefined, saved);
 }
 
 const EL: Record<string, string> = {
