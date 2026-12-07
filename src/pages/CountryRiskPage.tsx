@@ -5,6 +5,7 @@ import { ExternalLink, Bell } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ComplianceShell } from "@/components/compliance/ComplianceShell";
 import { SEOHead } from "@/components/SEOHead";
+import { CyprusRiskContext } from "@/components/compliance/CyprusRiskContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -204,6 +205,7 @@ export default function CountryRiskPage() {
                   <Link to={COUNTRY_RISK_PATH} className="text-xs text-secondary underline">← {t.back}</Link>
 <div className="h-3" />
                   <Profile row={row} d={data} lang={lang} />
+                  {row.c.country_iso3 === "CYP" && <CyprusRiskContext lang={lang} />}
                 </div>
                 <aside className="border border-border bg-card p-4 h-fit"><AlertForm iso3={row.c.country_iso3} lang={lang} /></aside>
               </div>
