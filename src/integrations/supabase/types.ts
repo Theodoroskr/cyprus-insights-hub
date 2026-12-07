@@ -3867,6 +3867,7 @@ export type Database = {
           organization_name: string | null
           organization_urn: string | null
           updated_at: string
+          weekly_carousels_enabled: boolean
         }
         ComputedFields: never
         Insert: {
@@ -3879,6 +3880,7 @@ export type Database = {
           organization_name?: string | null
           organization_urn?: string | null
           updated_at?: string
+          weekly_carousels_enabled?: boolean
         }
         Update: {
           daily_limit?: number
@@ -3890,12 +3892,16 @@ export type Database = {
           organization_name?: string | null
           organization_urn?: string | null
           updated_at?: string
+          weekly_carousels_enabled?: boolean
         }
         Relationships: []
       }
       linkedin_executive_briefs: {
         Row: {
+          carousel_fingerprint: string | null
+          carousel_snapshot: Json | null
           created_at: string
+          document_urn: string | null
           error: string | null
           id: string
           kind: string
@@ -3908,7 +3914,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          carousel_fingerprint?: string | null
+          carousel_snapshot?: Json | null
           created_at?: string
+          document_urn?: string | null
           error?: string | null
           id?: string
           kind: string
@@ -3920,7 +3929,10 @@ export type Database = {
           status?: string
         }
         Update: {
+          carousel_fingerprint?: string | null
+          carousel_snapshot?: Json | null
           created_at?: string
+          document_urn?: string | null
           error?: string | null
           id?: string
           kind?: string

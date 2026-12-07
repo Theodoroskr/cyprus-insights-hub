@@ -1,0 +1,4 @@
+ALTER TABLE public.linkedin_autopost_settings ADD COLUMN weekly_carousels_enabled boolean NOT NULL DEFAULT false;
+ALTER TABLE public.linkedin_executive_briefs ADD COLUMN carousel_fingerprint text, ADD COLUMN carousel_snapshot jsonb, ADD COLUMN document_urn text;
+CREATE UNIQUE INDEX linkedin_carousel_unique ON public.linkedin_executive_briefs (organization_urn, carousel_fingerprint) WHERE carousel_fingerprint IS NOT NULL;
+COMMENT ON COLUMN public.linkedin_executive_briefs.carousel_snapshot IS 'Source-labelled weekly document carousel; uses the regulatory slot reservation and admin-only history.';

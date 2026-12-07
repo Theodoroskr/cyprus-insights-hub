@@ -1,4 +1,5 @@
 # LinkedIn executive briefs
-- Use the existing LinkedIn company-page credential and native text posts; reserve a unique organization/date/kind row before sending, and never automatically retry ambiguous failures. Why: duplicates harm trust.
+- Use the existing LinkedIn company-page credential; native text briefs plus source-labelled PDF documents share the organization/date/kind reservation. Never automatically retry ambiguous failures. Why: duplicates harm trust.
 - Regulatory picks use recent published official-source records and label auto-published records without action notes; procurement uses open, translated KIMDIS notices only. Why: no invented deadlines, buyers or advice.
 - Managed schedules cover summer/winter UTC offsets; `dueBrief` permits only 08:30 and 13:30 Cyprus time. Executive mode replaces LinkedIn general/compliance/data posting, leaving Facebook/X untouched. Why: only two daily LinkedIn slots.
+- Weekly carousels replace Monday's regulatory slot when enabled; fetch Eurostat directly, require fresh adjacent Cyprus months and same-month EU values, rotate topics, and reserve the snapshot fingerprint before uploading/posting. Why: verified data and no extra daily posts or repeated editions.

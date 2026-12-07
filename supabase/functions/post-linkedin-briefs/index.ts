@@ -3,6 +3,9 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { authenticateCronRequest } from '../_shared/cron-auth.ts';
 import { requireTrustedCaller, deniedResponse } from '../_shared/requireTrustedCaller.ts';
 import { linkedinTextPost } from '../_shared/socialPublish.ts';
+import { z } from 'npm:zod@3.25.76';
+import { carouselMonday } from './carouselRules.ts';
+import { weeklyCarousel } from './weeklyCarousel.ts';
 import { briefClock, dueBrief, regulatoryPicks, tenderPicks, regulatoryMessage, procurementMessage, type RegulatoryRow, type TenderRow } from '../_shared/executiveBriefs.ts';
 const json = (data: unknown, status=200) => new Response(JSON.stringify(data), { status, headers: {...corsHeaders, 'Content-Type':'application/json'} });
 Deno.serve(async req => {
@@ -16,15 +19,25 @@ Deno.serve(async req => {
     if (!caller.ok) return deniedResponse(caller,corsHeaders);
     admin = caller.via === 'admin';
   }
-  const body = await req.json().catch(() => null);
-  if (!body || !['preview','run','send_now'].includes(body.action) || !['regulatory','procurement'].includes(body.kind)) return json({error:'Invalid action or briefing kind'},400);
-  if ((body.action === 'preview' || body.action === 'send_now') && !admin) return json({error:'Admins only'},403);
+  const parsed=z.object({action:z.enum(['preview','run','send_now','check_upload']),kind:z.enum(['regulatory','procurement','carousel'])}).strict().safeParse(await req.json().catch(()=>null));
+  if(!parsed.success)return json({error:'Invalid action or briefing kind'},400);
+  const body=parsed.data;
+  if (body.action !== 'run' && !admin) return json({error:'Admins only'},403);
+  if(body.action==='check_upload'&&body.kind!=='carousel')return json({error:'Document checks require carousel kind'},400);
   try {
     const now = new Date(), kind = body.kind;
     const {data:s,error:se} = await sb.from('linkedin_autopost_settings').select('*').eq('id',true).maybeSingle();
     if (se) throw se;
     if (!s?.enabled || !s.executive_briefs_enabled || !s.organization_urn) return json({posted:0,reason:'Executive briefings are off'});
+    if(body.kind==='carousel') {
+      if(!['preview','check_upload'].includes(body.action))return json({error:'Carousel delivery uses the scheduled Monday slot only'},400);
+      return json(await weeklyCarousel(sb,s,true,now,body.action==='check_upload'));
+    }
     if (body.action === 'run' && dueBrief(now) !== kind) return json({posted:0,reason:'Outside briefing slot'});
+    if(kind==='regulatory'&&s.weekly_carousels_enabled&&carouselMonday(briefClock(now).date)) {
+      if(body.action==='send_now')return json({posted:0,reason:'Monday morning is reserved for the scheduled weekly carousel'});
+      return json(await weeklyCarousel(sb,s,body.action==='preview',now));
+    }
     const {data:history,error:he} = await sb.from('linkedin_executive_briefs').select('source_ids,kind,local_date,status').eq('organization_urn',s.organization_urn).order('created_at',{ascending:false}).limit(1000);
     if (he) throw he;
     const used = new Set<string>((history ?? []).filter(r => r.kind === kind).flatMap(r => r.source_ids));

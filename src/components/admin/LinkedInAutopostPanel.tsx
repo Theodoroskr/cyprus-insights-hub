@@ -30,16 +30,17 @@ export function LinkedInAutopostPanel() {
   const { toast } = useToast();
   const [limitDraft, setLimitDraft] = useState<string>("");
   const [briefPreview, setBriefPreview] = useState<string | null>(null);
+  const [carouselPdf, setCarouselPdf] = useState<string | null>(null);
   const briefs = useQuery({ queryKey: ['li-briefs'], queryFn: async () => {
     const {data,error} = await supabase.from('linkedin_executive_briefs').select('*').order('created_at',{ascending:false}).limit(20);
     if (error) throw error;
     return data ?? [];
   }});
-  const previewBrief = useMutation({ mutationFn: async (kind: 'regulatory' | 'procurement') => {
+  const previewBrief = useMutation({ mutationFn: async (kind: 'regulatory' | 'procurement' | 'carousel') => {
     const {data,error} = await supabase.functions.invoke('post-linkedin-briefs',{body:{action:'preview',kind}});
     if (error) throw new Error(error instanceof FunctionsHttpError ? await error.context.text() : error.message);
     return data;
-  }, onSuccess: data => setBriefPreview(data.message ?? data.reason),
+  }, onSuccess: data => { setBriefPreview(data.message ?? data.reason); setCarouselPdf(data.pdf_base64 ?? null); },
   onError: (e: Error) => toast({title:'Preview unavailable',description:e.message,variant:'destructive'}) });
 
   const sendBrief = useMutation({ mutationFn: async (kind: 'regulatory' | 'procurement') => {
@@ -151,15 +152,23 @@ export function LinkedInAutopostPanel() {
             <Label htmlFor="li-briefs">Executive briefings (two daily slots)</Label>
           </div>
           {s?.executive_briefs_enabled && <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <Switch id="li-carousels" checked={!!s?.weekly_carousels_enabled} disabled={save.isPending} onCheckedChange={v=>save.mutate({weekly_carousels_enabled:v})} />
+              <Label htmlFor="li-carousels">Weekly Cyprus in Numbers carousel</Label>
+            </div>
+            <p className="text-sm text-muted-foreground">Monday at 08:30 Cyprus time, replacing the morning regulatory brief. English PDF slides rotate consumer confidence, economic sentiment, inflation and unemployment. Missing, stale or repeated data is skipped; failed posts are not automatically retried.</p>
             <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={previewBrief.isPending} onClick={()=>previewBrief.mutate('carousel')}>Preview weekly carousel</Button>
               <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('regulatory')}>Preview regulatory brief</Button>
               <Button variant="outline" disabled={previewBrief.isPending} onClick={() => previewBrief.mutate('procurement')}>Preview tender radar</Button>
               <Button disabled={sendBrief.isPending} onClick={() => { if (confirm("Post today's regulatory brief to LinkedIn now? It can only go out once today.")) sendBrief.mutate('regulatory'); }}>Post regulatory brief now</Button>
               <Button disabled={sendBrief.isPending} onClick={() => { if (confirm("Post today's tender radar to LinkedIn now? It can only go out once today.")) sendBrief.mutate('procurement'); }}>Post tender radar now</Button>
             </div>
             {briefPreview && <pre className="whitespace-pre-wrap break-words text-sm">{briefPreview}</pre>}
+            {carouselPdf && <iframe title="Weekly carousel PDF preview" src={`data:application/pdf;base64,${carouselPdf}`} className="w-full h-[600px] border rounded" />}
             {(briefs.data ?? []).map(b => <div key={b.id} className="border-b border-border py-2 text-sm">
-              <span>{b.local_date} · {b.kind} · {b.status}</span>
+              <span>{b.local_date} · {b.carousel_fingerprint ? 'weekly carousel' : b.kind} · {b.status}</span>
+              {b.post_id && <a className="ml-2 underline" target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/feed/update/${encodeURIComponent(b.post_id)}/`}>View post</a>}
               {b.error && <p className="text-destructive">{b.error}</p>}
               <details><summary>Post text</summary><p className="whitespace-pre-wrap break-words">{b.message}</p></details>
             </div>)}

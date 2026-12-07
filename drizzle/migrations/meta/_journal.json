@@ -498,6 +498,13 @@
       "when": 1796588688334,
       "tag": "0070_security_fixes_dec6",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796663782520,
+      "tag": "0071_linkedin_weekly_carousels",
+      "breakpoints": true
     }
   ]
 }

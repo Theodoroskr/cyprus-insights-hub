@@ -86,6 +86,30 @@ async function liUploadImage(owner: string, url: string): Promise<string | null>
   } catch { return null; }
 }
 
+/** Native PDF document post; do not retry after an ambiguous post response. */
+export async function linkedinDocumentUpload(org:string,bytes:Uint8Array,onUpload:(urn:string)=>Promise<void>):Promise<string> {
+  const {body}=await li('/rest/documents?action=initializeUpload',{method:'POST',body:JSON.stringify({initializeUploadRequest:{owner:org}})});
+  const urn=body.value?.document;const url=new URL(body.value?.uploadUrl);
+  if(!urn?.startsWith('urn:li:document:')||url.protocol!=='https:'||!(url.hostname==='linkedin.com'||url.hostname.endsWith('.linkedin.com')))throw new Error('Invalid LinkedIn document upload response');
+  await onUpload(urn);
+  const up=await fetch(url,{method:'PUT',headers:{Authorization:`Bearer ${liToken()}`,'Content-Type':'application/pdf'},body:bytes.slice().buffer});
+  if(!up.ok)throw new Error(`LinkedIn upload [${up.status}]: ${(await up.text()).slice(0,500)}`);
+  let ready=false;
+  for(let n=0;n<15;n++) {
+    const {body}=await li(`/rest/documents/${encodeURIComponent(urn)}`);
+    if(body.status==='AVAILABLE'){ready=true;break;}
+    if(body.status==='PROCESSING_FAILED')throw new Error('LinkedIn document processing failed');
+    await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+  if(!ready)throw new Error('Document still processing; no post was sent. Check the history before retrying.');
+  return urn;
+}
+export async function linkedinDocumentPost(org:string,text:string,title:string,bytes:Uint8Array,onUpload:(urn:string)=>Promise<void>):Promise<string> {
+  const urn=await linkedinDocumentUpload(org,bytes,onUpload);
+  const {res}=await li('/rest/posts',{method:'POST',body:JSON.stringify({author:org,commentary:text.replace(/[(){}\[\]<>@|~_*#\\]/g,c=>`\\${c}`),visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},content:{media:{id:urn,title}},lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false})});
+  const id=res.headers.get('x-restli-id');if(!id)throw new Error('LinkedIn returned no post ID; check the page before retrying');return id;
+}
+
 /** Company-page post with a link card and the picture as its thumbnail; returns the post id. */
 export async function linkedinLinkPost(org: string, o: { text: string; link: string; title: string; imageUrl: string }): Promise<string> {
   const thumb = await liUploadImage(org, o.imageUrl);

@@ -103,3 +103,8 @@
 - [x] Build source-backed regulatory and procurement briefs with duplicate protection
 - [x] Replace LinkedIn general/compliance/data posts with two daily Cyprus-time slots; preserve Facebook/X
 - [x] Verify signed-in previews, scheduling and tests (first scheduled public delivery pending)
+
+## LinkedIn visual series (Dec 7)
+- [x] Build source-labelled weekly document carousels within existing executive slots
+- [x] Verify admin preview (temporary test account), PDF rendering, LinkedIn unpublished upload, duplicate safeguards and enable weekly publishing
+- [ ] First public carousel delivery: scheduled Monday Dec 14 at 08:30 Cyprus time; delivery confirmation waits for that run
