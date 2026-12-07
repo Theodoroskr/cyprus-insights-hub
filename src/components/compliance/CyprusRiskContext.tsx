@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { CyprusInNumbers } from "@/components/barometer/CyprusInNumbers";
+import { ConsumerSentiment } from "@/components/barometer/ConsumerSentiment";
 import type { Lang } from "@/lib/barometer";
 
 const T = {
@@ -40,6 +41,7 @@ export function CyprusRiskContext({ lang }: { lang: Lang }) {
   return (
     <div className="space-y-8 mt-8">
       <CyprusInNumbers lang={lang} />
+      <ConsumerSentiment lang={lang} />
       {(data?.hpti || data?.sales != null) && (
         <section className="space-y-3">
           <h2 className="font-serif text-2xl font-semibold">{t.h}</h2>
