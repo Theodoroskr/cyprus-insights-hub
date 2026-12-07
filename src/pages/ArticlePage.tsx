@@ -30,6 +30,7 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 import { PRESS_RELEASE_TAG } from "@/lib/manualStory";
 import { ANALYSIS_LABELS, GR_DOMAIN_LIVE, GR_SECTIONS, greeceUrl, grHref, onGrHost } from "@/lib/edition";
+import { PinSiteLang } from "@/lib/siteLang";
 import { hasGreekText, storyLanguage, storyText, type StoryLang } from "@/lib/storyLanguage";
 
 interface Article {
@@ -252,6 +253,7 @@ export default function ArticlePage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PinSiteLang lang={lang} />
       <SEOHead
         title={headline}
         description={tx.summary || tx.why_it_matters || ""}

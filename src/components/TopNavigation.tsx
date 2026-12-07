@@ -5,6 +5,7 @@ import { BrandLockup } from "@/components/brand/BrandLockup";
 import { EditionSwitcher } from "@/components/brand/EditionSwitcher";
 import { NetworkHomeLink } from "@/components/brand/NetworkHomeLink";
 import { NewsTicker } from "@/components/NewsTicker";
+import { PinSiteLang, uiText, useSiteLang } from "@/lib/siteLang";
 import { forwardRef, useEffect, useState, type AnchorHTMLAttributes } from "react";
 import { OPEN_MENU_EVENT } from "@/components/mobile/MobileTabBar";
 import { InstallAppButton } from "@/components/mobile/InstallAppButton";
@@ -39,7 +40,9 @@ const NavAnchor = forwardRef<HTMLAnchorElement, Omit<AnchorHTMLAttributes<HTMLAn
 NavAnchor.displayName = "NavAnchor";
 
 export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) {
-  const lang = langProp ?? "en";
+  const siteLang = useSiteLang();
+  const lang = langProp ?? siteLang;
+  const t = (label: string) => uiText(label, lang);
   const edition = useNetworkEdition();
   const host = currentHost();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -67,9 +70,10 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
   }, []);
 
   // Each edition shows its own top links; the Menu drawer lists that edition's links first.
-  const visibleNav = editionNav(edition, lang, host);
+  const tl = <T extends { label: string; children?: { label: string; href: string }[] }>(i: T): T => ({ ...i, label: t(i.label), ...(i.children ? { children: i.children.map((c) => ({ ...c, label: t(c.label) })) } : {}) });
+  const visibleNav = editionNav(edition, lang, host).map(tl);
   const ownSection = editionMenuSection(edition, lang, host);
-  const menuSections = [...(ownSection ? [ownSection] : []), ...visibleMenuSections(WHOISWHO_PUBLIC)];
+  const menuSections = [...(ownSection ? [ownSection] : []), ...visibleMenuSections(WHOISWHO_PUBLIC)].map((sec) => ({ title: t(sec.title), links: sec.links.map(tl) }));
   const home = edition === "intl" ? intlHome(host) : edition === "gr" ? { href: grHome(), external: false } : cyprusHome(host);
 
   /** A link is current when its page is open; shortcuts to a block of one page (#…) and other domains never are. */
@@ -93,6 +97,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
 
   return (
     <>
+      {langProp && <PinSiteLang lang={langProp} />}
       {location.pathname !== "/" && <NewsTicker />}
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
       <div className="bg-foreground text-background text-[10px] tracking-[0.15em] uppercase font-sans">
@@ -112,9 +117,9 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
               size="sm"
               className="h-8 px-2 gap-1.5 text-xs font-semibold uppercase tracking-wider"
               onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open menu with all sections"
+              aria-label={t("Open menu with all sections")}
             >
-              <Menu className="h-5 w-5" /><span className="hidden xl:inline">Menu</span>
+              <Menu className="h-5 w-5" /><span className="hidden xl:inline">{t("Menu")}</span>
             </Button>
             {/* Logo — editorial masthead style */}
             <NavAnchor href={home.href} className="flex items-center shrink-0">
@@ -164,7 +169,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
               <form onSubmit={handleSearch} className="flex items-center gap-2 animate-slide-in-right">
                 <Input
                   type="search"
-                  placeholder="Search news, people, grants..."
+                  placeholder={t("Search news, people, grants...")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-64 h-8 text-sm rounded-none border-foreground/20"
@@ -191,7 +196,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
                         </Button>
                       </Link>
                     )}
-                    <Link to="/dashboard" aria-label="My account">
+                    <Link to="/dashboard" aria-label={t("My account")}>
                       <Button variant="ghost" size="icon" className="h-8 w-8">
                         <User className="h-4 w-4" />
                       </Button>
@@ -204,7 +209,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
                     className="h-8 px-2 text-xs font-semibold uppercase tracking-wider"
                     onClick={() => setShowLogin(true)}
                   >
-                    Sign In
+                    {t("Sign In")}
                   </Button>
                 )}
               </>
@@ -217,32 +222,32 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
       <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
         <SheetContent side="left" className="w-[320px] sm:w-[360px] overflow-y-auto">
           <SheetHeader>
-            <SheetTitle className="font-serif text-xl text-left">All sections</SheetTitle>
+            <SheetTitle className="font-serif text-xl text-left">{t("All sections")}</SheetTitle>
           </SheetHeader>
           <form onSubmit={(e) => { handleSearch(e); setIsMobileMenuOpen(false); }} className="mt-4">
             <Input
               type="search"
-              placeholder="Search news, companies, grants…"
+              placeholder={t("Search news, companies, grants…")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-none"
-              aria-label="Search"
+              aria-label={t("Search")}
             />
           </form>
           <div className="mt-4">
             {user ? (
               <div className="flex gap-2">
-                <Button asChild size="sm" variant="outline" className="flex-1"><Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>My account</Link></Button>
-                <Button size="sm" variant="ghost" onClick={() => { setIsMobileMenuOpen(false); signOut(); }}>Sign out</Button>
+                <Button asChild size="sm" variant="outline" className="flex-1"><Link to="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>{t("My account")}</Link></Button>
+                <Button size="sm" variant="ghost" onClick={() => { setIsMobileMenuOpen(false); signOut(); }}>{t("Sign out")}</Button>
               </div>
             ) : (
-              <Button size="sm" className="w-full" onClick={() => { setIsMobileMenuOpen(false); setShowLogin(true); }}>Sign In</Button>
+              <Button size="sm" className="w-full" onClick={() => { setIsMobileMenuOpen(false); setShowLogin(true); }}>{t("Sign In")}</Button>
             )}
             <div className="mt-2"><InstallAppButton onDone={() => setIsMobileMenuOpen(false)} /></div>
             <p className="mt-5 mb-2 text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-muted-foreground">{lang === "el" ? "Έκδοση" : "Edition"}</p>
             <EditionSwitcher lang={lang} onPick={() => setIsMobileMenuOpen(false)} />
           </div>
-          <nav className="mt-6 space-y-6" aria-label="All sections">
+          <nav className="mt-6 space-y-6" aria-label={t("All sections")}>
             {menuSections.map((section) => (
               <div key={section.title}>
                 <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-2">{section.title}</p>
@@ -263,7 +268,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
             ))}
             {isAdmin && (
               <Link to="/editorial" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 text-sm font-semibold text-foreground hover:text-secondary">
-                <PenTool className="h-3.5 w-3.5" /> Editorial dashboard
+                <PenTool className="h-3.5 w-3.5" /> {t("Editorial dashboard")}
               </Link>
             )}
           </nav>
