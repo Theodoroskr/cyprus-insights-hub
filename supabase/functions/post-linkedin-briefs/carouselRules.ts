@@ -6,7 +6,9 @@ export const CAROUSEL_TOPICS = [
 ] as const;
 export interface SeriesPoint {period:string;value:number;flag:string}
 export interface CarouselData {code:string;title:string;unit:string;meaning:string;question:string;cy:SeriesPoint;previous:SeriesPoint;eu:SeriesPoint;source:string;link:string}
-export function carouselMonday(date:string) { return new Date(`${date}T12:00:00Z`).getUTCDay() === 1; }
+// One-off launch edition requested by the owner (Wed 9 Dec 2026); weekly Mondays thereafter.
+export const CAROUSEL_LAUNCH_DATES=['2026-12-09'];
+export function carouselMonday(date:string) { return CAROUSEL_LAUNCH_DATES.includes(date) || new Date(`${date}T12:00:00Z`).getUTCDay() === 1; }
 export function previousMonth(period:string) { const [y,m]=period.split('-').map(Number); return `${m===1?y-1:y}-${String(m===1?12:m-1).padStart(2,'0')}`; }
 export function eligibleSeries(cy:SeriesPoint[],eu:SeriesPoint[],now:Date) {
   const valid=(p:SeriesPoint)=> /^\d{4}-(0[1-9]|1[0-2])$/.test(p.period) && Number.isFinite(p.value) && !/[cdfu]/.test(p.flag);
