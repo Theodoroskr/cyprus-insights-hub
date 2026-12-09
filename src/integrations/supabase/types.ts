@@ -7554,6 +7554,23 @@ export type Database = {
           title_en: string
         }[]
       }
+      get_country_risk_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_country_risk_preview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country_code: string
+          country_name: string
+          fatf_status: string
+          id: string
+          key_concerns: string[]
+          region: string
+          risk_level: string
+          risk_score: number
+        }[]
+      }
       get_funding_preview: {
         Args: Record<PropertyKey, never>
         Returns: {

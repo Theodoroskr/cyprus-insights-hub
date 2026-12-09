@@ -81,8 +81,8 @@ function renderCompanyHtml(c: any): string {
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${description}">
   <meta name="twitter:image" content="${ogImage}">
-  <script type="application/ld+json">${breadcrumbLd}</script>
-  <script type="application/ld+json">${orgLd}</script>
+  <script type="application/ld+json">${safeLd(breadcrumbLd)}</script>
+  <script type="application/ld+json">${safeLd(orgLd)}</script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 0; background: #f8f9fa; color: #1a1a2e; }
     .container { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
@@ -222,3 +222,8 @@ Deno.serve(async (req) => {
 
   return new Response(renderIndexHtml(companies || []), { headers });
 });
+
+/** JSON-LD inside <script>: escape characters that could close the element. */
+function safeLd(json: string): string {
+  return json.replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+}

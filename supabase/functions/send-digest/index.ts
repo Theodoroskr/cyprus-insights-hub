@@ -39,6 +39,17 @@ serve(async (req) => {
         });
       }
       onlyUserId = u.id;
+      if (targetFrequency !== "weekly") {
+        const [{ data: prof }, { data: adm }] = await Promise.all([
+          supabase.from("profiles").select("tier").eq("user_id", u.id).maybeSingle(),
+          supabase.from("user_roles").select("role").eq("user_id", u.id).eq("role", "admin").maybeSingle(),
+        ]);
+        if (targetFrequency !== "daily" || (prof?.tier !== "premium" && !adm)) {
+          return new Response(JSON.stringify({ error: "The daily briefing is a Premium feature" }), {
+            status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
     } else {
       // Full digest runs for everyone: scheduled job or an admin only
       const caller = await requireTrustedCaller(req, supabase);

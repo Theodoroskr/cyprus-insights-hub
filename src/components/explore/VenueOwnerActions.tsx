@@ -92,7 +92,7 @@ function ClaimForm({ l, lang, mode, userId, email, onDone }: { l: Listing; lang:
         <Input placeholder={EL(lang, "Your role", "Θέση")} value={f.rep_role} onChange={set("rep_role")} maxLength={120} />
         <Input placeholder={EL(lang, "Organisation", "Οργανισμός")} value={f.organisation} onChange={set("organisation")} maxLength={160} />
       </div>
-      <Input required type="email" placeholder={EL(lang, "Business email", "Επαγγελματικό email")} value={f.business_email} onChange={set("business_email")} maxLength={200} />
+      <Input required type="email" placeholder={EL(lang, "Business email", "Επαγγελματικό email")} value={f.business_email} readOnly={f.request_type === "claim"} onChange={set("business_email")} maxLength={200} />
       <Textarea placeholder={EL(lang, "What should we change or add?", "Τι να αλλάξουμε ή να προσθέσουμε;")} value={f.details} onChange={set("details")} maxLength={3000} rows={4} />
       <label className="block text-xs text-muted-foreground">{EL(lang, "Optional attachments (JPG, PNG, WebP or PDF, up to 5 MB each, max 5)", "Προαιρετικά συνημμένα (JPG, PNG, WebP ή PDF, έως 5 MB, μέχρι 5)")}
         <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="block mt-1 text-sm" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />

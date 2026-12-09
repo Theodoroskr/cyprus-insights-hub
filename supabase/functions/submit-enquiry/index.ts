@@ -53,7 +53,8 @@ Deno.serve(async (req) => {
     sb.from("commercial_enquiries").select("id", { count: "exact", head: true }).eq("client_hash", clientHash).gte("created_at", hourAgo),
     sb.from("commercial_enquiries").select("id", { count: "exact", head: true }).ilike("email", b.email).gte("created_at", dayAgo),
   ]);
-  if ((byClient ?? 0) >= 3 || (byEmail ?? 0) >= 3) return json({ error: "Too many enquiries. Please try again later." }, 429);
+  // Same reply as a normal submission, so the form cannot reveal how often an address has written to us.
+  if ((byClient ?? 0) >= 3 || (byEmail ?? 0) >= 3) return json({ ok: true });
 
   const { data: row, error } = await sb.from("commercial_enquiries").insert({
     full_name: b.full_name, company: b.company, email: b.email, phone: b.phone || null, country: b.country,

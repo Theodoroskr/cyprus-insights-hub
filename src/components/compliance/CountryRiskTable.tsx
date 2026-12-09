@@ -37,16 +37,16 @@ export function CountryRiskTable() {
   const [sortAsc, setSortAsc] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from("country_risk_scores")
-      .select("id, country_name, country_code, risk_score, risk_level, fatf_status, key_concerns, region")
-      .eq("is_active", true)
-      .order("risk_score", { ascending: false })
-      .then(({ data }) => {
-        if (data) setCountries(data as CountryRisk[]);
-        setLoading(false);
-      });
-  }, []);
+    const req = user
+      ? supabase.from("country_risk_scores")
+          .select("id, country_name, country_code, risk_score, risk_level, fatf_status, key_concerns, region")
+          .eq("is_active", true).order("risk_score", { ascending: false })
+      : supabase.rpc("get_country_risk_preview");
+    req.then(({ data, error }) => {
+      if (!error && data) setCountries(data as CountryRisk[]);
+      setLoading(false);
+    });
+  }, [user]);
 
   const sorted = [...countries].sort((a, b) => {
     const mul = sortAsc ? 1 : -1;
@@ -55,7 +55,9 @@ export function CountryRiskTable() {
   });
 
   const visibleCountries = user ? sorted : sorted.slice(0, FREE_LIMIT);
-  const hiddenCount = user ? 0 : Math.max(0, sorted.length - FREE_LIMIT);
+  const [totalCount, setTotalCount] = useState(0);
+  useEffect(() => { if (!user) supabase.rpc("get_country_risk_count").then(({ data }) => setTotalCount(Number(data) || 0)); }, [user]);
+  const hiddenCount = user ? 0 : Math.max(0, totalCount - FREE_LIMIT);
 
   const toggleSort = (field: "risk_score" | "country_name") => {
     if (sortField === field) {
