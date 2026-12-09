@@ -1,0 +1,3 @@
+# LinkedIn individual-news posts
+- `newsPostingEnabled` checks the automatic-posting switch and selected company page, never the executive-briefing switch. Why: individual news runs alongside briefs and weekly carousels.
+- The separate managed `linkedin-individual-news-hourly` schedule calls this function at :25; preserve the Cyprus posting hours, configured story cap, one story per run, and existing duplicate protection. Why: restore the old format without flooding or replacing brief schedules.

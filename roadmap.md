@@ -119,3 +119,7 @@
 ## LinkedIn immediate post check
 - [x] Check today’s carousel before sending again: posted record at 06:30 UTC, post ID returned; no duplicate sent
 - [ ] Independently read the public LinkedIn post — provider refuses read access; owner can open the returned post link
+
+## LinkedIn individual news restored
+- [x] Restore individual-news posting alongside executive briefs/carousels, preserve the two-story daily limit, deploy and verify the separate hourly schedule (11 tests passed)
+- [ ] First resumed news delivery — next scheduled check 09:25 Cyprus time on Dec 9; manual delivery check unavailable without an admin session

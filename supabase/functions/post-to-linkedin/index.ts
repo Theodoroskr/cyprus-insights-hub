@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
+import { newsPostingEnabled } from "./storyRules.ts";
 import {
   articleLink, storyText, countPostedToday, cyprusClock, hubImage, libraryImageFor, pickArticles, postImageFor,
   postsThisRun, LAST_POST_HOUR, type CandidateArticle,
@@ -125,8 +126,7 @@ Deno.serve(async (req) => {
     if (action === "list_orgs") return json({ organizations: await listOrgs() });
 
     const { data: s } = await sb.from("linkedin_autopost_settings").select("*").eq("id", true).maybeSingle();
-    if (!s?.enabled || !s.organization_urn) return json({ skipped: "LinkedIn posting is off or no company page chosen" });
-    if (s.executive_briefs_enabled) return json({ skipped: "Executive briefings replace general story posts" });
+    if (!newsPostingEnabled(s)) return json({ skipped: "LinkedIn posting is off or no company page chosen" });
     const now = new Date();
     const { hour } = cyprusClock(now);
     if (!force && (hour < FIRST_POST_HOUR || hour > LAST_POST_HOUR)) return json({ skipped: "Outside posting hours" });

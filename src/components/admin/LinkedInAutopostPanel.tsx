@@ -106,7 +106,8 @@ export function LinkedInAutopostPanel() {
         <CardHeader>
           <CardTitle>LinkedIn auto-posting</CardTitle>
           <CardDescription>
-            {s?.executive_briefs_enabled ? 'Executive briefs: 08:30 regulatory updates and 13:30 Greece procurement, Cyprus time. Empty slots are skipped. General stories and separate compliance/data posts are paused on LinkedIn.' : 'New stories post between 08:00 and 21:00 Cyprus time, up to the daily limit. Each story is posted once.'}
+            New stories post between 08:00 and 21:00 Cyprus time, up to the story daily limit. Each story is posted once.
+            {s?.executive_briefs_enabled && ' Executive briefs also run at 08:30 and 13:30 Cyprus time, with the weekly carousel replacing Monday’s morning brief. Empty slots are skipped. Separate compliance/data posts remain paused on LinkedIn.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -173,7 +174,7 @@ export function LinkedInAutopostPanel() {
               <details><summary>Post text</summary><p className="whitespace-pre-wrap break-words">{b.message}</p></details>
             </div>)}
           </div>}
-          {!s?.executive_briefs_enabled && <div className="flex items-end gap-2 max-w-xs">
+          <div className="flex items-end gap-2 max-w-xs">
             <div className="grid gap-2 flex-1">
               <Label htmlFor="li-limit">Stories per day (max)</Label>
               <Input
@@ -187,9 +188,9 @@ export function LinkedInAutopostPanel() {
               disabled={!limitDraft || Number(limitDraft) < 1 || Number(limitDraft) > 50}
               onClick={() => { save.mutate({ daily_limit: Number(limitDraft) }); setLimitDraft(""); }}
             >Save</Button>
-          </div>}
+          </div>
 
-          {!s?.executive_briefs_enabled && <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => runNow.mutate()} disabled={!s?.enabled || runNow.isPending} className="gap-1.5">
               <Send className="h-4 w-4" /> {runNow.isPending ? "Posting…" : "Post now"}
             </Button>
@@ -197,7 +198,7 @@ export function LinkedInAutopostPanel() {
               Posts 1 waiting story now (still within today's limit).
               {s?.last_run_at ? ` Last run ${new Date(s.last_run_at).toLocaleString("en-GB")}.` : ""}
             </span>
-          </div>}
+          </div>
           {s?.last_error && <p className="text-sm text-destructive">Last problem: {s.last_error}</p>}
         </CardContent>
       </Card>
