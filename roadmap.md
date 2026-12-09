@@ -113,5 +113,9 @@
 - [x] Add and verify Greek ↔ English AI translation when entering stories/press releases (both directions checked in the editor; no test article published)
 
 ## Live RSS
-- [ ] Add and verify public live RSS with ten-minute caching, stable GUIDs, and existing edition rules
+- [x] Add and verify public live RSS with ten-minute caching, stable GUIDs, and existing edition rules (nine feeds, XML, caching, validation, and conditional requests checked)
 - [ ] Keep bhubnetwork.com/rss.xml dynamic — blocked: Cloudflare connection and approval for RSS-only forwarding required; static hosting cannot forward XML paths
+
+## LinkedIn immediate post check
+- [x] Check today’s carousel before sending again: posted record at 06:30 UTC, post ID returned; no duplicate sent
+- [ ] Independently read the public LinkedIn post — provider refuses read access; owner can open the returned post link
