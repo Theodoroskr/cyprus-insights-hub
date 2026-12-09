@@ -1,5 +1,6 @@
 // Pure helpers for automatic Facebook Page posting (used by post-to-facebook and tests).
 import { isGenericImage } from "./genericImage.ts";
+import { taggedSocialUrl } from './socialLinks.ts';
 
 export const SITE_URL = "https://bhubnetwork.com"; // the primary domain; businesshub.cy forwards here
 /** Last Cyprus-time hour in which the hourly job posts. */
@@ -164,8 +165,9 @@ export function isSameHeadline(a: string | null | undefined, b: string | null | 
   return short.length >= 5 && short.every((w) => long.has(w));
 }
 
-export function articleLink(id: string): string {
-  return `${SITE_URL}/article/${id}`;
+export function articleLink(id: string, platform?: 'facebook' | 'linkedin'): string {
+  const url = `${SITE_URL}/article/${id}`;
+  return platform ? taggedSocialUrl(url, platform, 'news', id) : url;
 }
 
 function plain(text: string | null | undefined, max: number): string {
@@ -205,7 +207,8 @@ export function greekStoryText(a: CandidateArticle): string {
 
 /** Link that opens the story in Greek when a Greek version exists. */
 export function greekArticleLink(a: CandidateArticle): string {
-  return a.title_el ? `${articleLink(a.id)}?lang=el` : articleLink(a.id);
+  const url = a.title_el ? `${articleLink(a.id)}?lang=el` : articleLink(a.id);
+  return taggedSocialUrl(url, 'facebook', 'news', a.id);
 }
 
 /** Facebook post text: Greek headline, short summary, @followers. The link is attached separately. */

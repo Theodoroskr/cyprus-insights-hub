@@ -1,5 +1,6 @@
 import { SITE_URL } from './facebookPosting.ts';
 import { readsInEnglish } from './kimdisEnglish.ts';
+import { taggedSocialUrl } from './socialLinks.ts';
 export type BriefKind = 'regulatory' | 'procurement';
 export function briefClock(now: Date) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Nicosia', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
@@ -40,7 +41,7 @@ export function tenderPicks(rows: TenderRow[], used: Set<string>, now: Date) {
 }
 export function regulatoryMessage(rows: RegulatoryRow[], now: Date) {
   return [`CYPRUS & EU REGULATORY BRIEF | ${briefClock(now).date}`, ...rows.map((r, i) => {
-    const link = `${SITE_URL}/compliance/regulatory-updates/${encodeURIComponent(r.slug ?? r.id)}?utm_source=linkedin&utm_medium=social&utm_campaign=executive_regulatory`;
+    const link = taggedSocialUrl(`${SITE_URL}/compliance/regulatory-updates/${encodeURIComponent(r.slug ?? r.id)}`, 'linkedin', 'executive_regulatory', `${briefClock(now).date}_${r.id}`);
     const lines = [`${i+1}. ${r.authority}: ${full(r.title_en)}`, full(r.summary_en)];
     if (r.auto_published) lines.push('Not yet reviewed by an editor.');
     else { if (r.audience?.length) lines.push(`For: ${r.audience.join(', ')}`); if (r.action_en?.trim()) lines.push(`Action: ${full(r.action_en)}`); }
@@ -55,5 +56,5 @@ export function procurementMessage(rows: TenderRow[], now: Date) {
     return [`${i+1}. ${full(r.title_en)}`, `Buyer: ${full(r.authority_name_en)}`,
       `Budget (ex VAT): ${r.value_without_vat === null ? 'Not stated' : `${Number(r.value_without_vat).toLocaleString('en-GB')} ${r.currency ?? 'EUR'}`}`,
       `Deadline: ${deadline} (Athens time)`, `Official notice: ${r.official_url}`].join('\n');
-  }), `Browse open opportunities: ${SITE_URL}/greece/opportunities?lang=en&utm_source=linkedin&utm_medium=social&utm_campaign=executive_procurement`, 'English summaries; the official Greek notice governs.'].join('\n\n');
+  }), `Browse open opportunities: ${taggedSocialUrl(`${SITE_URL}/greece/opportunities?lang=en`, 'linkedin', 'executive_procurement', briefClock(now).date)}`, 'English summaries; the official Greek notice governs.'].join('\n\n');
 }

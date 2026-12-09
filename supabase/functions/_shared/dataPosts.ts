@@ -1,5 +1,6 @@
 // Pure rules for the daily "official data" social post (used by post-data-highlight and tests).
 import { cyprusClock, SITE_URL, withFollowersTag } from "./facebookPosting.ts";
+import { taggedSocialUrl } from './socialLinks.ts';
 
 const LIBRARY_BASE = "https://oralbierakmfxcqncjnz.supabase.co/storage/v1/object/public/banner-images/social-library";
 
@@ -221,7 +222,8 @@ function ordinal(n: number): string {
 }
 
 /** Link to the data page, tagged so visits from these posts can be counted. */
-export function dataLink(p: DataPost, platform: string): string {
+export function dataLink(p: DataPost, platform: string, now: Date = new Date()): string {
+  if (platform === 'facebook' || platform === 'linkedin') return taggedSocialUrl(`${SITE_URL}${p.path}`, platform, 'daily-data', `${cyprusClock(now).date}_${p.topic}`);
   const sep = p.path.includes("?") ? "&" : "?";
   return `${SITE_URL}${p.path}${sep}utm_source=${platform}&utm_medium=social&utm_campaign=daily-data`;
 }

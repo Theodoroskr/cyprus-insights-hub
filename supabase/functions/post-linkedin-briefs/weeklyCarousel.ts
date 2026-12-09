@@ -3,6 +3,7 @@ import { carouselPdf } from './carouselPdf.ts';
 import { linkedinDocumentPost, linkedinDocumentUpload } from '../_shared/socialPublish.ts';
 import { SITE_URL } from '../_shared/facebookPosting.ts';
 import { briefClock } from '../_shared/executiveBriefs.ts';
+import { taggedSocialUrl } from '../_shared/socialLinks.ts';
 async function series(dataset:string,filters:Record<string,string>,geo:string):Promise<SeriesPoint[]> {
   const url=new URL(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}`);
   for(const [k,v] of Object.entries({...filters,geo,lang:'EN',sinceTimePeriod:'2025-01'}))url.searchParams.set(k,v);
@@ -23,7 +24,7 @@ export async function weeklyCarousel(sb:any,s:any,preview:boolean,now:Date,check
     try {
       const [cy,eu]=await Promise.all([series(t.dataset,t.filters,'CY'),series(t.dataset,t.filters,'EU27_2020')]);
       const points=eligibleSeries(cy,eu,now);if(!points){problems.push(`${t.code}: missing, stale or unmatched data`);continue;}
-      const candidate={...t,...points,source:`https://ec.europa.eu/eurostat/databrowser/view/${t.dataset}/default/table?lang=en`,link:`${SITE_URL}/public-opinion-barometer?lang=en&utm_source=linkedin&utm_medium=social&utm_campaign=cyprus_in_numbers_weekly`};
+      const candidate={...t,...points,source:`https://ec.europa.eu/eurostat/databrowser/view/${t.dataset}/default/table?lang=en`,link:taggedSocialUrl(`${SITE_URL}/public-opinion-barometer?lang=en`, 'linkedin', 'cyprus_in_numbers_weekly', `${briefClock(now).date}_${t.code}_${points.cy.period}`)};
       if(used.has(carouselFingerprint(candidate))){problems.push(`${t.code}: already used`);continue;}data=candidate;break;
     }catch(e){problems.push(`${t.code}: ${e instanceof Error?e.message:String(e)}`);}
   }

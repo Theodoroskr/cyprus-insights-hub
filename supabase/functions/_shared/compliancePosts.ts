@@ -1,5 +1,6 @@
 // Twice-daily ComplianceHub social posts: one published regulatory update per slot, on every account with posting on.
 import { cyprusClock, libraryImageFor, SITE_URL, withFollowersTag } from "./facebookPosting.ts";
+import { taggedSocialUrl } from './socialLinks.ts';
 
 /** Cyprus-time hours of the two daily posts (the daily data post has 11:00). */
 export const SLOT_HOURS = [10, 16];
@@ -38,6 +39,7 @@ export function pickItem(items: PostItem[], history: PostRow[], now: Date): Post
 }
 
 export function itemLink(i: PostItem, platform: string): string {
+  if (platform === 'facebook' || platform === 'linkedin') return taggedSocialUrl(`${SITE_URL}/compliance/regulatory-updates/${encodeURIComponent(i.slug ?? i.id)}`, platform, 'compliancehub', i.id);
   return `${SITE_URL}/compliance/regulatory-updates/${encodeURIComponent(i.slug ?? i.id)}?utm_source=${platform}&utm_medium=social&utm_campaign=compliancehub`;
 }
 

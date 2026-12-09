@@ -14,12 +14,13 @@ import { StoryVideo } from "@/components/StoryVideo";
 import { storyImage, listImage } from "@/lib/fallbackImage";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { articlePath } from "@/lib/articleUrl";
+import { articleShareHref } from "@/lib/socialShare";
 import { RelatedFunding } from "@/components/funding/RelatedFunding";
 import { StoryBriefingSignup } from "@/components/StoryBriefingSignup";
 import { pickReadNext } from "@/lib/readNext";
 import { FeaturedCompaniesShare } from "@/components/article/FeaturedCompaniesShare";
 import { StoryCallouts } from "@/components/article/StoryCallouts";
-import { ArrowLeft, Calendar, Zap, Target, Lightbulb, ExternalLink, Bookmark, Twitter, Linkedin, Facebook, Mail, Flame, ChevronDown } from "lucide-react";
+import { ArrowLeft, Calendar, Zap, Target, Lightbulb, ExternalLink, Bookmark, Twitter, Linkedin, Facebook, Mail, MessageCircle, Flame, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cleanArticleMarkdown, cleanedWordCount } from "@/lib/cleanArticleMarkdown";
@@ -236,9 +237,14 @@ export default function ArticlePage() {
   // Greece-only stories belong to businesshub.gr once it is live; everything else to businesshub.cy.
   const ownUrl = greekOnly && (GR_DOMAIN_LIVE || onGrHost()) ? greeceUrl(articlePath(article.id, article.title), true) : canonicalUrl(articlePath(article.id, article.title));
   if (greekOnly && GR_DOMAIN_LIVE && !onGrHost() && typeof window !== "undefined" && window.location.hostname.endsWith("businesshub.cy")) {
-    window.location.replace(ownUrl);
+    const destination = new URL(ownUrl);
+    for (const [key, value] of new URLSearchParams(location.search)) destination.searchParams.set(key, value);
+    destination.hash = location.hash;
+    window.location.replace(destination.toString());
   }
   const shareUrl = encodeURIComponent(ownUrl);
+  const socialShareUrl = new URL(ownUrl);
+  socialShareUrl.searchParams.set('lang', lang);
 
   const cards = [
     { key: "what", text: tx.what_happened, label: ANALYSIS_LABELS[lang][0], Icon: Zap, tone: "secondary" },
@@ -445,9 +451,10 @@ export default function ArticlePage() {
                       <Bookmark className={`h-5 w-5 ${bookmarked ? "fill-secondary text-secondary" : ""}`} />
                     </button>
                   )}
-                  <a href={`https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on Facebook"><Facebook className="h-5 w-5" /></a>
+                  <a href={articleShareHref(socialShareUrl.toString(), 'facebook', article.id, headline)} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on Facebook"><Facebook className="h-5 w-5" /></a>
                   <a href={`https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on X"><Twitter className="h-5 w-5" /></a>
-                  <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on LinkedIn"><Linkedin className="h-5 w-5" /></a>
+                  <a href={articleShareHref(socialShareUrl.toString(), 'linkedin', article.id, headline)} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on LinkedIn"><Linkedin className="h-5 w-5" /></a>
+                  <a href={articleShareHref(socialShareUrl.toString(), 'whatsapp', article.id, headline)} target="_blank" rel="noopener noreferrer" className="hover:text-foreground" title="Share on WhatsApp"><MessageCircle className="h-5 w-5" /></a>
                   <a href={`mailto:?subject=${shareText}&body=${shareUrl}`} className="hover:text-foreground" title="Share via Email"><Mail className="h-5 w-5" /></a>
                 </div>
               </div>

@@ -123,3 +123,6 @@
 ## LinkedIn individual news restored
 - [x] Restore individual-news posting alongside executive briefs/carousels, preserve the two-story daily limit, deploy and verify the separate hourly schedule (11 tests passed)
 - [ ] First resumed news delivery — next scheduled check 09:25 Cyprus time on Dec 9; manual delivery check unavailable without an admin session
+
+## Shared-link source tags
+- [x] Tag automated Facebook/LinkedIn posts and Facebook/LinkedIn/WhatsApp share links consistently; preserve language and redirects; 80 tests passed, browser shares/slug normalization/canonical checked, five publishers deployed

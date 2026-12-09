@@ -1,7 +1,9 @@
 /** Share links for a company named in a story, tagged so visits it brings in can be counted. */
+import { taggedSocialUrl } from './socialShare';
 export type SharePlatform = "linkedin" | "facebook" | "x" | "copy";
 
 export function featuredStoryUrl(storyUrl: string, platform: SharePlatform, companySlug: string): string {
+  if (platform === 'facebook' || platform === 'linkedin') return taggedSocialUrl(storyUrl, platform, 'featured-company', `${companySlug || 'company'}_${new URL(storyUrl).pathname.split('/')[2] || 'story'}`);
   const u = new URL(storyUrl);
   u.searchParams.set("utm_source", platform);
   u.searchParams.set("utm_medium", "featured_company");

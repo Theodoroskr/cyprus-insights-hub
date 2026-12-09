@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/seo";
+import { taggedSocialUrl } from './socialShare';
 
 export type Network = "linkedin" | "facebook" | "x" | "whatsapp";
 export type CertificateInfo = { code: string; display_name: string; company: string | null; issued_at: string; programme_slug: string; title_en: string; title_el: string; lessons: number; minutes: number };
@@ -9,6 +10,7 @@ export const certificateUrl = (code: string) => `${SITE_URL}${certificatePath(co
 /** Social networks get the programme share page (its preview tags are written at build time), which forwards people to the certificate. */
 export const certificateSharePath = (programmeSlug: string) => `/financial-literacy/academy/certificate/share/${encodeURIComponent(programmeSlug)}`;
 export function sharedLink(cert: Pick<CertificateInfo, "code" | "programme_slug">, network: Network | "copy") {
+  if (network === 'facebook' || network === 'linkedin' || network === 'whatsapp') return taggedSocialUrl(`${SITE_URL}${certificateSharePath(cert.programme_slug)}?code=${encodeURIComponent(cert.code)}`, network, 'academy-certificate', cert.programme_slug);
   const utm = `utm_source=${network}&utm_medium=social&utm_campaign=academy-certificate`;
   if (network === "copy") return `${certificateUrl(cert.code)}?${utm}`;
   return `${SITE_URL}${certificateSharePath(cert.programme_slug)}?code=${encodeURIComponent(cert.code)}&${utm}`;

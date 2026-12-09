@@ -1,0 +1,3 @@
+# Shared publishing rules
+- `socialLinks.ts` is the pure source of Facebook/LinkedIn/WhatsApp destination tags, imported by frontend share helpers too: source = platform, medium = social, campaign = format, content = public identifier/edition. Why: one attribution convention across browser and scheduled posts without coupling server code to src.
+- Keep tags out of canonicals and RSS GUIDs; preserve language/query/hash on shared destinations and redirects. Why: source tracking must not alter story identity or reading language.

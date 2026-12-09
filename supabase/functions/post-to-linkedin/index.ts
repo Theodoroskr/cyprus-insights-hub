@@ -85,7 +85,7 @@ async function publish(org: string, a: CandidateArticle, recentlyUsed: string[])
     if (imageUrn) { imageUrl = c; break; }
   }
   const article: Record<string, unknown> = {
-    source: articleLink(a.id),
+    source: articleLink(a.id, 'linkedin'),
     title: (a.title ?? "").slice(0, 200),
   };
   if (imageUrn) article.thumbnail = imageUrn;
