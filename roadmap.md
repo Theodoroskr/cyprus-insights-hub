@@ -111,3 +111,7 @@
 
 ## PR translation
 - [x] Add and verify Greek ↔ English AI translation when entering stories/press releases (both directions checked in the editor; no test article published)
+
+## Live RSS
+- [ ] Add and verify public live RSS with ten-minute caching, stable GUIDs, and existing edition rules
+- [ ] Keep bhubnetwork.com/rss.xml dynamic — blocked: Cloudflare connection and approval for RSS-only forwarding required; static hosting cannot forward XML paths

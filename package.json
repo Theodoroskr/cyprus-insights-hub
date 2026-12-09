@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "bunx tsx scripts/generate-sitemap.ts && bunx tsx scripts/generate-rss.ts",
+    "prebuild": "bun run rss:runtime && bunx tsx scripts/generate-sitemap.ts && bunx tsx scripts/generate-rss.ts",
+    "rss:runtime": "bun scripts/generate-live-rss.ts",
     "build": "vite build",
     "postbuild": "bunx tsx scripts/generate-story-previews.ts && bunx tsx scripts/generate-page-heads.ts",
     "build:dev": "vite build --mode development",
@@ -85,6 +86,7 @@
     "autoprefixer": "^10.4.21",
     "drizzle-kit": "0.x",
     "drizzle-orm": "0.x",
+    "esbuild": "0.25.12",
     "eslint": "^9.32.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
