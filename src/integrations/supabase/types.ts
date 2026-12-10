@@ -5785,6 +5785,28 @@ export type Database = {
           },
         ]
       }
+      topic_follows: {
+        Row: {
+          created_at: string
+          id: string
+          topic_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          topic_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          topic_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tour_destinations: {
         Row: {
           aliases: string[]

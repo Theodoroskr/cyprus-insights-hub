@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { estimateReadingTime } from "@/lib/readingTime";
+import { StoryHookBadges, StoryFollowRow } from "@/components/stories/StoryHooks";
 
 interface IntelligenceListItemProps {
   category: string;
@@ -71,6 +72,7 @@ export function IntelligenceListItem({
   tags,
 }: IntelligenceListItemProps) {
   const originTags = getOriginTags(tags, whatHappened);
+  const hookStory = { title: whatHappened, summary: whyItMatters, tags, vertical };
   const readTime = estimateReadingTime(whatHappened, whyItMatters, whatToDo, bodyMarkdown);
   const colors = hubColors[hub];
   const itemId = articleId || category + date;
@@ -116,6 +118,7 @@ export function IntelligenceListItem({
                   {t.label}
                 </Badge>
               ))}
+              <StoryHookBadges story={hookStory} dark />
               <span className="text-xs text-white/80">{date}</span>
               <span className="text-xs text-white/60 flex items-center gap-1"><Clock className="h-3 w-3" />{readTime}</span>
             </div>
@@ -126,9 +129,10 @@ export function IntelligenceListItem({
         </div>
 
         {/* Content below image */}
-        <p className="text-base text-muted-foreground leading-relaxed mb-4 line-clamp-3">
+        <p className="text-base text-muted-foreground leading-relaxed mb-3 line-clamp-3">
           {whyItMatters}
         </p>
+        <div className="mb-4"><StoryFollowRow story={hookStory} /></div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 min-w-0">
@@ -198,6 +202,7 @@ export function IntelligenceListItem({
               {t.label}
             </Badge>
           ))}
+          <StoryHookBadges story={hookStory} />
           <span className="text-xs text-muted-foreground">{date}</span>
           <span className="text-xs text-muted-foreground flex items-center gap-1"><Clock className="h-3 w-3" />{readTime}</span>
           <div className="flex-1" />
@@ -214,9 +219,10 @@ export function IntelligenceListItem({
         </h3>
 
         {/* Why it matters — as the description */}
-        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-3">
+        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-2">
           {whyItMatters}
         </p>
+        <div className="mb-2"><StoryFollowRow story={hookStory} /></div>
 
         {/* Bottom: person + action items */}
         <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
