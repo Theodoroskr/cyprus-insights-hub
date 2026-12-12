@@ -42,4 +42,3 @@
 - Daily data post: `post-data-highlight` sends one official-figures post a day to each social account with autopost on; rules in `supabase/functions/post-data-highlight/AGENTS.md`. Why: data posts stay separate from story limits and never repeat.
 - ComplianceHub social posts: `post-compliance-updates` posts two published updates a day; rules in `supabase/functions/post-compliance-updates/AGENTS.md`. Why: separate from story and data-post limits, never repeats.
 - Public Opinion Barometer: aggregate results only; anon reads only `get_barometer_public()`, full reports for signed-in readers, drafts admin-only; publish checks in trigger `barometer_survey_prepare` (mirrored in `src/lib/barometer.ts`). Why: paywall and checks in the database.
-- Edition front pages show `EditorsNote` (daily `editorial_notes` row from `generate-editorial-note`, labelled automated) after the newspaper. Why: one note per edition, traceable to stories.
