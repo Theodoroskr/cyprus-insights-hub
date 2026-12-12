@@ -71,7 +71,7 @@ export default function SponsoredArticlePage() {
 
           <div className="flex items-center gap-2 mb-4">
             <Badge variant="outline" className="text-[9px] uppercase tracking-widest text-muted-foreground/60 border-border">
-              Sponsored
+              Sponsored Content
             </Badge>
             <Badge variant="secondary" className="text-xs">{item.category}</Badge>
           </div>

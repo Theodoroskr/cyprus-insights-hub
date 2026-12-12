@@ -140,3 +140,13 @@
 - [x] Shared live-banner frames fit artwork proportions without blank bands or cropping; booked slot limits and unsold placeholders unchanged
 - [x] Custom Studio uses the same banner renderer, tracking and link behaviour as every other slot
 - [x] Placement tests + desktop/phone checks across Cyprus, Greece, International and hub pages
+
+## Marketplace (/marketplace, Dec 12)
+- [x] Card payments (test mode), article packages and monthly banner products
+- [x] Credits, article drafts/submission with limits checked by the database, editor review queue (Editorial → Marketplace)
+- [x] Banner booking by month with holds, no overbooking, artwork upload/preview/approval, approved artwork goes live for its month only
+- [x] Dashboard: My Articles, Banner Campaigns, Billing
+- [ ] Confirmation emails (purchase, review decisions, scheduling) — waits on an email sender domain
+- [ ] Mobile artwork shown on phones (stored; banner slots currently show the desktop image)
+- [ ] A real test purchase in the preview by the owner (card 4242 4242 4242 4242)
+- [ ] Live payments — owner claims the payment account in the Payments tab
