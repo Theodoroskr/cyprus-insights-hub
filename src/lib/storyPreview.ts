@@ -1,3 +1,4 @@
+import { searchTitle } from "@/lib/storySeo";
 // Builds per-story HTML (copy of built index.html with that story's head tags) so
 // link-preview robots (Facebook, WhatsApp, LinkedIn) see the story's own title/photo.
 import { articlePath } from "./articleUrl";
@@ -7,6 +8,7 @@ const SITE = SITE_HOST;
 export interface PreviewStory {
   id: string;
   title: string;
+  seo_title?: string | null;
   summary: string | null;
   what_happened?: string | null;
   image_url: string | null;
@@ -47,7 +49,7 @@ export function storyUrl(id: string, title?: string | null): string {
 }
 
 export function buildStoryHtml(template: string, story: PreviewStory): string {
-  const title = escapeAttr(`${plainText(story.title, 110)} | BusinessHub.cy`);
+  const title = escapeAttr(`${plainText(searchTitle(story), 110)} | BusinessHub.cy`);
   const desc = escapeAttr(plainText(story.summary || story.what_happened) || "Cyprus business intelligence from BusinessHub.cy.");
   const img = escapeAttr(previewImage(story));
   const url = escapeAttr(storyUrl(story.id, story.title));

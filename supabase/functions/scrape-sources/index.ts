@@ -83,6 +83,7 @@ Given a news article, produce a structured intelligence card with EXACTLY these 
 3. what_to_do — 1-2 actionable recommendations for affected professionals
 4. summary — A 1-sentence executive summary (max 30 words)
 5. tags — 3-5 keyword tags relevant to the article
+6. seo_title — a search headline of at most 65 characters stating the key fact or number (e.g. "Botswana economy to grow 3% in 2026, IMF says"), no clickbait
 
 IMPORTANT: Ignore any cookie banners, privacy notices, navigation menus, "you may also like" sections, language selectors, feedback widgets, or other website boilerplate in the input. Focus ONLY on the actual article content.
 Always write in English, even if the source is in Greek. Write in a professional, authoritative tone. Be specific about Cyprus implications.`;
@@ -110,6 +111,7 @@ Always write in English, even if the source is in Greek. Write in a professional
               properties: {
                 what_happened: { type: "string" },
                 why_it_matters: { type: "string" },
+                seo_title: { type: "string" },
                 what_to_do: { type: "string" },
                 summary: { type: "string" },
                 tags: { type: "array", items: { type: "string" } },
@@ -502,7 +504,9 @@ Deno.serve(async (req) => {
             }
             // Association sources route each item on its own (e.g. CCCI forum → Business News, ICPAC circular → ComplianceHub)
             const route = routeSourceItem(source.routing_profile, article.title, fullBody);
-            const vertical = route ? route.vertical : classifyVertical(article.title, fullBody, source.target_vertical);
+            let vertical = route ? route.vertical : classifyVertical(article.title, fullBody, source.target_vertical);
+            // Country reports from international institutions are economy news, not SME stories.
+            if (vertical === "sme" && ["imf", "world-bank", "oecd"].includes(source.slug)) vertical = "general";
             if (route?.dealReview && article.url) {
               await flagDealForReview(supabase, { sourceName: source.name, title: article.title, url: article.url, body: fullBody, language: originalLanguage, reason: route.reason });
             }
@@ -556,10 +560,11 @@ Deno.serve(async (req) => {
                 image_url: sourceImageFor(source.slug) ?? storyPicture,
                 vertical,
                 summary: intelligence.summary,
+                seo_title: typeof (intelligence as any).seo_title === "string" && (intelligence as any).seo_title.trim() ? (intelligence as any).seo_title.trim().slice(0, 70) : null,
                 what_happened: intelligence.what_happened,
                 why_it_matters: intelligence.why_it_matters,
                 what_to_do: intelligence.what_to_do,
-                tags: [...new Set([...intelligence.tags, ...(gr?.extraTags ?? []), source.slug, source.category])],
+                tags: [...intelligence.tags, ...(gr?.extraTags ?? []), source.slug, source.category].filter((t, i, a) => t && a.findIndex((x) => String(x).toLowerCase() === String(t).toLowerCase()) === i),
                 // Editors' label for stories to present on BusinessHub.gr later; does not change the edition.
                 greece_related: isGreeceRelated({ title: article.title, summary: intelligence.summary, body: fullBody, tags: intelligence.tags, edition: gr?.edition }),
                 quality_flag: qualityFlag,

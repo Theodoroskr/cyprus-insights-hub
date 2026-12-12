@@ -1,0 +1,1 @@
+ALTER TABLE public.cna_articles ADD COLUMN IF NOT EXISTS seo_title text CHECK (seo_title IS NULL OR char_length(seo_title) <= 70);

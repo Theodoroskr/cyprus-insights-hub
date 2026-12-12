@@ -7,6 +7,9 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import { SEOHead } from "@/components/SEOHead";
 import { SITE_URL, canonicalUrl } from "@/lib/seo";
 import { previewImage } from "@/lib/storyPreview";
+import { searchTitle, publicTags } from "@/lib/storySeo";
+
+const SECTION_HREF: Record<string, string> = { compliance: "/compliance", fintech: "/fintech", regtech: "/regtech", sme: "/sme", tourism: "/explore/news", energy: "/energy", general: "/news" };
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AdSlot } from "@/components/banners/AdSlot";
@@ -262,16 +265,16 @@ export default function ArticlePage() {
     <div className="min-h-screen bg-background broadsheet-reader">
       <PinSiteLang lang={lang} />
       <SEOHead
-        title={headline}
+        title={isEl ? headline : searchTitle({ title: headline, seo_title: (article as any).seo_title })}
         description={tx.summary || tx.why_it_matters || ""}
         path={articlePath(article.id, article.title)}
         canonical={ownUrl}
-        image={previewImage(article)}
+        image={article.image_url ? previewImage(article) : (heroSrc.startsWith("http") ? heroSrc : `${SITE_URL}${heroSrc}`)}
         vertical={article.vertical}
         type="article"
         breadcrumbs={[
           { name: "Home", href: "/" },
-          { name: "News", href: "/news" },
+          { name: verticalLabel[article.vertical] || "News", href: SECTION_HREF[article.vertical] || "/news" },
           { name: headline.slice(0, 110), href: articlePath(article.id, article.title) },
         ]}
         jsonLd={{
@@ -284,7 +287,7 @@ export default function ArticlePage() {
           dateModified: article.updated_at || article.published_at || undefined,
           image: heroSrc.startsWith("http") ? [heroSrc] : [`${SITE_URL}${heroSrc}`],
           articleSection: verticalLabel[article.vertical] || article.vertical,
-          keywords: article.tags?.join(", ") || undefined,
+          keywords: publicTags(article.tags).join(", ") || undefined,
           abstract: tx.why_it_matters || undefined,
           mainEntityOfPage: canonicalUrl(articlePath(article.id, article.title)),
           isBasedOn: article.source_url || undefined,
@@ -455,7 +458,7 @@ export default function ArticlePage() {
                 <div className="rounded-xl border border-border bg-card p-4">
                   <p className="section-label mb-3">Topics</p>
                   <div className="flex flex-wrap gap-2">
-                    {article.tags.map((tag) => (
+                    {publicTags(article.tags).map((tag) => (
                       <Link key={tag} to={`/search?q=${encodeURIComponent(tag)}`}>
                         <Badge variant="outline" className="text-xs hover:border-secondary hover:text-secondary">{tag}</Badge>
                       </Link>

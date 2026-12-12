@@ -568,6 +568,13 @@
       "when": 1797086184804,
       "tag": "0080_marketplace_cart_registration_free_pr",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1797087111968,
+      "tag": "0081_cna_articles_seo_title",
+      "breakpoints": true
     }
   ]
 }

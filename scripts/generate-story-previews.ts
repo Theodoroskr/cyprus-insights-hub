@@ -26,7 +26,7 @@ async function main() {
   const template = readFileSync(tplPath, "utf8");
   const stories: PreviewStory[] = [];
   for (let from = 0; from < LIMIT; from += 1000) {
-    const res = await fetch(`${url}/rest/v1/cna_articles?select=id,title,summary,what_happened,image_url,vertical&status=eq.published&published_at=not.is.null&order=published_at.desc`, {
+    const res = await fetch(`${url}/rest/v1/cna_articles?select=id,title,seo_title,summary,what_happened,image_url,vertical&status=eq.published&published_at=not.is.null&order=published_at.desc`, {
       headers: { apikey: key, Authorization: `Bearer ${key}`, Range: `${from}-${from + 999}` },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
