@@ -12,6 +12,7 @@ import { AuthReturn } from "@/components/auth/AuthReturn";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { CookieConsent } from "./components/CookieConsent";
 import { RouteSEODefaults } from "./components/RouteSEODefaults";
+import { NewsprintSite } from "./components/NewsprintSite";
 import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
@@ -149,6 +150,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <RouteSEODefaults />
+              <NewsprintSite />
               <Suspense fallback={<RouteLoader />}>
                 <AuthReturn />
                 {ON_GR_HOST ? (

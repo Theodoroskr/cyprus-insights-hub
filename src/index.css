@@ -401,6 +401,14 @@ img[src*="/assets/regtech-"] {
   }
   .broadsheet-reader :is(main, section, article) [class*="rounded"]:not(.rounded-full) { border-radius: 0; }
   .broadsheet-reader :is(main, section, article) :is(.shadow-sm, .shadow-md, .shadow-lg, [class*="hover:shadow"]:hover) { box-shadow: none; }
+  body.broadsheet-reader { background-color: hsl(var(--newsprint)); }
+  body.broadsheet-reader [class*="shadow-xl"], body.broadsheet-reader [class*="shadow-2xl"] { box-shadow: none; }
+  body.broadsheet-reader :is(main, section, article) .navy-gradient,
+  body.broadsheet-reader :is(main, section) > [class*="bg-gradient-to"][class*="from-primary"],
+  body.broadsheet-reader section[class*="bg-gradient-to"][class*="from-primary"] { background-image: none; background-color: hsl(var(--ink)); }
+  /* Square corners everywhere on public pages; chips and search fields included. */
+  body.broadsheet-reader [class*="rounded-"]:not(.rounded-full):not([role="dialog"] *),
+  body.broadsheet-reader :is(a, button, input)[class*="rounded-full"] { border-radius: 0; }
   .broadsheet-reader :is(h2, h3) { font-family: "Playfair Display", Georgia, serif; }
   .gazette-head { display: flex; align-items: baseline; gap: .75rem; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; border-top: 3px double hsl(var(--ink)); border-bottom: 1px solid hsl(var(--ink)); padding: .4rem 0; margin-bottom: 1rem; }
   .gazette-box { border: 1px solid hsl(var(--ink)); outline: 1px solid hsl(var(--ink) / .3); outline-offset: 3px; }
