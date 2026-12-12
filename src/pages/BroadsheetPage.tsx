@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
 import { keyMetric } from "@/lib/storyHooks";
-import { broadsheetArt } from "@/lib/broadsheetArt";
+import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
@@ -20,7 +20,7 @@ const SECTIONS = [
 
 const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
-function Story({ a, lead, withImage, href }: { a: any; lead?: boolean; withImage?: boolean; href: Href }) {
+function Story({ a, lead, img, href }: { a: any; lead?: boolean; img?: PageImage; href: Href }) {
   const metric = keyMetric(a);
   const text = a.summary || a.what_happened || "";
   return (
@@ -28,10 +28,10 @@ function Story({ a, lead, withImage, href }: { a: any; lead?: boolean; withImage
       <Link to={href(a)} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
       </Link>
-      {(lead || withImage) && (
+      {img && (
         <figure className="mt-3">
-          <img src={a.image_url || broadsheetArt(a.vertical)} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
-          {!a.image_url && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">Illustration</figcaption>}
+          <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
+          {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">Illustration</figcaption>}
         </figure>
       )}
       <p className={`mt-2 font-source-serif text-[hsl(var(--ink)/0.85)] leading-relaxed ${lead ? "text-lg broadsheet-dropcap" : "text-[15px] line-clamp-4"}`}>
@@ -71,6 +71,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
   if (stories.length < 6) stories = [...stories, ...data.filter((a) => !stories.includes(a))].slice(0, 14);
   const [lead, ...rest] = stories;
   const mid = rest.slice(0, 4);
+  const imgs = pageImages(lead ? [lead, ...mid.filter((_, i) => i % 2 === 0)] : []);
   const side = rest.slice(4, 12);
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
 
@@ -103,10 +104,10 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
             {isLoading ? <p className="font-serif italic py-20 text-center">Setting today's type…</p> : !lead ? <p className="font-serif italic py-20 text-center">No stories yet.</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
-                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead href={href} /></div>
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
-                  {mid.map((a, i) => <Story key={a.id} a={a} withImage={i % 2 === 0} href={href} />)}
+                  {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} />)}
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
