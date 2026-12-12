@@ -39,6 +39,7 @@ export function Footer() {
           <div className="col-span-2 md:col-span-1">
             <h4 className="mb-3">Advertise & Contact</h4>
             <ul className="space-y-1.5 text-sm text-primary-foreground/75">
+              <li><a href="/marketplace" className="hover:underline underline-offset-2">Advertise &amp; sponsored articles</a></li>
               <li><a href="mailto:info@businesshub.cy?subject=Media%20kit" className="hover:underline underline-offset-2">Media kit</a></li>
               <li><a href="mailto:info@businesshub.cy?subject=Press%20release" className="hover:underline underline-offset-2">Submit a press release</a></li>
               <li><a href="mailto:info@businesshub.cy" className="hover:underline underline-offset-2">info@businesshub.cy</a></li>

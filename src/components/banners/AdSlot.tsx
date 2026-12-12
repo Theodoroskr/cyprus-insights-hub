@@ -52,7 +52,7 @@ export function BannerPlaceholder({ size, label }: { size: AdSize; label?: strin
   return (
     <div className="flex justify-center">
       <a
-        href="mailto:info@businesshub.cy?subject=Banner%20enquiry"
+        href="/marketplace?tab=banners"
         className={`w-full ${AD_SIZES[size]} border border-dashed border-[hsl(var(--ink)/0.4)] bg-transparent flex ${compact ? "flex-row gap-3" : "flex-col gap-1"} items-center justify-center text-center text-muted-foreground hover:border-primary hover:text-foreground transition-colors`}
       >
         <span className="text-[10px] uppercase tracking-widest">{label ?? "Advertise here"}</span>

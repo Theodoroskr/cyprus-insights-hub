@@ -91,6 +91,7 @@ const MastercardIntelligencePage = lazy(() => import("./pages/MastercardIntellig
 const SpendingPulsePage = lazy(() => import("./pages/SpendingPulsePage"));
 const OpenDataPage = lazy(() => import("./pages/OpenDataPage"));
 const SponsoredArticlePage = lazy(() => import("./pages/SponsoredArticlePage"));
+const MarketplacePage = lazy(() => import("./pages/MarketplacePage"));
 const CookiePolicyPage = lazy(() => import("./pages/CookiePolicyPage"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
@@ -266,6 +267,7 @@ const App = () => (
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/industries/:slug" element={<IndustryPage />} />
                   <Route path="/sponsored/:id" element={<SponsoredArticlePage />} />
+                  <Route path="/marketplace" element={<MarketplacePage />} />
                   <Route path="/kyb/success" element={<KYBSuccessPage />} />
                   <Route path="/kyb/cancelled" element={<KYBCancelledPage />} />
                   <Route path="/cookies" element={<CookiePolicyPage />} />

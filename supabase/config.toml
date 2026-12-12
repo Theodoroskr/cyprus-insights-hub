@@ -3,3 +3,9 @@ project_id = "oralbierakmfxcqncjnz"
 [functions]
   [functions.auth-email-hook]
     verify_jwt = false
+
+[functions.marketplace-checkout]
+verify_jwt = false
+
+[functions.payments-webhook]
+verify_jwt = false

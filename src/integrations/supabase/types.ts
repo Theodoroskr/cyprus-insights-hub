@@ -4215,6 +4215,409 @@ export type Database = {
         }
         Relationships: []
       }
+      mp_article_packages: {
+        Row: {
+          active: boolean
+          credits: number
+          name: string
+          price_cents: number
+          price_id: string
+          sort_order: number
+          valid_days: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          credits: number
+          name: string
+          price_cents: number
+          price_id: string
+          sort_order?: number
+          valid_days: number
+        }
+        Update: {
+          active?: boolean
+          credits?: number
+          name?: string
+          price_cents?: number
+          price_id?: string
+          sort_order?: number
+          valid_days?: number
+        }
+        Relationships: []
+      }
+      mp_articles: {
+        Row: {
+          body: string
+          category: string | null
+          company_name: string | null
+          cover_caption: string | null
+          cover_credit: string | null
+          cover_url: string | null
+          created_at: string
+          edition: string
+          editor_notes: string | null
+          environment: string
+          extra_images: NonNullable<Json>
+          headline: string
+          id: string
+          language: string
+          links: NonNullable<Json>
+          lot_id: string | null
+          publish_at: string | null
+          sponsored_content_id: string | null
+          status: string
+          submitted_at: string | null
+          summary: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          category?: string | null
+          company_name?: string | null
+          cover_caption?: string | null
+          cover_credit?: string | null
+          cover_url?: string | null
+          created_at?: string
+          edition?: string
+          editor_notes?: string | null
+          environment?: string
+          extra_images?: NonNullable<Json>
+          headline?: string
+          id?: string
+          language?: string
+          links?: NonNullable<Json>
+          lot_id?: string | null
+          publish_at?: string | null
+          sponsored_content_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          category?: string | null
+          company_name?: string | null
+          cover_caption?: string | null
+          cover_credit?: string | null
+          cover_url?: string | null
+          created_at?: string
+          edition?: string
+          editor_notes?: string | null
+          environment?: string
+          extra_images?: NonNullable<Json>
+          headline?: string
+          id?: string
+          language?: string
+          links?: NonNullable<Json>
+          lot_id?: string | null
+          publish_at?: string | null
+          sponsored_content_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_articles_lot_id_fkey"
+            columns: ["lot_id"]
+            isOneToOne: false
+            referencedRelation: "mp_credit_lots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_articles_sponsored_content_id_fkey"
+            columns: ["sponsored_content_id"]
+            isOneToOne: false
+            referencedRelation: "sponsored_content"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mp_banner_bookings: {
+        Row: {
+          banner_placement_id: string | null
+          created_at: string
+          edition: string
+          hold_expires_at: string | null
+          id: string
+          month: string
+          order_id: string
+          placement_id: string
+          slot_id: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          banner_placement_id?: string | null
+          created_at?: string
+          edition: string
+          hold_expires_at?: string | null
+          id?: string
+          month: string
+          order_id: string
+          placement_id: string
+          slot_id: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          banner_placement_id?: string | null
+          created_at?: string
+          edition?: string
+          hold_expires_at?: string | null
+          id?: string
+          month?: string
+          order_id?: string
+          placement_id?: string
+          slot_id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_banner_bookings_banner_placement_id_fkey"
+            columns: ["banner_placement_id"]
+            isOneToOne: false
+            referencedRelation: "banner_placements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_banner_bookings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "mp_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_banner_bookings_placement_id_fkey"
+            columns: ["placement_id"]
+            isOneToOne: false
+            referencedRelation: "mp_banner_placements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mp_banner_placements: {
+        Row: {
+          active: boolean
+          capacity: number
+          description: string | null
+          desktop_size: string
+          id: string
+          max_kb: number
+          mobile_size: string
+          name: string
+          price_all_cents: number
+          price_id_all: string
+          price_id_one: string
+          price_one_cents: number
+          rotation: string
+          slots: NonNullable<Json>
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          capacity?: number
+          description?: string | null
+          desktop_size: string
+          id: string
+          max_kb?: number
+          mobile_size: string
+          name: string
+          price_all_cents: number
+          price_id_all: string
+          price_id_one: string
+          price_one_cents: number
+          rotation?: string
+          slots: NonNullable<Json>
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          capacity?: number
+          description?: string | null
+          desktop_size?: string
+          id?: string
+          max_kb?: number
+          mobile_size?: string
+          name?: string
+          price_all_cents?: number
+          price_id_all?: string
+          price_id_one?: string
+          price_one_cents?: number
+          rotation?: string
+          slots?: NonNullable<Json>
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      mp_creatives: {
+        Row: {
+          alt_text: string
+          created_at: string
+          desktop_url: string
+          destination_url: string
+          editor_notes: string | null
+          id: string
+          mobile_url: string
+          order_id: string
+          reviewed_at: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_text: string
+          created_at?: string
+          desktop_url: string
+          destination_url: string
+          editor_notes?: string | null
+          id?: string
+          mobile_url: string
+          order_id: string
+          reviewed_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          alt_text?: string
+          created_at?: string
+          desktop_url?: string
+          destination_url?: string
+          editor_notes?: string | null
+          id?: string
+          mobile_url?: string
+          order_id?: string
+          reviewed_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_creatives_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "mp_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mp_credit_lots: {
+        Row: {
+          created_at: string
+          credits: number
+          environment: string
+          expires_at: string
+          id: string
+          order_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits: number
+          environment: string
+          expires_at: string
+          id?: string
+          order_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          environment?: string
+          expires_at?: string
+          id?: string
+          order_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_credit_lots_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "mp_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mp_orders: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          description: string
+          environment: string
+          id: string
+          kind: string
+          paid_at: string | null
+          price_id: string
+          status: string
+          stripe_session_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          description: string
+          environment?: string
+          id?: string
+          kind: string
+          paid_at?: string | null
+          price_id: string
+          status?: string
+          stripe_session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          description?: string
+          environment?: string
+          id?: string
+          kind?: string
+          paid_at?: string | null
+          price_id?: string
+          status?: string
+          stripe_session_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mp_settings: {
+        Row: {
+          categories: string[]
+          creative_deadline_business_days: number
+          hold_minutes: number
+          id: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categories?: string[]
+          creative_deadline_business_days?: number
+          hold_minutes?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          categories?: string[]
+          creative_deadline_business_days?: number
+          hold_minutes?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       news_entity_links: {
         Row: {
           article_id: string
@@ -5523,6 +5926,7 @@ export type Database = {
           href: string
           id: string
           image_url: string | null
+          publish_at: string | null
           sort_order: number
           sponsor_name: string
           summary: string | null
@@ -5538,6 +5942,7 @@ export type Database = {
           href?: string
           id?: string
           image_url?: string | null
+          publish_at?: string | null
           sort_order?: number
           sponsor_name: string
           summary?: string | null
@@ -5552,6 +5957,7 @@ export type Database = {
           href?: string
           id?: string
           image_url?: string | null
+          publish_at?: string | null
           sort_order?: number
           sponsor_name?: string
           summary?: string | null
@@ -7760,6 +8166,49 @@ export type Database = {
         Args: { _dup: string; _keep: string }
         Returns: undefined
       }
+      mp_banner_availability: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          edition: string
+          month: string
+          placement_id: string
+          slot_id: string
+          taken: number
+        }[]
+      }
+      mp_creative_deadline: { Args: { p_month: string }; Returns: string }
+      mp_expire_order: { Args: { p_order: string }; Returns: undefined }
+      mp_first_bookable_month: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      mp_fulfill_order: { Args: { p_order: string }; Returns: string }
+      mp_hold_banner: {
+        Args: {
+          p_editions: string[]
+          p_month: string
+          p_order: string
+          p_placement: string
+          p_slots: Json
+          p_user: string
+        }
+        Returns: undefined
+      }
+      mp_review_article: {
+        Args: {
+          p_action: string
+          p_id: string
+          p_notes?: string
+          p_publish_at?: string
+        }
+        Returns: string
+      }
+      mp_review_creative: {
+        Args: { p_action: string; p_id: string; p_notes?: string }
+        Returns: string
+      }
+      mp_submit_article: { Args: { p_id: string }; Returns: string }
+      mp_word_count: { Args: { t: string }; Returns: number }
       normalize_company_name: { Args: { _name: string }; Returns: string }
       publish_cpi_edition: { Args: { _year: number }; Returns: undefined }
       submit_academy_quiz: {

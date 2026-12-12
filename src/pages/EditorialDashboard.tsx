@@ -44,6 +44,7 @@ import { CountryRiskPillarsPanel } from "@/components/admin/CountryRiskPillarsPa
 import { TourismPanel } from "@/components/admin/TourismPanel";
 import { FundingPanel } from "@/components/admin/FundingPanel";
 import { VenuesPanel } from "@/components/admin/VenuesPanel";
+import { MarketplacePanel } from "@/components/admin/MarketplacePanel";
 import { NewStoryDialog } from "@/components/admin/NewStoryDialog";
 import { SourceFormDialog } from "@/components/admin/SourceFormDialog";
 import { videoEmbed, videoProblem } from "@/lib/videoEmbed";
@@ -373,9 +374,9 @@ const EditorialDashboard = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const [activePanel, setActivePanel] = useState<"articles" | "subscribers" | "newsletter" | "banners" | "regulatory" | "sources" | "directory" | "resources" | "health" | "review" | "realestate" | "mastercard" | "facebook" | "linkedin" | "academy" | "announcements" | "compliance" | "tourism" | "funding" | "venues">(() => {
+  const [activePanel, setActivePanel] = useState<"articles" | "subscribers" | "newsletter" | "banners" | "regulatory" | "sources" | "directory" | "resources" | "health" | "review" | "realestate" | "mastercard" | "facebook" | "linkedin" | "academy" | "announcements" | "compliance" | "tourism" | "funding" | "venues" | "marketplace">(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    return tab === "newsletter" ? "newsletter" : tab === "sources" ? "sources" : tab === "open-data" ? "realestate" : tab === "mastercard" ? "mastercard" : tab === "facebook" ? "facebook" : tab === "linkedin" ? "linkedin" : tab === "academy" ? "academy" : tab === "announcements" ? "announcements" : tab === "compliance" ? "compliance" : tab === "tourism" ? "tourism" : tab === "funding" ? "funding" : tab === "venues" ? "venues" : "articles";
+    return tab === "newsletter" ? "newsletter" : tab === "sources" ? "sources" : tab === "open-data" ? "realestate" : tab === "mastercard" ? "mastercard" : tab === "facebook" ? "facebook" : tab === "linkedin" ? "linkedin" : tab === "academy" ? "academy" : tab === "announcements" ? "announcements" : tab === "compliance" ? "compliance" : tab === "tourism" ? "tourism" : tab === "funding" ? "funding" : tab === "venues" ? "venues" : tab === "marketplace" ? "marketplace" : "articles";
   });
   const [statusFilter, setStatusFilter] = useState<ArticleStatus | "all">("all");
   const [verticalFilter, setVerticalFilter] = useState<ArticleVertical | "all">("all");
@@ -727,6 +728,9 @@ const EditorialDashboard = () => {
             <Button size="sm" variant={activePanel === "venues" ? "default" : "ghost"} onClick={() => setActivePanel("venues")} className="gap-1.5">
               Venues
             </Button>
+            <Button size="sm" variant={activePanel === "marketplace" ? "default" : "ghost"} onClick={() => setActivePanel("marketplace")} className="gap-1.5">
+              Marketplace
+            </Button>
           </div>
         </div>
 
@@ -764,6 +768,8 @@ const EditorialDashboard = () => {
           <FundingPanel />
         ) : activePanel === "venues" ? (
           <VenuesPanel />
+        ) : activePanel === "marketplace" ? (
+          <MarketplacePanel />
         ) : activePanel === "facebook" ? (
           <>
             <FacebookAutopostPanel />

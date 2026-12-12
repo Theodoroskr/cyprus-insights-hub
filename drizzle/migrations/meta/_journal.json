@@ -540,6 +540,27 @@
       "when": 1797076050169,
       "tag": "0076_editorial_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797084340546,
+      "tag": "0077_marketplace",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797084353989,
+      "tag": "0078_marketplace_storage_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797084365691,
+      "tag": "0079_marketplace_storage_use_banner_bucket",
+      "breakpoints": true
     }
   ]
 }
