@@ -56,7 +56,7 @@ export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημ�
  * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
  */
 export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy" }:
-  { href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" }) {
+  { href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
   const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;

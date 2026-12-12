@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { Button } from "@/components/ui/button";
-import { listImage } from "@/lib/fallbackImage";
+import { BroadsheetEdition, type BroadsheetSection } from "@/pages/BroadsheetPage";
 import { buildIntlHome } from "@/lib/internationalHome";
 import { intlSectionPath } from "@/lib/internationalSections";
-import { DataBlock, FundingBlock, Heading, MarketEditions, MiniCard, MarketTag, StoryList, storyHref, useNetworkStories, type Row } from "@/components/intl/IntlBlocks";
+import { DataBlock, FundingBlock, Heading, MarketEditions, StoryList, storyHref, useNetworkStories, type Row } from "@/components/intl/IntlBlocks";
 
 export default function InternationalPage() {
   const { data: rows = [], isLoading } = useNetworkStories();
@@ -28,6 +28,16 @@ export default function InternationalPage() {
     { id: "fintech", title: "Fintech & payments", rows: home.fintech, more: intlSectionPath("fintech") },
     { id: "compliance", title: "Compliance & risk", rows: home.compliance, more: intlSectionPath("compliance") },
   ].filter((b) => b.rows.length);
+  // Newspaper front page: top stories first, then each block's stories, each story once.
+  const paper = [...new Map([...top, ...home.brief, ...home.companies, ...home.fintech, ...home.compliance].map((r) => [r.id, r])).values()];
+  const ids = (rows: Row[]) => new Set(rows.map((r) => r.id));
+  const markets = ids(home.brief), companies = ids(home.companies), fin = ids([...home.fintech, ...home.compliance]);
+  const sections: BroadsheetSection[] = [
+    { key: "a", label: "Front Page", match: () => true },
+    { key: "b", label: "Greece–Cyprus Brief", match: (a) => markets.has(a.id) },
+    { key: "c", label: "Companies & Investment", match: (a) => companies.has(a.id) },
+    { key: "d", label: "Fintech & Compliance", match: (a) => fin.has(a.id) },
+  ];
   const briefTarget = home.brief.length ? "#brief" : "#top";
 
   return <div className="min-h-screen bg-background">
@@ -47,28 +57,7 @@ export default function InternationalPage() {
 
       <section aria-labelledby="top" className="mt-8">
         <h2 id="top" className="sr-only scroll-mt-24">Top stories</h2>
-        {isLoading && !top.length ? <div className="grid lg:grid-cols-3 gap-8"><div className="lg:col-span-2 aspect-video rounded bg-muted animate-pulse" /><div className="h-96 rounded bg-muted animate-pulse" /></div>
-          : home.lead ? <>
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2 min-w-0">
-              <Link to={storyHref(home.lead)} className="group block">
-                <div className="aspect-video overflow-hidden rounded bg-muted">
-                  <img src={listImage(top, 0)} alt="" data-vertical={home.lead.vertical ?? undefined} data-seed={home.lead.id} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                </div>
-                <span className="block mt-3"><MarketTag s={home.lead} /></span>
-                <h3 className="font-serif text-2xl md:text-3xl font-bold leading-tight group-hover:underline">{home.lead.title}</h3>
-                {home.lead.summary && <p className="text-muted-foreground mt-2 line-clamp-3">{home.lead.summary}</p>}
-              </Link>
-              {home.more.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-border">
-                {home.more.map((s, i) => <MiniCard key={s.id} s={s} rows={top} i={1 + home.latest.length + i} />)}
-              </div>}
-            </div>
-            <aside className="min-w-0">
-              <h3 className="text-xs font-bold uppercase tracking-wider border-b border-foreground pb-1">Latest across the network</h3>
-              <StoryList rows={home.latest} compact />
-            </aside>
-          </div>
-        </> : <p className="border border-dashed border-border p-6 text-sm text-muted-foreground">No published stories yet.</p>}
+        <BroadsheetEdition compact edition="intl" stories={paper} loading={isLoading} sections={sections} href={storyHref} />
       </section>
 
       <div className="mt-10"><AdSlot size="leaderboard" slotId="intl-mid" /></div>
