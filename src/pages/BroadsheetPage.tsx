@@ -24,7 +24,7 @@ function Story({ a, lead, withImage }: { a: any; lead?: boolean; withImage?: boo
       </Link>
       {(lead || withImage) && (
         <figure className="mt-3">
-          <img src={a.image_url || broadsheetArt(a.vertical)} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover grayscale-[35%] sepia-[15%]" loading="lazy" />
+          <img src={a.image_url || broadsheetArt(a.vertical)} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
           {!a.image_url && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">Illustration</figcaption>}
         </figure>
       )}

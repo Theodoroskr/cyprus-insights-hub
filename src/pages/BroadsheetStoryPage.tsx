@@ -39,7 +39,7 @@ export default function BroadsheetStoryPage() {
               <div className="border-y border-[hsl(var(--ink))] my-6 py-1 text-center font-sans text-[11px] uppercase tracking-widest">BHub Network Newsroom · {date}</div>
               {(
                 <figure className="mb-6">
-                  <img src={a.image_url || broadsheetArt(a.vertical)} alt="" className="w-full max-h-[480px] object-cover grayscale-[35%] sepia-[15%]" />
+                  <img src={a.image_url || broadsheetArt(a.vertical)} alt="" className="w-full max-h-[480px] object-cover" />
                   <figcaption className="font-sans text-[11px] italic mt-1 text-[hsl(var(--ink)/0.7)]">{a.image_url ? "Photograph via the original publisher." : "Illustration"}</figcaption>
                 </figure>
               )}
