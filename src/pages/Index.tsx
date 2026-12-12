@@ -125,10 +125,9 @@ const Index = () => {
       <ArticleCounter />
 
       <UtilityBar />
-      <div className="py-3"><div className="container mx-auto px-4"><AdSlot size="billboard" slotId="homepage-top" /></div></div>
 
       {/* Top Navigation */}
-      <TopNavigation onSearch={handleSearch} />
+      <TopNavigation onSearch={handleSearch} hideBrand />
 
       <h1 className="sr-only">BusinessHub.cy — Cyprus business intelligence</h1>
 
@@ -151,7 +150,8 @@ const Index = () => {
       {/* Main Content — content-first, FC-inspired density */}
       <main>
         {/* Intelligence Hub — 3-column hero layout */}
-        <BroadsheetEdition href={homepageHref} compact topics={<HeroBanner />} onShown={setPaperIds} />
+        <BroadsheetEdition href={homepageHref} compact topics={<HeroBanner />} onShown={setPaperIds}
+          topBanner={<AdSlot size="billboard" slotId="homepage-top" />} />
 
         {/* Main homepage partner placement */}
         <SponsoredStudio />

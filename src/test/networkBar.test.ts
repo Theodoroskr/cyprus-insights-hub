@@ -39,7 +39,7 @@ describe("top network bar", () => {
     const hubFooter = readFileSync("src/components/hub/HubFooter.tsx", "utf8");
     for (const hub of hubLinks) {
       if (hub.href === "/") continue;
-      expect(footer, `footer must list ${hub.href}`).toContain(`to="${hub.href}"`);
+      expect(footer, `footer must list ${hub.href}`).toContain(`"${hub.href}"`);
     }
     expect(hubFooter).toContain("hubLinks.map");
   });

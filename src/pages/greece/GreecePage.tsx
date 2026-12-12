@@ -129,7 +129,7 @@ function StoryGrid({ items, lang }: { items: Story[]; lang: Lang }) {
 
 const adLabel = (lang: Lang) => (lang === "el" ? "Διαφημιστείτε εδώ" : "Advertise here");
 
-function Shell({ lang, setLang, title, children, path }: { lang: Lang; setLang: (l: Lang) => void; title: string; path: string; children: React.ReactNode }) {
+function Shell({ lang, setLang, title, children, path, hideBrand }: { lang: Lang; setLang: (l: Lang) => void; title: string; path: string; children: React.ReactNode; hideBrand?: boolean }) {
   return (
     <div className="min-h-screen bg-background broadsheet-reader">
       <Helmet>
@@ -139,8 +139,9 @@ function Shell({ lang, setLang, title, children, path }: { lang: Lang; setLang: 
         <link rel="alternate" hrefLang="x-default" href={canonicalUrl(path)} />
       </Helmet>
       <SEOHead title={`${title} | BusinessHub.gr`} description={lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα — τράπεζες, εταιρικές ανακοινώσεις, χρηματοδοτήσεις και οικονομικά δεδομένα." : "Business intelligence for Greece — banking, company announcements, funding and economic data."} path={path} canonical={lang === "en" ? `${canonicalUrl(path)}?lang=en` : undefined} />
-      <div className="py-3"><div className="container mx-auto px-4"><AdSlot size="wide-banner" slotId="greece-top" label={adLabel(lang)} /></div></div>
-      <TopNavigation onSearch={() => {}} lang={lang} />
+      {/* The front page prints its own banner under the nameplate; other Greece pages keep it above the nav. */}
+      {!hideBrand && <div className="py-3"><div className="container mx-auto px-4"><AdSlot size="wide-banner" slotId="greece-top" label={adLabel(lang)} /></div></div>}
+      <TopNavigation onSearch={() => {}} lang={lang} hideBrand={hideBrand} />
       <div className="border-b border-border bg-muted/40">
         <div className="container mx-auto px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
           <Link to={grLangHref("/greece", lang)} className="font-brand font-extrabold uppercase tracking-wider">BusinessHub <span className="text-brand-sky">Ελλάδα</span></Link>
@@ -232,7 +233,8 @@ function Home({ lang }: { lang: Lang }) {
     <h1 className="sr-only">{lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece"}</h1>
     <div className="mt-6 -mx-4">
       <BroadsheetEdition compact edition="gr" stories={paper} loading={loadingStories} sections={grSections(lang)}
-        labels={lang === "el" ? EL_LABELS : undefined} href={(a) => grLangHref(articlePath(a.id, a.title), lang)} />
+        labels={lang === "el" ? EL_LABELS : undefined} href={(a) => grLangHref(articlePath(a.id, a.title), lang)}
+        topBanner={<AdSlot size="wide-banner" slotId="greece-top" label={adLabel(lang)} />} />
     </div>
     <CpiGreeceCard lang={lang} />
     <div className="mt-10"><AdSlot size="leaderboard" slotId="greece-mid" label={adLabel(lang)} /></div>
@@ -314,7 +316,7 @@ export default function GreecePage() {
   const title = slug ? (el ? "Οργανισμός" : "Organisation") : section ? ((el ? sec?.el : sec?.en) ?? (el ? "Ελλάδα" : "Greece")) : (el ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece");
   if (section && !sec && !["business-pulse", "opportunities"].includes(section)) return <NotFound />;
   const path = slug ? `/greece/org/${slug}` : section ? `/greece/${section}` : "/greece";
-  return <Shell lang={lang} setLang={changeLang} title={title} path={path}>
+  return <Shell lang={lang} setLang={changeLang} title={title} path={path} hideBrand={!section && !slug}>
     {slug ? <Org slug={slug} lang={lang} />
       : section === "business-pulse" ? <BusinessPulse lang={lang} />
       : section === "opportunities" ? <Opportunities lang={lang} />

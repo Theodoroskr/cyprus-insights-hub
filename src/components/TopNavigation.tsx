@@ -27,6 +27,8 @@ interface TopNavigationProps {
   onSearch: (query: string) => void;
   /** Reading language of the page, for the edition switcher labels (Greece pages can be Greek). */
   lang?: "en" | "el";
+  /** True on pages whose own masthead carries the brand, so the top bar shows no nameplate. */
+  hideBrand?: boolean;
 }
 
 const grHome = () => grHref("/greece");
@@ -39,7 +41,7 @@ const NavAnchor = forwardRef<HTMLAnchorElement, Omit<AnchorHTMLAttributes<HTMLAn
 );
 NavAnchor.displayName = "NavAnchor";
 
-export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) {
+export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNavigationProps) {
   const siteLang = useSiteLang();
   const lang = langProp ?? siteLang;
   const t = (label: string) => uiText(label, lang);
@@ -102,7 +104,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
       <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] text-[10px] tracking-[0.15em] uppercase font-sans border-b-[3px] border-double border-[hsl(var(--ink))]">
         <div className="container mx-auto px-4 flex items-center justify-between h-7">
-          <NetworkHomeLink className="font-bold hover:underline" />
+          {hideBrand ? <span aria-hidden /> : <NetworkHomeLink className="font-bold hover:underline" />}
           <div className="flex items-center gap-3 ml-auto sm:ml-0">
             <EditionSwitcher lang={lang} tone="print" />
             <div role="group" aria-label="Site language" className="flex items-center gap-1 border-l border-[hsl(var(--ink)/0.3)] pl-3">
@@ -132,11 +134,13 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
             >
               <Menu className="h-5 w-5" /><span className="hidden xl:inline">{t("Menu")}</span>
             </Button>
-            {/* Logo — editorial masthead style */}
-            <NavAnchor href={home.href} className="flex items-center shrink-0">
-              <span className="sr-only">{edition === "intl" ? "BHub Network" : edition === "gr" ? "BusinessHub Ελλάδα" : "BusinessHub.cy"}</span>
-              <BrandLockup edition={edition} lang={langProp} />
-            </NavAnchor>
+            {/* Logo — editorial masthead style; skipped where the page's own nameplate already carries the brand */}
+            {!hideBrand && (
+              <NavAnchor href={home.href} className="flex items-center shrink-0">
+                <span className="sr-only">{edition === "intl" ? "BHub Network" : edition === "gr" ? "BusinessHub Ελλάδα" : "BusinessHub.cy"}</span>
+                <BrandLockup edition={edition} lang={langProp} />
+              </NavAnchor>
+            )}
             </div>
 
           {/* Desktop Navigation — clean horizontal links */}

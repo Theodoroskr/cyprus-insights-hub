@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
 import { EditionLinks } from "@/components/broadsheet/BroadsheetExtras";
 
@@ -7,12 +7,14 @@ type Props = {
   sections: MastheadSection[]; current: number; onGo: (i: number) => void;
   edition: "cy" | "gr" | "intl"; compact?: boolean; today: string;
   labels: { section: string; page: string; of: string; newsroom: string };
+  /** Ad strip printed directly under the nameplate, with no gap. */
+  banner?: ReactNode;
 };
 
 /** One header + section navigation for every newspaper edition (Cyprus, Greece, International). */
 const EDITION_NAME = { cy: "Cyprus Edition", gr: "Έκδοση Ελλάδας", intl: "International Edition" } as const;
 
-export function BroadsheetMasthead({ sections, current, onGo, edition, compact, today, labels }: Props) {
+export function BroadsheetMasthead({ sections, current, onGo, edition, compact, today, labels, banner }: Props) {
   const active = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { active.current?.scrollIntoView?.({ block: "nearest", inline: "center" }); }, [current]);
   const s = sections[current];
@@ -30,6 +32,7 @@ export function BroadsheetMasthead({ sections, current, onGo, edition, compact, 
         <span>{labels.section} {s.key.toUpperCase()} · {labels.page} {current + 1} {labels.of} {sections.length}</span>
       </div>
     </header>
+    {banner}
     <BroadsheetTicker />
     <nav aria-label="Sections" className="flex overflow-x-auto snap-x border-b border-[hsl(var(--ink))] [scrollbar-width:none]">
       {sections.map((x, i) => (

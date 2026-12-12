@@ -43,13 +43,13 @@ export default function InternationalPage() {
     <SEOHead title="Business intelligence across markets | BHub Network"
       description="Company developments, investment, regulation, funding and official economic data across Cyprus, Greece and the EU, from the BHub Network editions."
       path="/intl" />
-    <TopNavigation onSearch={() => {}} />
-    <div className="container mx-auto px-4 pt-5"><AdSlot size="wide-banner" slotId="intl-top" /></div>
-    <main className="container mx-auto px-4 py-6">
+    <TopNavigation onSearch={() => {}} hideBrand />
+    <main className="container mx-auto px-4 pb-6">
       <h1 className="sr-only">Business intelligence across markets</h1>
-      <section aria-labelledby="top" className="mt-8">
+      <section aria-labelledby="top">
         <h2 id="top" className="sr-only scroll-mt-24">Top stories</h2>
-        <BroadsheetEdition compact edition="intl" stories={paper} loading={isLoading} sections={sections} href={storyHref} />
+        <BroadsheetEdition compact edition="intl" stories={paper} loading={isLoading} sections={sections} href={storyHref}
+          topBanner={<AdSlot size="wide-banner" slotId="intl-top" />} />
       </section>
 
       <div className="mt-10"><AdSlot size="leaderboard" slotId="intl-mid" /></div>

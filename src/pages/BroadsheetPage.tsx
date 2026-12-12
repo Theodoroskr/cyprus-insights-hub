@@ -76,8 +76,8 @@ export function editionShownIds(data: any[], sections: BroadsheetSection[]): str
  * Newspaper front page block. Cyprus homepage and /broadsheet use the blended Cyprus pool;
  * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
  */
-export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics, onShown }:
-  { onShown?: (ids: string[]) => void; topics?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
+export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics, topBanner, onShown }:
+  { onShown?: (ids: string[]) => void; topics?: React.ReactNode; topBanner?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
   const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
@@ -122,7 +122,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   return (
     <div className={`bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] ${compact ? "pb-10" : "min-h-screen pb-24"}`}>
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <BroadsheetMasthead sections={SECTIONS_} current={current} onGo={go} edition={edition} compact={compact} today={today} labels={labels} />
+        <BroadsheetMasthead sections={SECTIONS_} current={current} onGo={go} edition={edition} compact={compact} today={today} labels={labels} banner={topBanner} />
         {compact && topics}
 
         <div className="broadsheet-stage mt-4"

@@ -130,3 +130,8 @@
 ## Editorial board & daily note (Dec 12)
 - [x] Automated daily editor's note on Cyprus, Greece and International front pages (08:00 Cyprus time)
 - [x] Editorial Board block: Editor-in-Chief (no name, owner's choice)
+
+## Edition front pages: one nameplate (Dec 12)
+- [x] Cyprus, Greece, International front pages: no nameplate in the top bar, central masthead only
+- [x] Edition top banner prints directly under the nameplate (homepage-top / greece-top / intl-top)
+- [x] Tests (editionFrontPages) + Playwright check desktop + phone
