@@ -10,6 +10,7 @@ const corsHeaders = {
 // Yahoo Finance tickers for FX + commodities (public, no key needed)
 const YAHOO_TICKERS: Record<string, string> = {
   EURUSD: "EURUSD=X",
+  EURGBP: "EURGBP=X",
   BRENT: "BZ=F",
   GOLD: "GC=F",
 };

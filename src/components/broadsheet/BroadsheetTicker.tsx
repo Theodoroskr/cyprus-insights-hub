@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-type Quote = { symbol: string; category: string; value: number; change_pct: number; currency: string };
+type Quote = { symbol: string; name: string; updated_at: string; category: string; value: number; change_pct: number; currency: string };
 
 const fmt = (q: Quote) => {
   const c = q.currency === "USD" ? "$" : q.currency === "EUR" ? "€" : "";
@@ -26,14 +26,16 @@ export function BroadsheetTicker() {
   });
   const items = data.filter((q) => q.value > 0);
   if (!items.length) return null;
+  const latest = items.reduce((m, q) => (q.updated_at > m ? q.updated_at : m), items[0].updated_at);
+  const asOf = new Date(latest).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" });
   return (
     <div data-testid="broadsheet-ticker" className="flex items-center border-b border-[hsl(var(--ink))] font-sans text-[11px] uppercase tracking-wider">
-      <span className="relative z-10 shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] px-2 py-1.5 font-bold">Markets</span>
+      <span className="relative z-10 shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] px-2 py-1.5 font-bold" title={`Cyprus Stock Exchange closing prices and exchange rates, as of ${asOf} Cyprus time`}>CSE &amp; FX · {asOf}</span>
       <div className="ticker-container py-1.5 flex-1 min-w-0 overflow-hidden">
         <div className="ticker-content">
           {[...items, ...items].map((q, i) => (
             <span key={`${q.symbol}-${i}`} className="inline-flex gap-1.5 px-4 border-r border-[hsl(var(--ink)/0.3)]">
-              <b>{q.symbol}</b><span className="font-source-serif normal-case">{fmt(q)}</span>
+              <b>{q.name}</b><span className="font-source-serif normal-case">{fmt(q)}</span>
               {q.change_pct !== 0 && <span>{q.change_pct > 0 ? "▲" : "▼"} {Math.abs(q.change_pct).toFixed(2)}%</span>}
             </span>
           ))}
