@@ -128,7 +128,7 @@ const adLabel = (lang: Lang) => (lang === "el" ? "Διαφημιστείτε ε�
 
 function Shell({ lang, setLang, title, children, path }: { lang: Lang; setLang: (l: Lang) => void; title: string; path: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <Helmet>
         <link rel="alternate" type="application/rss+xml" title="BusinessHub.gr — Ελλάδα" href="/rss/greece.xml" />
         <link rel="alternate" hrefLang="el" href={canonicalUrl(path)} />

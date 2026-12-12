@@ -82,7 +82,7 @@ export default function NewsListPage() {
   const rest = items.slice(1);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <TopNavigation onSearch={() => {}} />
 
       <div className="bg-card border-b border-border">

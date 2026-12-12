@@ -399,8 +399,9 @@ img[src*="/assets/regtech-"] {
     --radius: 0px;
     color: hsl(var(--ink));
   }
-  .broadsheet-reader main [class*="rounded"] { border-radius: 0; }
-  .broadsheet-reader main .shadow-md, .broadsheet-reader main [class*="hover:shadow"]:hover { box-shadow: none; }
+  .broadsheet-reader :is(main, section, article) [class*="rounded"]:not(.rounded-full) { border-radius: 0; }
+  .broadsheet-reader :is(main, section, article) :is(.shadow-sm, .shadow-md, .shadow-lg, [class*="hover:shadow"]:hover) { box-shadow: none; }
+  .broadsheet-reader :is(h2, h3) { font-family: "Playfair Display", Georgia, serif; }
   .broadsheet-reader .reader-body { font-family: "Source Serif 4", Georgia, serif; }
   .broadsheet-reader .reader-body > p:first-of-type::first-letter {
     float: left; font-family: "Playfair Display", Georgia, serif; font-weight: 900;

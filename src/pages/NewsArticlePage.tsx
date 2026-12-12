@@ -42,7 +42,7 @@ export default function NewsArticlePage() {
   if (!article) return <div className="min-h-screen bg-background"><NoIndex /><TopNavigation onSearch={() => {}} /><div className="container mx-auto px-4 py-20 text-center text-muted-foreground">Article not found</div></div>;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <SEOHead
         title={article.title}
         description={metaDescription(article.excerpt || article.content, `${article.title} — analysis from the BusinessHub.cy newsroom.`)}

@@ -38,7 +38,7 @@ export default function InternationalPage() {
     { key: "d", label: "Fintech & Compliance", match: (a) => fin.has(a.id) },
   ];
 
-  return <div className="min-h-screen bg-background">
+  return <div className="min-h-screen bg-background broadsheet-reader">
     <SEOHead title="Business intelligence across markets | BHub Network"
       description="Company developments, investment, regulation, funding and official economic data across Cyprus, Greece and the EU, from the BHub Network editions."
       path="/intl" />

@@ -17,7 +17,7 @@ export default function InterviewsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <SEOHead title="Interviews — Cyprus Business Leaders | Cyprus Intelligence" description="Exclusive interviews with Cyprus' business leaders and decision-makers." />
       <TopNavigation onSearch={() => {}} />
 
