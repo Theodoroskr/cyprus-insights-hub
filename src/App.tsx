@@ -17,7 +17,7 @@ import { EditionSuggest } from "./components/EditionSuggest";
 import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
-const Index = lazy(() => import("./pages/Index"));
+import Index from "./pages/Index";
 const GreecePage = lazy(() => import("./pages/greece/GreecePage"));
 const CompareGreeceCyprusPage = lazy(() => import("./pages/CompareGreeceCyprusPage"));
 const ON_GR_HOST = onGrHost();

@@ -38,7 +38,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
       {img && (
         <figure className={`mt-3 ${img.flags ? "border-2 border-[hsl(var(--ink))]" : ""}`}>
-          <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
+          <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading={lead ? "eager" : "lazy"} {...(lead ? { fetchpriority: "high" } : {})} decoding={lead ? "sync" : "async"} />
           {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">{img.flags ? "Flags" : "Illustration"}</figcaption>}
         </figure>
       )}
