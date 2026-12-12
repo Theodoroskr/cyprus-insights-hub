@@ -40,3 +40,24 @@ export function storyTopics(s: StoryInput, max = 2) {
   const text = `${s.title} ${s.summary ?? ""} ${(s.tags ?? []).join(" ")}`;
   return FOLLOW_TOPICS.filter((t) => t.words.test(text) || s.vertical === t.key).slice(0, max);
 }
+
+const VERTICAL_KICKER: Record<string, string> = {
+  fintech: "FinTech", compliance: "Compliance", regtech: "RegTech", energy: "Energy", tourism: "Tourism",
+  real_estate: "Property", realestate: "Property", property: "Property", banking: "Banking", markets: "Markets",
+  finance: "Finance", business: "Business", general: "Business", legal: "Legal", regulation: "Regulation",
+};
+/** Editorial/internal tags that must never be shown to readers as a topic. */
+const HIDDEN_TAG = /featured|greece-related|press release|possible duplicate|test/i;
+
+/** Small uppercase line above a headline: the story's section, plus its first real topic tag. */
+export function storyKicker(s: { vertical?: string | null; tags?: string[] | null }): string {
+  const section = (s.vertical && VERTICAL_KICKER[s.vertical]) || "";
+  const tag = (s.tags ?? []).find((t) => t && t.length <= 24 && !HIDDEN_TAG.test(t) && t.toLowerCase() !== section.toLowerCase());
+  return [section, tag].filter(Boolean).join(" · ");
+}
+
+/** Whole minutes to read at 200 words per minute, counting summary, briefing fields and body. */
+export function readingMinutes(s: { summary?: string | null; what_happened?: string | null; why_it_matters?: string | null; what_to_do?: string | null; body_markdown?: string | null }): number {
+  const words = [s.summary, s.what_happened, s.why_it_matters, s.what_to_do, s.body_markdown].filter(Boolean).join(" ").trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+}

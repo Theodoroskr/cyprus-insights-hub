@@ -2,7 +2,7 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
-import { keyMetric } from "@/lib/storyHooks";
+import { keyMetric, storyKicker, readingMinutes } from "@/lib/storyHooks";
 import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
@@ -23,11 +23,17 @@ const SECTIONS = [
 
 const fmtTime = (d?: string, locale = "en-GB") => (d ? new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
-function Story({ a, lead, img, href, follow }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean }) {
+function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean; locale?: string }) {
   const metric = keyMetric(a);
+  const kicker = storyKicker(a);
+  const mins = readingMinutes(a);
   const text = a.summary || a.what_happened || "";
   return (
     <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
+      <p data-testid="story-kicker" className="flex justify-between gap-2 font-sans text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--ink)/0.7)] mb-1">
+        <span className="truncate">{kicker}</span>
+        <span className="shrink-0">{fmtTime(a.published_at, locale)}{a.published_at ? " · " : ""}{mins} {locale.startsWith("el") ? "λεπτά ανάγνωσης" : "min read"}</span>
+      </p>
       <Link to={href(a)} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
       </Link>
@@ -108,10 +114,10 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
             {isLoading ? <p className="font-serif italic py-20 text-center">{labels.loading}</p> : !lead ? <p className="font-serif italic py-20 text-center">{labels.empty}</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
-                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} /></div>
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} locale={labels.locale} /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.analysis}</p>
-                  {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} />)}
+                  {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} locale={labels.locale} />)}
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.glance}</p>
