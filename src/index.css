@@ -405,7 +405,15 @@ img[src*="/assets/regtech-"] {
   body.broadsheet-reader [class*="shadow-xl"], body.broadsheet-reader [class*="shadow-2xl"] { box-shadow: none; }
   body.broadsheet-reader :is(main, section, article) .navy-gradient,
   body.broadsheet-reader :is(main, section) > [class*="bg-gradient-to"][class*="from-primary"],
-  body.broadsheet-reader section[class*="bg-gradient-to"][class*="from-primary"] { background-image: none; background-color: hsl(var(--ink)); }
+  body.broadsheet-reader section[class*="bg-gradient-to"][class*="from-primary"] {
+    background-image: none; background-color: hsl(var(--newsprint)); color: hsl(var(--ink));
+    border-top: 1px solid hsl(var(--ink)); border-bottom: 4px double hsl(var(--ink));
+  }
+  /* Old dark headers now print as newsprint: their white text and white-tinted chips turn to ink. */
+  body.broadsheet-reader :is(:is(main, section, article) .navy-gradient, :is(main, section) > [class*="bg-gradient-to"][class*="from-primary"], section[class*="bg-gradient-to"][class*="from-primary"])
+    :is([class*="text-white"], [class*="text-primary-foreground"], [class*="text-slate-"], [class*="text-gray-"]):not(button):not(button *):not(input):not([class*="bg-primary"]):not([class*="bg-primary"] *) { color: hsl(var(--ink)); }
+  body.broadsheet-reader :is(:is(main, section, article) .navy-gradient, :is(main, section) > [class*="bg-gradient-to"][class*="from-primary"], section[class*="bg-gradient-to"][class*="from-primary"])
+    [class*="bg-white/"] { background-color: transparent; border-color: hsl(var(--ink) / 0.5); }
   /* Square corners everywhere on public pages; chips and search fields included. */
   body.broadsheet-reader [class*="rounded-"]:not(.rounded-full):not([role="dialog"] *),
   body.broadsheet-reader :is(a, button, input)[class*="rounded-full"] { border-radius: 0; }

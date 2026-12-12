@@ -209,11 +209,12 @@ function Home({ lang }: { lang: Lang }) {
   const data = readableIn(lang, raw);
   const others = readableIn(lang, rawOthers);
   const [lead, ...rest] = data;
-  const side = rest.slice(0, 7), under = rest.slice(7, 11);
+  // 16 after the lead: 4 analysis, 8 at a glance, 4 under the lead, as on the other editions.
+  const side = rest.slice(0, 12), under = rest.slice(12, 16), briefs = rest.slice(16, 28); // briefs fill What's News
   // Each story appears once on the page: top stories, then each block, then the Cyprus/International blend.
-  const used = new Set<string>([lead, ...side, ...under].filter(Boolean).map((s) => s!.id));
+  const used = new Set<string>([lead, ...side, ...under, ...briefs].filter(Boolean).map((s) => s!.id));
   // The newspaper shows the top Greece stories in the reading language; the blocks below skip them.
-  const paper = [lead, ...side, ...under].filter(Boolean).map((s) => ({ ...s!, title: pick(lang, s!.title_el, s!.title), summary: pick(lang, s!.summary_el, s!.summary) }));
+  const paper = [lead, ...side, ...under, ...briefs].filter(Boolean).map((s) => ({ ...s!, title: pick(lang, s!.title_el, s!.title), summary: pick(lang, s!.summary_el, s!.summary) }));
   const blocks: { slug: string; rows: Story[] }[] = [];
   for (const slug of HOME_BLOCKS) {
     const rows = sectionFill(slug, data.filter((s) => s.gr_section === slug && !used.has(s.id)), others.filter((o) => !used.has(o.id)), { size: 4, cyprusMax: 1 });

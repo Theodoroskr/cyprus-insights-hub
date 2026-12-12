@@ -14,7 +14,10 @@ export const whatsNewsPicks = (stories: any[]) => ({
   intl: stories.filter(isInternationalStory).slice(0, 6),
 });
 
-export function WhatsNews({ stories }: { stories: any[] }) {
+export type ExtrasLabels = { whatsNews: string; pillarA: string; pillarB: string; mostRead: string };
+export const EXTRAS_EN: ExtrasLabels = { whatsNews: "What's News", pillarA: "Cyprus Business & Finance", pillarB: "International", mostRead: "Most Read" };
+
+export function WhatsNews({ stories, href = (a: any) => articlePath(a.id, a.title), labels = EXTRAS_EN }: { stories: any[]; href?: (a: any) => string; labels?: ExtrasLabels }) {
   const { cy, intl } = whatsNewsPicks(stories);
   if (!cy.length && !intl.length) return null;
   const col = (title: string, list: any[]) => (
@@ -23,7 +26,7 @@ export function WhatsNews({ stories }: { stories: any[] }) {
       <ul>
         {list.map((a) => (
           <li key={a.id} className="border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2">
-            <Link to={articlePath(a.id, a.title)} className="hover:underline">
+            <Link to={href(a)} className="hover:underline">
               <StoryMeta story={a} /><span className="font-serif font-bold text-[15px] leading-snug">{a.title}</span>
               {a.summary && <span className="block font-source-serif text-sm text-[hsl(var(--ink)/0.8)] line-clamp-2 mt-0.5">{a.summary}</span>}
             </Link>
@@ -34,10 +37,10 @@ export function WhatsNews({ stories }: { stories: any[] }) {
   );
   return (
     <section data-testid="whats-news" className="mt-8 border-t-4 border-double border-[hsl(var(--ink))] pt-4">
-      <h2 className="font-serif text-2xl font-black mb-4">What's News</h2>
+      <h2 className="font-serif text-2xl font-black mb-4">{labels.whatsNews}</h2>
       <div className="grid md:grid-cols-2 gap-8">
-        {col("Cyprus Business & Finance", cy)}
-        {col("International", intl)}
+        {col(labels.pillarA, cy)}
+        {col(labels.pillarB, intl)}
       </div>
     </section>
   );
@@ -54,7 +57,7 @@ export const useMostRead = () => useQuery({
     staleTime: 5 * 60_000,
   });
 
-export function MostRead({ exclude }: { exclude: Set<string> }) {
+export function MostRead({ exclude, title = "Most Read", href = (id: string, t: string) => articlePath(id, t) }: { exclude: Set<string>; title?: string; href?: (id: string, title: string) => string }) {
   const { data = [] } = useQuery({
     queryKey: ["broadsheet-most-read"],
     queryFn: async () => {
@@ -68,12 +71,12 @@ export function MostRead({ exclude }: { exclude: Set<string> }) {
   if (!list.length) return null;
   return (
     <section data-testid="most-read" className="mt-8">
-      <p className={rule}>Most Read</p>
+      <p className={rule}>{title}</p>
       <ol className="grid md:grid-cols-5 gap-4">
         {list.map((d, i) => (
           <li key={d.article_id} className="flex gap-2">
             <span className="font-serif text-3xl font-black leading-none opacity-60">{i + 1}</span>
-            <Link to={articlePath(d.article_id, d.title)} className="font-source-serif text-sm leading-snug hover:underline">{d.title}</Link>
+            <Link to={href(d.article_id, d.title)} className="font-source-serif text-sm leading-snug hover:underline">{d.title}</Link>
           </li>
         ))}
       </ol>

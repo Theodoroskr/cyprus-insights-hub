@@ -7,7 +7,7 @@ import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetMasthead } from "@/components/broadsheet/BroadsheetMasthead";
-import { WhatsNews, MostRead, whatsNewsPicks } from "@/components/broadsheet/BroadsheetExtras";
+import { WhatsNews, MostRead, whatsNewsPicks, type ExtrasLabels } from "@/components/broadsheet/BroadsheetExtras";
 import { StoryFollowRow } from "@/components/stories/StoryHooks";
 
 type Href = (a: any) => string;
@@ -84,7 +84,11 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   const SECTIONS_ = sections;
   const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_).join(",");
   useEffect(() => { if (onShown && shownKey) onShown(shownKey.split(",")); }, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cy = edition === "cy";
+  // Same front-page banners on every edition, each edition with its own bookable slots.
+  const slots = edition === "cy" ? { stories: "homepage-stories", lead: "homepage-lead" } : { stories: `${edition === "gr" ? "greece" : "intl"}-stories`, lead: `${edition === "gr" ? "greece" : "intl"}-lead` };
+  const extras: ExtrasLabels = edition === "gr" && labels.locale === "el-GR"
+    ? { whatsNews: "Τι Νέα", pillarA: "Ελλάδα & Κύπρος", pillarB: "Διεθνή", mostRead: "Τα Πιο Δημοφιλή" }
+    : { whatsNews: "What's News", pillarA: edition === "cy" ? "Cyprus Business & Finance" : edition === "gr" ? "Greece & Cyprus" : "Cyprus & Greece", pillarB: "International", mostRead: "Most Read" };
   const [params, setParams] = useSearchParams();
   const current = Math.max(0, SECTIONS_.findIndex((s) => s.key === params.get("section")));
   const [turning, setTurning] = useState<null | "next" | "prev">(null);
@@ -144,7 +148,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.glance}</p>
-                  {compact && cy && <div className="mb-4"><AdSlot size="mrec" slotId="homepage-stories" /></div>}
+                  {compact && <div className="mb-4"><AdSlot size="mrec" slotId={slots.stories} /></div>}
                   {side.map((a) => (
                     <Link key={a.id} to={href(a)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
                       <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at, labels.locale)}</span>
@@ -157,9 +161,10 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
           </div>
         </div>
 
-        {compact && cy && <div className="mt-4"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
-        {compact && cy && <WhatsNews stories={leftover} />}
-        {compact && cy && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
+        {compact && <div className="mt-4"><AdSlot size="leaderboard" slotId={slots.lead} /></div>}
+        {compact && <WhatsNews stories={leftover} href={href} labels={extras} />}
+        {compact && <MostRead title={extras.mostRead} href={(id, t) => href({ id, title: t })}
+          exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
           <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">{labels.prev}</button>
           <span>{labels.page} {section.key.toUpperCase()}1</span>

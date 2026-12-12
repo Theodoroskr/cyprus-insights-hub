@@ -57,6 +57,7 @@ export const MENU_SECTIONS: { title: string; links: NavLink[] }[] = [
     { label: "EnergyHub.cy", href: "/energy" },
   ] },
   { title: "Guides & tools", links: [
+    { label: "Academy", href: "/financial-literacy/academy" },
     { label: "Financial Literacy", href: "/financial-literacy" },
     { label: "Funding & Subsidies", href: "/funding" },
     { label: "SME Toolkit", href: "/sme" },

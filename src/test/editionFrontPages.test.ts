@@ -32,3 +32,16 @@ describe("edition front pages", () => {
     expect(count("src/pages/greece/GreecePage.tsx", "greece-top")).toBe(2);
   });
 });
+
+describe("one newspaper flow on every edition", () => {
+  const page = readFileSync("src/pages/BroadsheetPage.tsx", "utf8");
+  it("shows the column banner, the leaderboard, What's News and Most Read on every edition", () => {
+    expect(page).not.toMatch(/compact && cy &&/);
+    expect(page).toContain("<WhatsNews");
+    expect(page).toContain("<MostRead");
+  });
+  it("gives Greece and International their own bookable front-page slots", async () => {
+    const { PLACEHOLDER_SLOTS } = await import("@/components/banners/AdSlot");
+    for (const id of ["greece-stories", "greece-lead", "intl-stories", "intl-lead"]) expect(PLACEHOLDER_SLOTS.has(id)).toBe(true);
+  });
+});

@@ -88,8 +88,8 @@ describe("rankings", () => {
 });
 
 describe("top menu", () => {
-  it("shows ten main links, All news first and Rankings left to the footer", () => {
-    expect(PRIMARY_NAV).toHaveLength(10);
+  it("shows eleven main links, All news first and Rankings left to the footer", () => {
+    expect(PRIMARY_NAV).toHaveLength(11);
     expect([PRIMARY_NAV[0].label, PRIMARY_NAV[0].href]).toEqual(["All news", "/news"]);
     expect(PRIMARY_NAV[0].children).toBeUndefined();
     expect(PRIMARY_NAV.map((i) => i.href)).not.toContain("/rankings");

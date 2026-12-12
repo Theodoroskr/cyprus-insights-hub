@@ -50,6 +50,10 @@ const SLOT_OPTIONS = [
   { value: "greece-footer", label: "Greece edition home — Above Cyprus & International (728×90)" },
   { value: "intl-top", label: "International edition home — Top (970×125)" },
   { value: "intl-mid", label: "International edition home — Under the top stories (728×90)" },
+  { value: "intl-stories", label: "International edition home — Beside the day at a glance (300×250)" },
+  { value: "intl-lead", label: "International edition home — Under the front page (728×90)" },
+  { value: "greece-stories", label: "Greece edition home — Beside the day at a glance (300×250)" },
+  { value: "greece-lead", label: "Greece edition home — Under the front page (728×90)" },
   { value: "intl-footer", label: "International edition home — Above Data & insights (728×90)" },
 ];
 
