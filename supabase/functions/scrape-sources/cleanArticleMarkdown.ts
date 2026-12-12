@@ -5,11 +5,14 @@
  */
 
 const FOOTER_HEADING =
-  /^#{1,6}\s*(ίσως σας ενδιαφέρουν|σχετικά άρθρα|σχετικές ειδήσεις|επικοινωνία|ακολουθήστε μας|related topics|print friendly|contacts? for media|press contacts?|media contacts?|for more information|about us|related sites|related links|related content|get in touch|share the release|contact( us)?|follow us|share this|useful links|quick links|newsletter|subscribe|cookies?|footer|site map|sitemap|legal notice|privacy)\b/i;
+  /^#{1,6}\s*(president'?s articles|chamber news|recent news|recommended articles|opinions|ίσως σας ενδιαφέρουν|σχετικά άρθρα|σχετικές ειδήσεις|επικοινωνία|ακολουθήστε μας|related topics|print friendly|contacts? for media|press contacts?|media contacts?|for more information|about us|related sites|related links|related content|get in touch|share the release|contact( us)?|follow us|share this|useful links|quick links|newsletter|subscribe|cookies?|footer|site map|sitemap|legal notice|privacy)\b/i;
 /** Plain-text section markers (heading or not) where the source site's own listings start */
 const CUT_LINE =
-  /^(related (press( & news)?|news|articles|stories|publications)|latest (publications|news)|more news|other news|see also|read more|download (all|selected) files.*)$/i;
-const DATE_ONLY = /^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[a-z]{3,9}\.?\s+\d{4})$/i;
+  /^(president'?s articles|chamber news|recent news|recommended articles|related (press( & news)?|news|articles|stories|publications)|latest (publications|news)|more news|other news|see also|read more|download (all|selected) files.*)$/i;
+/** Greek site-listing headings (uhc.gr and similar), compared without accents so «ΑΡΘΡΑ» matches «άρθρα». */
+const GREEK_CUT = /^(αρθρα προεδρου|επιμελητηριακα νεα|προσφατα νεα|προτεινομενα αρθρα|αποψεις|σχετικα νεα|περισσοτερα νεα|δειτε επισης)$/i;
+const deaccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const DATE_ONLY = /^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{1,2}\s+[\p{L}]{3,12}\.?,?\s+\d{4}|[\p{L}]{3,12}\s+\d{1,2},?\s+\d{4})$/iu;
 /** Site-wide "we rebuilt the site, tell us what you think" banners, often scraped twice */
 const SITE_FEEDBACK =
   /^(welcome to the new .{0,60} website|please share your feedback|share your feedback to help us improve|was this page helpful|did you find this page helpful|have a comment about this page)/i;
@@ -93,7 +96,7 @@ export function cleanArticleMarkdown(raw: string | null | undefined): string {
   // 2. Cut at the first footer-style heading
   const footer = body.findIndex((b, i) => i > 0 && FOOTER_HEADING.test(b));
   if (footer > 0) body = body.slice(0, footer);
-  const cut = body.findIndex((b, i) => i > 0 && CUT_LINE.test(plain(b.split("\n")[0])));
+  const cut = body.findIndex((b, i) => { const first = plain(b.split("\n")[0]); return i > 0 && (CUT_LINE.test(first) || GREEK_CUT.test(deaccent(first))); });
   if (cut > 0) body = body.slice(0, cut);
 
   // 2b. Drop teaser pairs (date line + cut-off snippet) and broken/empty tables
