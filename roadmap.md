@@ -135,3 +135,8 @@
 - [x] Cyprus, Greece, International front pages: no nameplate in the top bar, central masthead only
 - [x] Edition top banner prints directly under the nameplate (homepage-top / greece-top / intl-top)
 - [x] Tests (editionFrontPages) + Playwright check desktop + phone
+
+## Banner fit (Dec 12)
+- [x] Shared live-banner frames fit artwork proportions without blank bands or cropping; booked slot limits and unsold placeholders unchanged
+- [x] Custom Studio uses the same banner renderer, tracking and link behaviour as every other slot
+- [x] Placement tests + desktop/phone checks across Cyprus, Greece, International and hub pages

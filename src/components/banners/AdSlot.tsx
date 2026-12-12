@@ -20,6 +20,26 @@ const AD_SIZES: Record<AdSize, string> = {
   "wide-banner": "max-w-[970px] aspect-[970/125]",
 };
 
+// Live artwork keeps its own proportions inside the booked slot's limits. This avoids
+// empty bands when, for example, a 970×125 creative is booked into a 970×250 place.
+const AD_MAX_WIDTH: Record<AdSize, string> = {
+  leaderboard: "max-w-[728px]",
+  banner: "max-w-[468px]",
+  mrec: "max-w-[300px]",
+  skyscraper: "max-w-[160px]",
+  billboard: "max-w-[970px]",
+  "wide-banner": "max-w-[970px]",
+};
+
+const AD_MAX_HEIGHT: Record<AdSize, string> = {
+  leaderboard: "max-h-[90px]",
+  banner: "max-h-[60px]",
+  mrec: "max-h-[250px]",
+  skyscraper: "max-h-[600px]",
+  billboard: "max-h-[250px]",
+  "wide-banner": "max-h-[125px]",
+};
+
 export const AD_DIMENSIONS: Record<AdSize, string> = {
   leaderboard: "728×90", banner: "468×60", mrec: "300×250", skyscraper: "160×600", billboard: "970×250", "wide-banner": "970×125",
 };
@@ -52,7 +72,6 @@ export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
   if (!banner?.image_url) {
     return slotId && PLACEHOLDER_SLOTS.has(slotId) ? <BannerPlaceholder size={size} label={label} /> : null;
   }
-  const spec = AD_SIZES[size];
   // House banners link to our own pages ("/economy") and open in the same tab.
   const internal = banner.click_url.startsWith("/");
 
@@ -66,9 +85,9 @@ export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
           if (internal && !isModifiedClick(e)) { e.preventDefault(); navigate(banner.click_url); }
         }}
         {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer sponsored" })}
-        className={`relative block w-full overflow-hidden border border-[hsl(var(--ink)/0.3)] ${spec}`}
+        className={`relative block max-w-full overflow-hidden border border-[hsl(var(--ink)/0.3)] ${AD_MAX_WIDTH[size]}`}
       >
-        <img src={banner.image_url} alt={banner.name} className="w-full h-full object-contain" loading="lazy" />
+        <img src={banner.image_url} alt={banner.name} className={`block w-auto h-auto max-w-full ${AD_MAX_HEIGHT[size]}`} loading="lazy" />
         <span className="absolute top-1 right-1 text-[8px] uppercase tracking-widest bg-[hsl(var(--newsprint)/0.9)] text-[hsl(var(--ink)/0.7)] px-1.5">
           Advertisement
         </span>
