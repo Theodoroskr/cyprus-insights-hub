@@ -29,7 +29,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
   const mins = storyMinutes(a);
   const text = a.summary || a.what_happened || "";
   return (
-    <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
+    <article className="border-b border-[hsl(var(--ink)/0.25)] pb-3 mb-3 last:border-0">
       <p data-testid="story-kicker" className="flex justify-between gap-2 font-sans text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--ink)/0.7)] mb-1">
         <span className="truncate">{kicker}</span>
         <span className="shrink-0">{fmtTime(a.published_at, locale)}{a.published_at ? " · " : ""}{mins ? `${mins} ${locale.startsWith("el") ? "λεπτά ανάγνωσης" : "min read"}` : ""}</span>
@@ -63,7 +63,7 @@ export function editionShownIds(data: any[], sections: BroadsheetSection[]): str
   const ids = new Set<string>();
   for (const sec of sections) {
     let st = data.filter(sec.match);
-    if (st.length < 6) st = [...st, ...data.filter((a) => !st.includes(a))].slice(0, 14);
+    if (st.length < 6) st = [...st, ...data.filter((a) => !st.includes(a))].slice(0, 18);
     const page = st.slice(0, 13);
     page.forEach((a) => ids.add(a.id));
     const shown = new Set(page.map((a) => a.id));
@@ -108,12 +108,14 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
 
   const section = SECTIONS_[current];
   let stories = data.filter(section.match);
-  if (stories.length < 6) stories = [...stories, ...data.filter((a) => !stories.includes(a))].slice(0, 14);
+  if (stories.length < 6) stories = [...stories, ...data.filter((a) => !stories.includes(a))].slice(0, 18);
   const [lead, ...rest] = stories;
   const mid = rest.slice(0, 4);
   const imgs = pageImages(lead ? [lead, ...mid.filter((_, i) => i % 2 === 0)] : []);
   const side = rest.slice(4, 12);
-  const shown = new Set([lead, ...mid, ...side].filter(Boolean).map((a: any) => a.id));
+  // WSJ-style: smaller stories directly under the lead so its column has no empty space.
+  const under = rest.slice(12, 16);
+  const shown = new Set([lead, ...mid, ...side, ...under].filter(Boolean).map((a: any) => a.id));
   const leftover = data.filter((a) => !shown.has(a.id));
   const today = new Date().toLocaleDateString(labels.locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
 
@@ -123,14 +125,19 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
         <BroadsheetMasthead sections={SECTIONS_} current={current} onGo={go} edition={edition} compact={compact} today={today} labels={labels} />
         {compact && topics}
 
-        <div className="broadsheet-stage mt-6"
+        <div className="broadsheet-stage mt-4"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => { if (touchX.current == null) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 60) go(current + (dx < 0 ? 1 : -1)); touchX.current = null; }}>
           <div key={section.key} data-testid="broadsheet-page"
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
             {isLoading ? <p className="font-serif italic py-20 text-center">{labels.loading}</p> : !lead ? <p className="font-serif italic py-20 text-center">{labels.empty}</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
-                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} locale={labels.locale} /></div>
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} locale={labels.locale} />
+                  {under.length > 0 && (
+                    <div data-testid="under-lead" className="grid sm:grid-cols-2 gap-x-6 border-t-2 border-[hsl(var(--ink))] pt-3">
+                      {under.map((a) => <Story key={a.id} a={a} href={href} locale={labels.locale} />)}
+                    </div>
+                  )}</div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.analysis}</p>
                   {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} locale={labels.locale} />)}
@@ -150,7 +157,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
           </div>
         </div>
 
-        {compact && cy && <div className="mt-8"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
+        {compact && cy && <div className="mt-4"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
         {compact && cy && <WhatsNews stories={leftover} />}
         {compact && cy && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
