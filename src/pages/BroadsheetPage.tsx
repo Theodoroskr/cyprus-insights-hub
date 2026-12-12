@@ -64,7 +64,7 @@ export function editionShownIds(data: any[], sections: BroadsheetSection[], edit
   for (const sec of sections) {
     let st = data.filter(sec.match);
     if (st.length < 6) st = [...st, ...data.filter((a) => !st.includes(a))].slice(0, 18);
-    const page = st.slice(0, 13);
+    const page = st.slice(0, 14);
     page.forEach((a) => ids.add(a.id));
     const shown = new Set(page.map((a) => a.id));
     Object.values(whatsNewsPicks(data.filter((a) => !shown.has(a.id)), edition === "gr" ? greeceLocal : undefined)).flat().forEach((a: any) => ids.add(a.id));
@@ -116,9 +116,9 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   const [lead, ...rest] = stories;
   const mid = rest.slice(0, 4);
   const imgs = pageImages(lead ? [lead, ...mid.filter((_, i) => i % 2 === 0)] : []);
-  const side = rest.slice(4, 12);
+  const side = rest.slice(4, 9); // owner asked for a lighter column
   // WSJ-style: smaller stories directly under the lead so its column has no empty space.
-  const under = rest.slice(12, 16);
+  const under = rest.slice(9, 13);
   const shown = new Set([lead, ...mid, ...side, ...under].filter(Boolean).map((a: any) => a.id));
   const leftover = data.filter((a) => !shown.has(a.id));
   const today = new Date().toLocaleDateString(labels.locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });

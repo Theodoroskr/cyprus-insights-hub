@@ -210,7 +210,7 @@ function Home({ lang }: { lang: Lang }) {
   const others = readableIn(lang, rawOthers);
   const [lead, ...rest] = data;
   // 16 after the lead: 4 analysis, 8 at a glance, 4 under the lead, as on the other editions.
-  const side = rest.slice(0, 12), under = rest.slice(12, 16), briefs = rest.slice(16, 28); // briefs fill What's News
+  const side = rest.slice(0, 8), under = rest.slice(8, 12), briefs = rest.slice(12, 20); // briefs fill What's News
   // Each story appears once on the page: top stories, then each block, then the Cyprus/International blend.
   const used = new Set<string>([lead, ...side, ...under, ...briefs].filter(Boolean).map((s) => s!.id));
   // The newspaper shows the top Greece stories in the reading language; the blocks below skip them.

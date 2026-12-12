@@ -51,7 +51,7 @@ describe("What's News on the Greece edition", () => {
   it("files Greece-edition stories under Ελλάδα & Κύπρος and fills both columns when there is no International", () => {
     const s = Array.from({ length: 14 }, (_, i) => ({ id: String(i), title: "Eurobank", edition: ["gr"], gr_section: "banking" }));
     const p = whatsNewsPicks(s, greeceLocal);
-    expect(p.cy.length).toBe(12); expect(p.intl.length).toBe(0);
+    expect(p.cy.length).toBe(8); expect(p.intl.length).toBe(0);
   });
 });
 

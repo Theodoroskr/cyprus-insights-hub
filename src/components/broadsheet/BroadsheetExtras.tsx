@@ -10,10 +10,10 @@ const rule = "font-sans text-[11px] font-bold uppercase tracking-widest border-b
 
 /** "What's News": one-line briefs in two pillars, from stories not already on the page. */
 // `local` decides the first pillar; by default it is Cyprus (not international) stories.
-// When one pillar has nothing, the other takes up to 12 and fills both columns.
+// When one pillar has nothing, the other takes up to 8 and fills both columns.
 export const whatsNewsPicks = (stories: any[], local: (s: any) => boolean = (s) => !isInternationalStory(s)) => {
   const cy = stories.filter(local), intl = stories.filter((s) => !local(s));
-  return { cy: cy.slice(0, intl.length ? 6 : 12), intl: intl.slice(0, cy.length ? 6 : 12) };
+  return { cy: cy.slice(0, intl.length ? 4 : 8), intl: intl.slice(0, cy.length ? 4 : 8) };
 };
 /** Greece edition: Greece-edition and Cyprus stories go in "Ελλάδα & Κύπρος". */
 export const greeceLocal = (s: any) => (s.edition ?? []).includes("gr") || !!s.gr_section || !isInternationalStory(s);
