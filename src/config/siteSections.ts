@@ -62,6 +62,7 @@ export const MENU_SECTIONS: { title: string; links: NavLink[] }[] = [
     { label: "Funding & Subsidies", href: "/funding" },
     { label: "SME Toolkit", href: "/sme" },
     { label: "Resource Hub", href: "/resources" },
+    { label: "Marketplace", href: "/marketplace" },
   ] },
 ];
 

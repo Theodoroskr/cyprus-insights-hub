@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { articleProblems, campaignWindow, creativeDeadline, creditSummary, firstBookableMonth, monthBookable, wordCount } from "@/lib/marketplace";
+import { MENU_SECTIONS } from "@/config/siteSections";
 
 const words = (n: number) => Array.from({ length: n }, () => "word").join(" ");
 const ok = { headline: "A headline", summary: words(50), body: words(300), category: "Business", company_name: "Acme", cover_url: "x", cover_caption: "c", cover_credit: "k" };
@@ -49,5 +50,12 @@ describe("credits", () => {
   it("expired lots add nothing available but keep their reservation", () => {
     const s = creditSummary([{ id: "a", credits: 1, expires_at: "2027-01-01T00:00:00Z" }], [{ lot_id: "a", status: "in_review" }], now);
     expect(s).toEqual({ available: 0, reserved: 1, used: 0 });
+  });
+});
+
+describe("marketplace navigation", () => {
+  it("is reachable from the Menu drawer", () => {
+    const marketplaceLinks = MENU_SECTIONS.flatMap((section) => section.links).filter((link) => link.href === "/marketplace");
+    expect(marketplaceLinks).toHaveLength(1);
   });
 });
