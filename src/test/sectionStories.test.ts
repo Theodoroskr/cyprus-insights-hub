@@ -18,3 +18,20 @@ describe("pickPerSection exclude", () => {
     expect(out.f.map((x) => x.id)).toEqual(["b", "c"]);
   });
 });
+
+import { pickCompanyStories } from "@/lib/sectionStories";
+describe("pickCompanyStories", () => {
+  it("gives each company its newest story, never repeating a story or company or a story already shown", () => {
+    const stories = [r("s1", "general"), r("s2", "general"), r("s3", "general"), r("s4", "general")];
+    const links = [
+      { article_id: "s1", entity_id: "A", entity_label: "Alpha" },
+      { article_id: "s2", entity_id: "A", entity_label: "Alpha" },
+      { article_id: "s2", entity_id: "B", entity_label: "Beta" },
+      { article_id: "s3", entity_id: "C", entity_label: "Gamma" },
+      { article_id: "s4", entity_id: "D", entity_label: "Delta" },
+    ];
+    const out = pickCompanyStories(links, stories, { A: "alpha" }, ["s3"]);
+    expect(out.map((o) => [o.company, o.story.id])).toEqual([["Alpha", "s1"], ["Beta", "s2"], ["Delta", "s4"]]);
+    expect(out[0].companySlug).toBe("alpha");
+  });
+});

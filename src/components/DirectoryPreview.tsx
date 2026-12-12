@@ -4,22 +4,20 @@ import { Building2, Users, ArrowRight, Search, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useCompanyStories } from "@/hooks/useCompanyStories";
+import { articlePath } from "@/lib/articleUrl";
 
-export function DirectoryPreview() {
-  const [companies, setCompanies] = useState<any[]>([]);
+export function DirectoryPreview({ exclude = [] }: { exclude?: string[] }) {
+  const { data: stories = [] } = useCompanyStories(exclude);
   const [allPeople, setPeople] = useState<any[]>([]);
   // Who's Who hidden on the homepage for everyone until it is populated.
   const showPeople = false;
   const people = showPeople ? allPeople : [];
 
   useEffect(() => {
-    Promise.all([
-      supabase.from("companies").select("id, name, slug, logo, description, size, industry:industries(name), location:locations(name)").limit(6),
-      supabase.from("people").select("id, name, slug, photo, title, is_whoiswho").eq("is_whoiswho", true).limit(4),
-    ]).then(([c, p]) => {
-      if (c.data) setCompanies(c.data);
-      if (p.data) setPeople(p.data);
-    });
+    if (!showPeople) return;
+    supabase.from("people").select("id, name, slug, photo, title, is_whoiswho").eq("is_whoiswho", true).limit(4)
+      .then((p) => { if (p.data) setPeople(p.data); });
   }, []);
 
   return (
@@ -45,33 +43,19 @@ export function DirectoryPreview() {
           </div>
         </Link>
 
-        {/* Companies Grid */}
+        {/* Companies in the news: each row opens the company's latest story */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <Building2 className="h-4 w-4 text-secondary" />
-            <h3 className="font-serif font-bold text-foreground">Popular Companies</h3>
+            <Building2 className="h-4 w-4" />
+            <h3 className="font-serif font-bold text-foreground">Companies in the news</h3>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-6">
-            {companies.map((c) => (
-              <Link
-                key={c.id}
-                to={`/companies/${c.slug}`}
-                className="group flex items-start gap-3 py-3 border-b border-dotted border-[hsl(var(--ink)/0.4)]"
-              >
-                <img src={c.logo || "/placeholder.svg"} alt={c.name} className="w-10 h-10 object-cover border border-[hsl(var(--ink)/0.3)] flex-shrink-0 grayscale" />
-                <div className="min-w-0 flex-1">
-                  <h4 className="font-serif font-bold text-sm text-foreground group-hover:underline truncate">{c.name}</h4>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-                    {(c as any).industry?.name && <span>{(c as any).industry.name}</span>}
-                    {(c as any).location?.name && (
-                      <>
-                        <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground/40" />
-                        <span className="flex items-center gap-0.5"><MapPin className="h-2.5 w-2.5" />{(c as any).location.name}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </Link>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-6" data-testid="company-stories">
+            {stories.map((c) => (
+              <div key={c.story.id} className="py-3 border-b border-dotted border-[hsl(var(--ink)/0.4)]">
+                <span className="block font-sans text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{c.company}</span>
+                <Link to={articlePath(c.story.id, c.story.title)} className="block font-serif font-bold text-sm leading-snug hover:underline mt-0.5">{c.story.title}</Link>
+                {c.companySlug && <Link to={`/directory/company/${c.companySlug}`} className="inline-block mt-1 text-[11px] text-muted-foreground hover:underline">Company profile →</Link>}
+              </div>
             ))}
           </div>
         </div>

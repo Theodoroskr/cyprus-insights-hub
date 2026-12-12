@@ -101,6 +101,9 @@ const Index = () => {
   const [paperIds, setPaperIds] = useState<string[]>([]);
   const { data: mostRead = [] } = useMostRead();
   const exclude = [...paperIds, ...mostRead.slice(0, 15).map((m: any) => m.article_id)];
+  // Same query as The Hubs (cached), so Business Index also skips the Sections and Hubs headlines.
+  const { data: lower } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS], 2, exclude);
+  const excludeAll = [...exclude, ...Object.values(lower ?? {}).flat().map((s) => s.id)];
   const [showBeta, setShowBeta] = useState(() => typeof window === "undefined" || !localStorage.getItem("bh_beta_dismissed"));
 
   const handleSearch = (query: string) => {
@@ -159,7 +162,7 @@ const Index = () => {
         <SectionBanners exclude={exclude} />
 
         {/* Intelligence Directory Preview */}
-        <DirectoryPreview />
+        <DirectoryPreview exclude={excludeAll} />
 
         {/* Featured Companies by City */}
         <DirectoryCtaBanner />
