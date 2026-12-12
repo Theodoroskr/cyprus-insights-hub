@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { SectionHeadlines } from "@/components/home/SectionHeadlines";
+import { useSectionStories } from "@/hooks/useSectionStories";
+import type { SectionStory } from "@/lib/sectionStories";
 import { Shield, Landmark, AlertTriangle, Cpu, ArrowRight } from "lucide-react";
 
 interface SectionBannerItemProps {
@@ -7,12 +10,13 @@ interface SectionBannerItemProps {
   description: string;
   href: string;
   ctaText: string;
+  stories?: SectionStory[];
 }
 
-function SectionBannerItem({ icon, title, description, href, ctaText }: SectionBannerItemProps) {
+function SectionBannerItem({ icon, title, description, href, ctaText, stories }: SectionBannerItemProps) {
   return (
-    <Link to={href} className="group">
-      <div className="py-5 flex flex-col h-full">
+    <div className="py-5 flex flex-col h-full">
+      <Link to={href} className="group flex flex-col">
         <div className="flex items-start gap-3 mb-3">
           <div className="shrink-0 pt-1">
             {icon}
@@ -28,12 +32,16 @@ function SectionBannerItem({ icon, title, description, href, ctaText }: SectionB
             <ArrowRight className="h-3 w-3" />
           </span>
         </div>
-      </div>
-    </Link>
+      </Link>
+      <SectionHeadlines stories={stories} />
+    </div>
   );
 }
 
+export const SECTION_KEYS = [{ id: "compliance", vertical: "compliance" }, { id: "fintech", vertical: "fintech" }, { id: "regtech", vertical: "regtech" }, { id: "risk", vertical: "compliance" }];
+
 export function SectionBanners() {
+  const { data } = useSectionStories(SECTION_KEYS);
   return (
     <section className="section-rule">
       <div className="container mx-auto px-4">
@@ -45,6 +53,7 @@ export function SectionBanners() {
               title="Compliance Intelligence"
               description="AML, KYC, and EU regulatory frameworks for Cyprus-based firms. Stay informed on obligations."
               href="/compliance"
+              stories={data?.compliance}
               ctaText="Compliance"
             />
           </div>
@@ -54,6 +63,7 @@ export function SectionBanners() {
               title="FinTech &amp; Licensing"
               description="EU licensing, MiCA, and DORA requirements for fintech firms operating from Cyprus."
               href="/fintech"
+              stories={data?.fintech}
               ctaText="FinTech"
             />
           </div>
@@ -63,6 +73,7 @@ export function SectionBanners() {
               title="RegTech &amp; ICT Risk"
               description="DORA readiness, NIS2 compliance, and cyber risk frameworks for regulated entities."
               href="/regtech"
+              stories={data?.regtech}
               ctaText="RegTech"
             />
           </div>
@@ -72,6 +83,7 @@ export function SectionBanners() {
               title="Risk &amp; Due Diligence"
               description="Country risk scores, FATF evaluations, and cross-border due diligence requirements."
               href="/compliance#alerts"
+              stories={data?.risk}
               ctaText="Risk"
             />
           </div>

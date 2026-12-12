@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { NewsTicker } from "@/components/NewsTicker";
 import { TopNavigation } from "@/components/TopNavigation";
 import { HeroBanner } from "@/components/banners/HeroBanner";
-import { SectionBanners } from "@/components/banners/SectionBanners";
+import { SectionBanners, SECTION_KEYS } from "@/components/banners/SectionBanners";
 import { BroadsheetEdition, homepageHref } from "@/pages/BroadsheetPage";
 import { SponsoredStudio } from "@/components/SponsoredStudio";
 import { SearchResults } from "@/components/SearchResults";
@@ -19,9 +19,15 @@ import { DirectoryPreview } from "@/components/DirectoryPreview";
 import { DirectoryCtaBanner } from "@/components/DirectoryCtaBanner";
 import { UtilityBar } from "@/components/UtilityBar";
 import { AdSlot } from "@/components/banners/AdSlot";
+import { SectionHeadlines } from "@/components/home/SectionHeadlines";
+import { useSectionStories } from "@/hooks/useSectionStories";
 import { CpiHomeCard } from "@/components/home/CpiHomeCard";
 
+const HUB_KEYS = [{ id: "/fintech", vertical: "fintech" }, { id: "/sme", vertical: "sme" }, { id: "/compliance", vertical: "compliance" }];
+
 function HubTripleRow() {
+  // Same pick as the Sections row, so the Hubs never repeat its headlines.
+  const { data } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS]);
   const hubs = [
     {
       icon: <Landmark className="h-6 w-6 text-fintech" />,
@@ -58,10 +64,10 @@ function HubTripleRow() {
         <p className="gazette-head">The Hubs</p>
         <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-[hsl(var(--ink)/0.3)]">
           {hubs.map((hub) => (
+            <div key={hub.href} className="flex flex-col py-5 md:px-6 first:md:pl-0 last:md:pr-0">
             <Link
-              key={hub.href}
               to={hub.href}
-              className="group flex flex-col py-5 md:px-6 first:md:pl-0 last:md:pr-0"
+              className="group flex flex-col"
             >
               <div className="mb-3">
                 {hub.icon}
@@ -77,6 +83,8 @@ function HubTripleRow() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>
+            <SectionHeadlines stories={data?.[hub.href]} />
+            </div>
           ))}
         </div>
       </div>
