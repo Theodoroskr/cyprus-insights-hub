@@ -258,7 +258,7 @@ export default function ArticlePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <PinSiteLang lang={lang} />
       <SEOHead
         title={headline}
@@ -313,8 +313,12 @@ export default function ArticlePage() {
             )}
           </div>
 
+          <div className="border-b-4 border-double border-foreground pb-2 mb-6 flex flex-wrap items-end justify-between gap-2" data-testid="reader-masthead">
+            <Link to={greekOnly || onGrHost() ? grHref("/greece") : "/"} className="font-serif text-2xl md:text-3xl font-black">BHub Network</Link>
+            <span className="font-sans text-[11px] uppercase tracking-widest">{isEl ? "Εσωτερικές σελίδες" : "Inside pages"}{date ? ` · ${date}` : ""}</span>
+          </div>
           {/* Header */}
-          <header className="max-w-4xl mb-8">
+          <header className="max-w-4xl mb-8 border-b border-foreground pb-6">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground mb-4">
               {greekOnly ? (
                 <Badge variant="outline" className={verticalColor.general}>
@@ -331,11 +335,11 @@ export default function ArticlePage() {
               {date && <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" />{date}</span>}
               <span>{isEl ? readTime.replace("min read", "λεπτά ανάγνωσης") : readTime}</span>
             </div>
-            <h1 className="text-[1.75rem] sm:text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-foreground leading-tight mb-4 break-words">
+            <h1 className="text-[1.75rem] sm:text-3xl md:text-4xl lg:text-6xl font-serif font-black text-foreground leading-[1.05] mb-4 break-words">
               {headline}
             </h1>
             {tx.summary && (
-              <p className="text-lg md:text-xl text-muted-foreground font-source-serif leading-relaxed break-words">{tx.summary}</p>
+              <p className="text-lg md:text-xl text-muted-foreground font-source-serif italic leading-relaxed break-words">{tx.summary}</p>
             )}
           </header>
 
@@ -372,7 +376,7 @@ export default function ArticlePage() {
                 <div className="mb-10">
                   <h2 className="section-label mb-4">{isEl ? "Πλήρες κείμενο" : "Full article"}</h2>
                   <div className={`relative ${isLong && !expanded ? "max-h-[900px] overflow-hidden" : ""}`}>
-                    <div className="prose prose-base sm:prose-lg max-w-[68ch] text-foreground break-words prose-headings:font-serif prose-a:text-secondary prose-a:[overflow-wrap:anywhere] prose-img:rounded-lg prose-img:max-w-full prose-img:h-auto prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto">
+                    <div className="reader-body prose prose-base sm:prose-lg max-w-[68ch] text-foreground break-words prose-headings:font-serif prose-a:text-secondary prose-a:[overflow-wrap:anywhere] prose-img:rounded-lg prose-img:max-w-full prose-img:h-auto prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto">
                       {groupArticleImages(cleanBody, heroSrc).map((seg, i) =>
                         seg.type === "text" ? (
                           <div key={i}>
