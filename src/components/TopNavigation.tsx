@@ -118,7 +118,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 bg-[hsl(var(--newsprint)/0.97)] backdrop-blur-sm border-b border-[hsl(var(--ink)/0.4)]">
+      <header className="sticky top-0 z-50 bg-[hsl(var(--newsprint)/0.97)] backdrop-blur-sm border-b-[3px] border-double border-[hsl(var(--ink))] text-[hsl(var(--ink))]">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14">
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
@@ -145,12 +145,12 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
               <DropdownMenu key={item.label}>
                 <DropdownMenuTrigger
                   className={`inline-flex items-center gap-0.5 px-1.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors outline-none
-                    ${isActive(item.href, item.children) ? "text-foreground" : "text-muted-foreground hover:text-foreground"}
-                    ${i > 0 ? "border-l border-border" : ""}`}
+                    ${isActive(item.href, item.children) ? "text-[hsl(var(--ink))] underline decoration-2 underline-offset-[6px]" : "text-[hsl(var(--ink)/0.7)] hover:text-[hsl(var(--ink))] hover:underline underline-offset-[6px]"}
+                    ${i > 0 ? "border-l border-[hsl(var(--ink)/0.3)]" : ""}`}
                 >
                   {item.label}<ChevronDown className="h-3 w-3" aria-hidden />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start">
+                <DropdownMenuContent align="start" className="rounded-none border-[hsl(var(--ink))] bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] shadow-none font-serif">
                   {item.children.map((c) => (
                     <DropdownMenuItem key={c.href} asChild><NavAnchor href={c.href}>{c.label}</NavAnchor></DropdownMenuItem>
                   ))}
@@ -163,10 +163,9 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
                 className={`
                   px-1.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.04em] whitespace-nowrap shrink-0 transition-colors
                   ${isActive(item.href)
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "text-[hsl(var(--ink))] underline decoration-2 underline-offset-[6px]" : "text-[hsl(var(--ink)/0.7)] hover:text-[hsl(var(--ink))] hover:underline underline-offset-[6px]"
                   }
-                  ${i > 0 ? "border-l border-border" : ""}
+                  ${i > 0 ? "border-l border-[hsl(var(--ink)/0.3)]" : ""}
                 `}
               >
                 {item.label}
@@ -231,9 +230,9 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
       </div>
       </header>
       <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-        <SheetContent side="left" className="w-[320px] sm:w-[360px] overflow-y-auto">
+        <SheetContent side="left" className="w-[320px] sm:w-[360px] overflow-y-auto bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] border-r-[3px] border-double border-[hsl(var(--ink))] print-frame-scope">
           <SheetHeader>
-            <SheetTitle className="font-serif text-xl text-left">{t("All sections")}</SheetTitle>
+            <SheetTitle className="font-serif text-2xl font-black text-left border-b-[3px] border-double border-[hsl(var(--ink))] pb-2">{t("All sections")}</SheetTitle>
           </SheetHeader>
           <form onSubmit={(e) => { handleSearch(e); setIsMobileMenuOpen(false); }} className="mt-4">
             <Input
@@ -241,7 +240,7 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
               placeholder={t("Search news, companies, grants…")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-none"
+              className="w-full rounded-none border-[hsl(var(--ink))] bg-transparent"
               aria-label={t("Search")}
             />
           </form>
@@ -255,20 +254,20 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
               <Button size="sm" className="w-full" onClick={() => { setIsMobileMenuOpen(false); setShowLogin(true); }}>{t("Sign In")}</Button>
             )}
             <div className="mt-2"><InstallAppButton onDone={() => setIsMobileMenuOpen(false)} /></div>
-            <p className="mt-5 mb-2 text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-muted-foreground">{lang === "el" ? "Έκδοση" : "Edition"}</p>
-            <EditionSwitcher lang={lang} onPick={() => setIsMobileMenuOpen(false)} />
+            <p className="mt-5 mb-2 text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-[hsl(var(--ink)/0.7)]">{lang === "el" ? "Έκδοση" : "Edition"}</p>
+            <EditionSwitcher tone="print" lang={lang} onPick={() => setIsMobileMenuOpen(false)} />
           </div>
           <nav className="mt-6 space-y-6" aria-label={t("All sections")}>
             {menuSections.map((section) => (
               <div key={section.title}>
-                <p className="text-[11px] font-sans font-semibold uppercase tracking-[0.18em] text-muted-foreground mb-2">{section.title}</p>
-                <ul className="space-y-0.5">
+                <p className="text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[hsl(var(--ink))] mb-2 pb-1 border-b border-[hsl(var(--ink)/0.4)]">{section.title}</p>
+                <ul className="divide-y divide-dotted divide-[hsl(var(--ink)/0.35)]">
                   {section.links.map((l) => (
                     <li key={l.href}>
                       <NavAnchor
                         href={l.href}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className={`block py-1.5 font-serif text-[17px] transition-colors ${location.pathname === l.href ? "text-secondary font-semibold" : "text-foreground hover:text-secondary"}`}
+                        className={`block py-1.5 font-serif text-[17px] transition-colors ${location.pathname === l.href ? "font-bold underline underline-offset-4" : "hover:underline underline-offset-4"}`}
                       >
                         {l.label}
                       </NavAnchor>
