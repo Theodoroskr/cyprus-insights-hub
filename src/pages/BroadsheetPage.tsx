@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
-import { articlePath } from "@/lib/articleUrl";
 import { keyMetric } from "@/lib/storyHooks";
+import { broadsheetArt } from "@/lib/broadsheetArt";
 
 /** Prototype: the day's Cyprus edition laid out as a printed broadsheet with page turns between sections. */
 const SECTIONS = [
@@ -14,15 +14,20 @@ const SECTIONS = [
 
 const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
-function Story({ a, lead }: { a: any; lead?: boolean }) {
+function Story({ a, lead, withImage }: { a: any; lead?: boolean; withImage?: boolean }) {
   const metric = keyMetric(a);
   const text = a.summary || a.what_happened || "";
   return (
     <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
-      <Link to={articlePath(a.id, a.title)} className="group block">
+      <Link to={`/broadsheet/story/${a.id}`} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
       </Link>
-      {lead && a.image_url && <img src={a.image_url} alt="" className="mt-3 w-full aspect-[16/9] object-cover grayscale-[35%] sepia-[15%]" loading="lazy" />}
+      {(lead || withImage) && (
+        <figure className="mt-3">
+          <img src={a.image_url || broadsheetArt(a.vertical)} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover grayscale-[35%] sepia-[15%]" loading="lazy" />
+          {!a.image_url && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">Illustration</figcaption>}
+        </figure>
+      )}
       <p className={`mt-2 font-source-serif text-[hsl(var(--ink)/0.85)] leading-relaxed ${lead ? "text-lg broadsheet-dropcap" : "text-[15px] line-clamp-4"}`}>
         {text}
       </p>
@@ -91,12 +96,12 @@ export default function BroadsheetPage() {
                 <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
-                  {mid.map((a) => <Story key={a.id} a={a} />)}
+                  {mid.map((a, i) => <Story key={a.id} a={a} withImage={i % 2 === 0} />)}
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
                   {side.map((a) => (
-                    <Link key={a.id} to={articlePath(a.id, a.title)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
+                    <Link key={a.id} to={`/broadsheet/story/${a.id}`} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
                       <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at)}</span>
                       <span className="block font-source-serif text-sm leading-snug">{a.title}</span>
                     </Link>

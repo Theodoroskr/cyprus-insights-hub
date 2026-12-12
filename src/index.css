@@ -362,6 +362,10 @@ img[src*="/assets/regtech-"] {
 .mc-demo button { border-radius: 9999px; }
 
 @layer components {
+  .broadsheet-columns { column-gap: 2rem; column-rule: 1px solid hsl(var(--ink) / 0.3); }
+  @media (min-width: 768px) { .broadsheet-columns { column-count: 2; } }
+  .broadsheet-columns p { margin-bottom: 1em; }
+  .broadsheet-columns > p:first-child::first-letter { float: left; font-family: 'Playfair Display', Georgia, serif; font-size: 4.2em; line-height: .8; font-weight: 900; padding: .08em .1em 0 0; }
   .broadsheet-stage { perspective: 1400px; }
   .broadsheet-sheet { transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; background: hsl(var(--newsprint)); }
   .broadsheet-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, hsl(var(--ink) / 0.25), transparent 40%); transition: opacity .32s; }

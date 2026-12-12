@@ -98,6 +98,7 @@ const RegistryCityPage = lazy(() => import("./pages/RegistryCityPage"));
 const CysecLicensedFirmsPage = lazy(() => import("./pages/CysecLicensedFirmsPage"));
 const RankingsPage = lazy(() => import("./pages/RankingsPage"));
 const BroadsheetPage = lazy(() => import("./pages/BroadsheetPage"));
+const BroadsheetStoryPage = lazy(() => import("./pages/BroadsheetStoryPage"));
 const RegistryCompanyPage = lazy(() => import("./pages/RegistryCompanyPage"));
 const RegTechPage = lazy(() => import("./pages/RegTechPage"));
 const KYBSuccessPage = lazy(() => import("./pages/KYBSuccessPage"));
@@ -214,6 +215,7 @@ const App = () => (
                   <Route path="/public-opinion-barometer" element={<PublicOpinionBarometerPage />} />
                   <Route path="/rankings" element={<RankingsPage />} />
                   <Route path="/broadsheet" element={<BroadsheetPage />} />
+                  <Route path="/broadsheet/story/:id" element={<BroadsheetStoryPage />} />
                   <Route path="/demo/mastercard-financial-confidence" element={<MastercardDemoPage />} />
                   <Route path="/financial-literacy" element={<FinancialLiteracyPage />} />
                   <Route path="/financial-literacy/observatory" element={<FLObservatoryPage />} />
