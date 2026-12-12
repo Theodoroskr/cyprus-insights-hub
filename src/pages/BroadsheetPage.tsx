@@ -6,8 +6,8 @@ import { keyMetric } from "@/lib/storyHooks";
 import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
-import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
-import { WhatsNews, MostRead, EditionLinks, whatsNewsPicks } from "@/components/broadsheet/BroadsheetExtras";
+import { BroadsheetMasthead } from "@/components/broadsheet/BroadsheetMasthead";
+import { WhatsNews, MostRead, whatsNewsPicks } from "@/components/broadsheet/BroadsheetExtras";
 import { StoryFollowRow } from "@/components/stories/StoryHooks";
 
 type Href = (a: any) => string;
@@ -49,7 +49,7 @@ function Story({ a, lead, img, href, follow }: { a: any; lead?: boolean; img?: P
 /** Newspaper front page block; used as the homepage news layout and on /broadsheet. */
 export type BroadsheetSection = { key: string; label: string; match: (a: any) => boolean };
 type Labels = { analysis: string; glance: string; prev: string; next: string; section: string; page: string; of: string; loading: string; empty: string; locale: string };
-const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "{labels.loading}", empty: "{labels.empty}", locale: "en-GB" };
+const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "Setting today's edition…", empty: "No stories yet.", locale: "en-GB" };
 export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR" };
 
 /**
@@ -98,24 +98,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   return (
     <div className={`bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] ${compact ? "pb-10" : "min-h-screen pb-24"}`}>
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
-          {!compact && <>
-          <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
-          <h1 className="font-serif text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
-          </>}
-          <div className={`flex flex-wrap justify-between gap-2 pt-2 ${compact ? "" : "border-t border-[hsl(var(--ink))]"} font-sans text-[11px] uppercase tracking-wider`}>
-            {compact ? <EditionLinks current={edition} /> : <span>Nicosia, Cyprus</span>}<span>{today}</span><span>{labels.section} {section.key.toUpperCase()} · {labels.page} {current + 1} {labels.of} {SECTIONS_.length}</span>
-          </div>
-        </header>
-        <BroadsheetTicker />
-        <nav aria-label="Sections" className="flex overflow-x-auto border-b border-[hsl(var(--ink))]">
-          {SECTIONS_.map((s, i) => (
-            <button key={s.key} onClick={() => go(i)} aria-current={i === current ? "page" : undefined}
-              className={`flex-1 min-w-max px-3 py-2 font-sans text-xs uppercase tracking-widest border-r last:border-r-0 border-[hsl(var(--ink)/0.3)] ${i === current ? "bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))]" : "hover:bg-[hsl(var(--ink)/0.06)]"}`}>
-              {labels.section} {s.key.toUpperCase()}: {s.label}
-            </button>
-          ))}
-        </nav>
+        <BroadsheetMasthead sections={SECTIONS_} current={current} onGo={go} edition={edition} compact={compact} today={today} labels={labels} />
         {compact && topics}
 
         <div className="broadsheet-stage mt-6"
