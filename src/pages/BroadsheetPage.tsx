@@ -1,3 +1,4 @@
+import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -157,6 +158,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
           </div>
         </div>
 
+        {compact && <EditorsNote edition={edition} />}
         {compact && cy && <div className="mt-4"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
         {compact && cy && <WhatsNews stories={leftover} />}
         {compact && cy && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}

@@ -126,3 +126,7 @@
 
 ## Shared-link source tags
 - [x] Tag automated Facebook/LinkedIn posts and Facebook/LinkedIn/WhatsApp share links consistently; preserve language and redirects; 80 tests passed, browser shares/slug normalization/canonical checked, five publishers deployed
+
+## Editorial board & daily note (Dec 12)
+- [x] Automated daily editor's note on Cyprus, Greece and International front pages (08:00 Cyprus time)
+- [x] Editorial Board block: Editor-in-Chief (no name, owner's choice)

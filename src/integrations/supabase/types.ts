@@ -2739,6 +2739,46 @@ export type Database = {
           },
         ]
       }
+      editorial_notes: {
+        Row: {
+          automated: boolean
+          body: string
+          created_at: string
+          edition: string
+          id: string
+          model: string | null
+          note_date: string
+          status: string
+          story_ids: string[]
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          automated?: boolean
+          body: string
+          created_at?: string
+          edition: string
+          id?: string
+          model?: string | null
+          note_date: string
+          status?: string
+          story_ids?: string[]
+          title: string
+        }
+        Update: {
+          automated?: boolean
+          body?: string
+          created_at?: string
+          edition?: string
+          id?: string
+          model?: string | null
+          note_date?: string
+          status?: string
+          story_ids?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
       facebook_autopost_settings: {
         Row: {
           daily_limit: number

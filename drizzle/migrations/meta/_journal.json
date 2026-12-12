@@ -533,6 +533,13 @@
       "when": 1797074868678,
       "tag": "0075_cna_articles_reading_minutes",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797076050169,
+      "tag": "0076_editorial_notes",
+      "breakpoints": true
     }
   ]
 }
