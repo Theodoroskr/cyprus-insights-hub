@@ -1,3 +1,5 @@
+import { useSiteLang } from "@/lib/siteLang";
+import { editionExtras } from "@/lib/editionLabels";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -82,13 +84,12 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
   const SECTIONS_ = sections;
+  const siteLang = useSiteLang();
   const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_, edition).join(",");
   useEffect(() => { if (onShown && shownKey) onShown(shownKey.split(",")); }, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Same front-page banners on every edition, each edition with its own bookable slots.
   const slots = edition === "cy" ? { stories: "homepage-stories", lead: "homepage-lead" } : { stories: `${edition === "gr" ? "greece" : "intl"}-stories`, lead: `${edition === "gr" ? "greece" : "intl"}-lead` };
-  const extras: ExtrasLabels = edition === "gr" && labels.locale === "el-GR"
-    ? { whatsNews: "Τι Νέα", pillarA: "Ελλάδα & Κύπρος", pillarB: "Διεθνή", mostRead: "Τα Πιο Δημοφιλή" }
-    : { whatsNews: "What's News", pillarA: edition === "cy" ? "Cyprus Business & Finance" : edition === "gr" ? "Greece & Cyprus" : "Cyprus & Greece", pillarB: "International", mostRead: "Most Read" };
+  const extras: ExtrasLabels = editionExtras(edition, siteLang === "el" || labels.locale === "el-GR");
   const [params, setParams] = useSearchParams();
   const current = Math.max(0, SECTIONS_.findIndex((s) => s.key === params.get("section")));
   const [turning, setTurning] = useState<null | "next" | "prev">(null);

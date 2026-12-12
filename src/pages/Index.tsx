@@ -1,3 +1,5 @@
+import { useSiteLang } from "@/lib/siteLang";
+import { CY_HOME_SEO, mostReadJsonLd } from "@/lib/editionLabels";
 import { useState } from "react";
 import { SEOHead } from "@/components/SEOHead";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
@@ -100,6 +102,7 @@ const Index = () => {
   // Stories the newspaper and Most Read already show; Sections and The Hubs skip them.
   const [paperIds, setPaperIds] = useState<string[]>([]);
   const { data: mostRead = [] } = useMostRead();
+  const home = CY_HOME_SEO[useSiteLang()];
   const exclude = [...paperIds, ...mostRead.slice(0, 15).map((m: any) => m.article_id)];
   // Same query as The Hubs (cached), so Business Index also skips the Sections and Hubs headlines.
   const { data: lower } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS], 2, exclude);
@@ -116,7 +119,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background broadsheet-reader">
-      <SEOHead title="Cyprus Business News Today: Companies, Licences & Economic Data" description="Today's Cyprus business news in English and Greek, with company profiles showing CySEC and Central Bank licences, plus official economy, property and trade figures." path="/" />
+      <SEOHead title={home.title} description={home.description} path="/" jsonLd={mostReadJsonLd(mostRead, home.mostRead)} />
       {/* Live Business Ticker */}
       <NewsTicker />
       
@@ -126,7 +129,7 @@ const Index = () => {
       {/* Top Navigation */}
       <TopNavigation onSearch={handleSearch} hideBrand />
 
-      <h1 className="sr-only">BusinessHub.cy — Cyprus business intelligence</h1>
+      <h1 className="sr-only">{home.h1}</h1>
 
       {/* Free Beta Banner */}
       {showBeta && (
