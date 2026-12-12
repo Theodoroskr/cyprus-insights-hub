@@ -147,6 +147,7 @@
 - [x] Banner booking by month with holds, no overbooking, artwork upload/preview/approval, approved artwork goes live for its month only
 - [x] Dashboard: My Articles, Banner Campaigns, Billing
 - [x] Easy access: Marketplace link in the Menu drawer and the small homepage top bar
+- [ ] All three commercial links open Marketplace; mixed-item cart; buyer registration with company, contact, country and optional VAT; one free press release per company
 - [ ] Confirmation emails (purchase, review decisions, scheduling) — waits on an email sender domain
 - [ ] Mobile artwork shown on phones (stored; banner slots currently show the desktop image)
 - [ ] A real test purchase in the preview by the owner (card 4242 4242 4242 4242)
