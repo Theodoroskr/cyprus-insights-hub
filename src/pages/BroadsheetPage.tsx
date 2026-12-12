@@ -40,7 +40,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
       {img && (
         <figure className="mt-3">
           <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
-          {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">Illustration</figcaption>}
+          {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">{img.flags ? "Flags" : "Illustration"}</figcaption>}
         </figure>
       )}
       <p className={`mt-2 font-source-serif text-[hsl(var(--ink)/0.85)] leading-relaxed ${lead ? "text-lg broadsheet-dropcap" : "text-[15px] line-clamp-4"}`}>

@@ -229,7 +229,7 @@ export default function ArticlePage() {
   const headline = tx.title || (tx.what_happened || "").split(/(?<=\.)\s/)[0];
   const source = article.source_url ? new URL(article.source_url).hostname.replace(/^www\./, "") : null;
   const cleanBody = cleanArticleMarkdown(tx.body_markdown);
-  const heroSrc = storyImage(article.image_url, article.vertical, article.id, article.body_markdown);
+  const heroSrc = storyImage(article.image_url, article.vertical, article.id, article.body_markdown, article.title, article.summary);
   const hasBody = cleanedWordCount(cleanBody) >= 60;
   const readTime = estimateReadingTime(tx.what_happened, tx.why_it_matters, tx.what_to_do, hasBody ? cleanBody : tx.summary);
   const isLong = cleanBody.length > 2500;

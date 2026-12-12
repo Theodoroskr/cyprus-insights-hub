@@ -1,3 +1,4 @@
+import { storyFlagArt } from "@/lib/storyFlags";
 import { isGenericImage, ownStoryImage } from "../../supabase/functions/_shared/genericImage";
 export { isGenericImage };
 
@@ -49,9 +50,10 @@ export function installImageFallback() {
 }
 
 /** Story photo: its own main photo, else first photo in its text, else our hub photo. */
-export function storyImage(url?: string | null, vertical?: string | null, seed?: string | null, body?: string | null): string {
+export function storyImage(url?: string | null, vertical?: string | null, seed?: string | null, body?: string | null, title?: string | null, summary?: string | null): string {
   const inText = [...(body || "").matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)[^)]*\)/g)].map((m) => m[1]).find((u) => !isGenericImage(u));
-  return articleImage(ownStoryImage(url) ?? inText ?? null, vertical, seed);
+  const own = ownStoryImage(url) ?? inText ?? null;
+  return own ?? storyFlagArt(title, summary) ?? fallbackFor(vertical, seed);
 }
 
 /** Swap a picture that repeats one shown just before it (within the last few cards) for a different hub photo, so nearby cards never look the same. */
@@ -69,13 +71,13 @@ export function distinctNeighbours(images: string[], verticals: (string | null |
   return out;
 }
 
-type StoryRow = { id?: string | null; image_url?: string | null; vertical?: string | null; body_markdown?: string | null };
+type StoryRow = { title?: string | null; summary?: string | null; id?: string | null; image_url?: string | null; vertical?: string | null; body_markdown?: string | null };
 const listCache = new WeakMap<readonly StoryRow[], string[]>();
 /** Picture for row `i` of a story list, chosen so nearby rows never show the same picture. */
 export function listImage(rows: readonly StoryRow[], i: number): string {
   let imgs = listCache.get(rows);
   if (!imgs) {
-    imgs = distinctNeighbours(rows.map((a) => storyImage(a.image_url, a.vertical, a.id, a.body_markdown)), rows.map((a) => a.vertical));
+    imgs = distinctNeighbours(rows.map((a) => storyImage(a.image_url, a.vertical, a.id, a.body_markdown, a.title, a.summary)), rows.map((a) => a.vertical));
     listCache.set(rows, imgs);
   }
   return imgs[i];

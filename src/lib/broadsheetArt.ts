@@ -1,3 +1,4 @@
+import { storyFlagArt } from "@/lib/storyFlags";
 import { ownStoryImage } from "../../supabase/functions/_shared/genericImage";
 import finance from "@/assets/broadsheet/finance.jpg";
 import energy from "@/assets/broadsheet/energy.jpg";
@@ -18,15 +19,17 @@ const HUB_OF: Record<string, string> = { fintech: "fintech", banking: "fintech",
 const hubPics = (hub: string) => Object.entries(branded).filter(([p]) => p.split("/").pop()!.startsWith(hub + "-")).map(([, u]) => u);
 const POOL = [finance, energy, gazette, city, ...Object.values(branded)];
 
-export type PageImage = { src: string; illustration: boolean };
+export type PageImage = { src: string; illustration: boolean; flags?: boolean };
 
 /** Pictures for one newspaper page, in display order: no picture appears twice; generated art matches the story's topic first. */
-export function pageImages(stories: { id: string; image_url?: string | null; vertical?: string | null }[]): Record<string, PageImage> {
+export function pageImages(stories: { id: string; image_url?: string | null; vertical?: string | null; title?: string | null; summary?: string | null }[]): Record<string, PageImage> {
   const used = new Set<string>();
   const out: Record<string, PageImage> = {};
   for (const s of stories) {
     const own = ownStoryImage(s.image_url);
     if (own && !used.has(own)) { used.add(own); out[s.id] = { src: own, illustration: false }; continue; }
+    const flag = storyFlagArt(s.title, s.summary);
+    if (flag && !used.has(flag)) { used.add(flag); out[s.id] = { src: flag, illustration: true, flags: true }; continue; }
     const v = (s.vertical ?? "").toLowerCase();
     const prefs = [broadsheetArt(v), ...hubPics(HUB_OF[v] ?? "business"), ...POOL];
     const src = prefs.find((p) => !used.has(p)) ?? prefs[0];
