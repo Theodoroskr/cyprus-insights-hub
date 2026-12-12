@@ -95,6 +95,9 @@ describe("AuthContext", () => {
       await result.current.signUp("test@test.com", "pass123", {
         full_name: "John",
         company: "ACME",
+        country: "Cyprus",
+        vat_number: "CY12345678A",
+        emailRedirectTo: "http://localhost:3000/marketplace?tab=cart",
       });
     });
     expect(mockSignUp).toHaveBeenCalledWith(
@@ -102,7 +105,8 @@ describe("AuthContext", () => {
         email: "test@test.com",
         password: "pass123",
         options: expect.objectContaining({
-          data: { full_name: "John", company: "ACME" },
+          data: { full_name: "John", company: "ACME", country: "Cyprus", vat_number: "CY12345678A" },
+          emailRedirectTo: "http://localhost:3000/marketplace?tab=cart",
         }),
       })
     );

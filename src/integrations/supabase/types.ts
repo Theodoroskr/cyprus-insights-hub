@@ -4250,6 +4250,8 @@ export type Database = {
         Row: {
           body: string
           category: string | null
+          cna_article_id: string | null
+          company_key: string | null
           company_name: string | null
           cover_caption: string | null
           cover_credit: string | null
@@ -4264,9 +4266,11 @@ export type Database = {
           language: string
           links: NonNullable<Json>
           lot_id: string | null
+          press_contact: string | null
           publish_at: string | null
           sponsored_content_id: string | null
           status: string
+          submission_type: string
           submitted_at: string | null
           summary: string
           updated_at: string
@@ -4276,6 +4280,8 @@ export type Database = {
         Insert: {
           body?: string
           category?: string | null
+          cna_article_id?: string | null
+          company_key?: string | null
           company_name?: string | null
           cover_caption?: string | null
           cover_credit?: string | null
@@ -4290,9 +4296,11 @@ export type Database = {
           language?: string
           links?: NonNullable<Json>
           lot_id?: string | null
+          press_contact?: string | null
           publish_at?: string | null
           sponsored_content_id?: string | null
           status?: string
+          submission_type?: string
           submitted_at?: string | null
           summary?: string
           updated_at?: string
@@ -4301,6 +4309,8 @@ export type Database = {
         Update: {
           body?: string
           category?: string | null
+          cna_article_id?: string | null
+          company_key?: string | null
           company_name?: string | null
           cover_caption?: string | null
           cover_credit?: string | null
@@ -4315,15 +4325,24 @@ export type Database = {
           language?: string
           links?: NonNullable<Json>
           lot_id?: string | null
+          press_contact?: string | null
           publish_at?: string | null
           sponsored_content_id?: string | null
           status?: string
+          submission_type?: string
           submitted_at?: string | null
           summary?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "mp_articles_cna_article_id_fkey"
+            columns: ["cna_article_id"]
+            isOneToOne: false
+            referencedRelation: "cna_articles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "mp_articles_lot_id_fkey"
             columns: ["lot_id"]
@@ -4553,6 +4572,7 @@ export type Database = {
       mp_orders: {
         Row: {
           amount_cents: number
+          checkout_group_id: string | null
           created_at: string
           description: string
           environment: string
@@ -4567,6 +4587,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_cents: number
+          checkout_group_id?: string | null
           created_at?: string
           description: string
           environment?: string
@@ -4580,6 +4601,7 @@ export type Database = {
         }
         Update: {
           amount_cents?: number
+          checkout_group_id?: string | null
           created_at?: string
           description?: string
           environment?: string
@@ -4949,6 +4971,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           company: string | null
+          country: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -4956,11 +4979,13 @@ export type Database = {
           tier: Database["public"]["Enums"]["user_tier"]
           updated_at: string
           user_id: string
+          vat_number: string | null
         }
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company?: string | null
+          country?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -4968,10 +4993,12 @@ export type Database = {
           tier?: Database["public"]["Enums"]["user_tier"]
           updated_at?: string
           user_id: string
+          vat_number?: string | null
         }
         Update: {
           avatar_url?: string | null
           company?: string | null
+          country?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -4979,6 +5006,7 @@ export type Database = {
           tier?: Database["public"]["Enums"]["user_tier"]
           updated_at?: string
           user_id?: string
+          vat_number?: string | null
         }
         Relationships: []
       }

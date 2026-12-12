@@ -2,12 +2,20 @@ import { createContext, useContext, useEffect, useState, ReactNode } from "react
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
+interface SignUpMeta {
+  full_name?: string;
+  company?: string;
+  country?: string;
+  vat_number?: string;
+  emailRedirectTo?: string;
+}
+
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  profile: { display_name: string | null; company: string | null; tier: string } | null;
-  signUp: (email: string, password: string, meta?: { full_name?: string; company?: string }) => Promise<void>;
+  profile: { display_name: string | null; company: string | null; country: string | null; vat_number: string | null; tier: string } | null;
+  signUp: (email: string, password: string, meta?: SignUpMeta) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -51,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data } = await supabase
         .from("profiles")
-        .select("display_name, company, tier")
+        .select("display_name, company, country, vat_number, tier")
         .eq("user_id", userId)
         .single();
       if (data) {
@@ -64,18 +72,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signUp = async (email: string, password: string, meta?: { full_name?: string; company?: string }) => {
+  const signUp = async (email: string, password: string, meta?: SignUpMeta) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: meta?.full_name, company: meta?.company },
-        emailRedirectTo: window.location.origin,
+        data: {
+          full_name: meta?.full_name,
+          company: meta?.company,
+          country: meta?.country,
+          vat_number: meta?.vat_number,
+        },
+        emailRedirectTo: meta?.emailRedirectTo ?? window.location.origin,
       },
     });
     if (error) throw error;
-    // Profile is auto-created by DB trigger; company is set via metadata
-    // After auth state change fires, fetchProfile will pick it up
+    // A confirmed account and its profile are created by the existing auth flow.
   };
 
   const signIn = async (email: string, password: string) => {

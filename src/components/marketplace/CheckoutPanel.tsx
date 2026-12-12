@@ -3,21 +3,23 @@ import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import type { CartItem } from "@/lib/marketplaceCart";
 
-export type CheckoutRequest =
-  | { kind: "credits"; priceId: string; title: string }
-  | { kind: "banner"; placementId: string; editions: string[]; slots: Record<string, string>; month: string; title: string };
+export type { CheckoutRequest } from "@/lib/marketplaceCart";
 
-/** Card checkout inside the page; inventory and price are decided by the server. */
-export function CheckoutDialog({ request, onClose }: { request: CheckoutRequest | null; onClose: () => void }) {
+/** One card checkout for the whole cart; every price and hold is server-side. */
+export function CheckoutDialog({ items, onClose }: { items: CartItem[] | null; onClose: () => void }) {
   const options = useMemo(() => {
-    if (!request) return null;
+    if (!items?.length) return null;
     return {
       fetchClientSecret: async () => {
-        const { title: _t, ...body } = request;
+        const requests = items.map(({ request }) => {
+          const { title: _title, ...body } = request;
+          return body;
+        });
         const { data, error } = await supabase.functions.invoke("marketplace-checkout", {
           body: {
-            ...body,
+            items: requests,
             environment: getStripeEnvironment(),
             returnUrl: `${window.location.origin}/marketplace?tab=dashboard&checkout=done&session_id={CHECKOUT_SESSION_ID}`,
           },
@@ -30,13 +32,13 @@ export function CheckoutDialog({ request, onClose }: { request: CheckoutRequest 
         return data.clientSecret as string;
       },
     };
-  }, [request]);
+  }, [items]);
 
   return (
-    <Dialog open={!!request} onOpenChange={(o) => !o && onClose()}>
+    <Dialog open={!!items?.length} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-2xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-serif">{request?.title}</DialogTitle>
+          <DialogTitle className="font-serif">Marketplace checkout{items?.length ? ` · ${items.length} item${items.length === 1 ? "" : "s"}` : ""}</DialogTitle>
           <DialogDescription>Prices in EUR. VAT is worked out for your country and shown before you pay.</DialogDescription>
         </DialogHeader>
         {options && (

@@ -11,7 +11,7 @@ import { ARTICLE_STATUS_LABEL, editionLabel, wordCount } from "@/lib/marketplace
 export function MarketplacePanel() {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).startsWith("mp-admin") });
-  const arts = useQuery({ queryKey: ["mp-admin-articles"], queryFn: async () => (await supabase.from("mp_articles").select("*").in("status", ["in_review", "approved", "scheduled"]).order("submitted_at")).data ?? [] });
+  const arts = useQuery({ queryKey: ["mp-admin-articles"], queryFn: async () => (await supabase.from("mp_articles").select("*").in("status", ["in_review", "approved", "scheduled", "rejected"]).order("submitted_at")).data ?? [] });
   const creatives = useQuery({ queryKey: ["mp-admin-creatives"], queryFn: async () => (await supabase.from("mp_creatives").select("*").eq("status", "submitted").order("created_at")).data ?? [] });
   const bookings = useQuery({ queryKey: ["mp-admin-bookings"], queryFn: async () => (await supabase.from("mp_banner_bookings").select("*").in("status", ["confirmed", "flagged"]).order("month")).data ?? [] });
   const settings = useQuery({ queryKey: ["mp-admin-settings"], queryFn: async () => (await supabase.from("mp_settings").select("*").maybeSingle()).data });
@@ -87,20 +87,28 @@ function ArticleReview({ a, onAction }: { a: any; onAction: (x: { action: string
   const [notes, setNotes] = useState(a.editor_notes ?? "");
   const [at, setAt] = useState("");
   const [open, setOpen] = useState(false);
+  const isPr = a.submission_type === "press_release";
   return (
     <div className="border border-[hsl(var(--ink)/0.3)] p-3 mb-3">
-      <div className="text-[10px] uppercase tracking-widest">{editionLabel(a.edition)} · {a.language} · {a.category} · {a.company_name} · {ARTICLE_STATUS_LABEL[a.status]}</div>
+      <div className="text-[10px] uppercase tracking-widest">{isPr ? "Free press release" : "Sponsored article"} · {editionLabel(a.edition)} · {a.language} · {a.category} · {a.company_name} · {ARTICLE_STATUS_LABEL[a.status]}</div>
       <div className="font-serif font-bold">{a.headline}</div>
       <p className="text-sm">{a.summary}</p>
+      {isPr && a.press_contact && <p className="text-xs mt-1">Press contact: {a.press_contact}</p>}
       <button className="text-xs underline" onClick={() => setOpen(!open)}>{open ? "Hide" : "Read"} full text ({wordCount(a.body)} words)</button>
       {open && <div className="text-sm whitespace-pre-wrap mt-2 max-h-80 overflow-y-auto border p-2">{a.cover_url && <img src={a.cover_url} alt="" className="max-h-40 mb-2" />}{a.body}{(a.links ?? []).map((l: any) => <div key={l.url}>Link: {l.url}</div>)}</div>}
       <Textarea className="mt-2" rows={2} placeholder="Notes to the company" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <div className="flex flex-wrap gap-2 mt-2 items-center">
-        {a.status === "in_review" && <Button size="sm" variant="outline" onClick={() => onAction({ action: "approve", notes })}>Approve</Button>}
-        <Input type="datetime-local" aria-label="Publish at" value={at} onChange={(e) => setAt(e.target.value)} className="w-56" />
-        <Button size="sm" onClick={() => onAction({ action: "publish", notes, at })}>{at ? "Schedule" : "Publish now"}</Button>
-        <Button size="sm" variant="outline" disabled={!notes.trim()} onClick={() => onAction({ action: "request_changes", notes })}>Request changes</Button>
-        <Button size="sm" variant="ghost" disabled={!notes.trim()} onClick={() => onAction({ action: "reject", notes })}>Reject (credit returned)</Button>
+        {a.status === "rejected" ? (
+          isPr && <Button size="sm" variant="outline" onClick={() => onAction({ action: "restore_free", notes })}>Restore free allowance</Button>
+        ) : (
+          <>
+            {a.status === "in_review" && <Button size="sm" variant="outline" onClick={() => onAction({ action: "approve", notes })}>Approve</Button>}
+            <Input type="datetime-local" aria-label="Publish at" value={at} onChange={(e) => setAt(e.target.value)} className="w-56" />
+            <Button size="sm" onClick={() => onAction({ action: "publish", notes, at })}>{at ? "Schedule" : "Publish now"}</Button>
+            <Button size="sm" variant="outline" disabled={!notes.trim()} onClick={() => onAction({ action: "request_changes", notes })}>Request changes</Button>
+            <Button size="sm" variant="ghost" disabled={!notes.trim()} onClick={() => onAction({ action: "reject", notes })}>{isPr ? "Reject" : "Reject (credit returned)"}</Button>
+          </>
+        )}
       </div>
     </div>
   );

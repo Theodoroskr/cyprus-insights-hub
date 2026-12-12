@@ -10,15 +10,18 @@ import { Label } from "@/components/ui/label";
 import { ARTICLE_LIMITS, EDITIONS, articleProblems, editionLanguages, wordCount, type Edition } from "@/lib/marketplace";
 import { uploadMarketplaceImage } from "./upload";
 
+export type SubmissionType = "sponsored" | "press_release";
+
 export interface MpArticle {
-  id?: string; status?: string; edition: Edition; language: "en" | "el"; category: string | null; company_name: string | null;
+  id?: string; status?: string; submission_type?: SubmissionType; edition: Edition; language: "en" | "el"; category: string | null; company_name: string | null;
   headline: string; summary: string; body: string; cover_url: string | null; cover_caption: string | null; cover_credit: string | null;
   extra_images: { url: string; caption?: string }[]; links: { url: string; label?: string }[]; editor_notes?: string | null;
+  press_contact?: string | null; cna_article_id?: string | null;
 }
 
-export const emptyArticle = (edition: Edition = "cy"): MpArticle => ({
-  edition, language: EDITIONS.find((e) => e.id === edition)!.defaultLanguage, category: null, company_name: null,
-  headline: "", summary: "", body: "", cover_url: null, cover_caption: null, cover_credit: null, extra_images: [], links: [],
+export const emptyArticle = (edition: Edition = "cy", submissionType: SubmissionType = "sponsored"): MpArticle => ({
+  edition, submission_type: submissionType, language: EDITIONS.find((e) => e.id === edition)!.defaultLanguage, category: null, company_name: null,
+  headline: "", summary: "", body: "", cover_url: null, cover_caption: null, cover_credit: null, extra_images: [], links: [], press_contact: null,
 });
 
 const Count = ({ n, min, max, unit }: { n: number; min?: number; max: number; unit: string }) => (
@@ -34,20 +37,23 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
   const [a, setA] = useState<MpArticle | null>(article);
   useEffect(() => setA(article), [article]);
   const set = <K extends keyof MpArticle>(k: K, v: MpArticle[K]) => setA((p) => (p ? { ...p, [k]: v } : p));
+  const isPr = a?.submission_type === "press_release";
 
   const save = async (): Promise<string> => {
     if (!a) throw new Error("Nothing to save");
     const row = {
       edition: a.edition, language: a.language, category: a.category, company_name: a.company_name, headline: a.headline,
       summary: a.summary, body: a.body, cover_url: a.cover_url, cover_caption: a.cover_caption, cover_credit: a.cover_credit,
-      extra_images: a.extra_images, links: a.links,
+      extra_images: a.extra_images, links: a.links, press_contact: isPr ? a.press_contact : null,
     };
     if (a.id) {
       const { error } = await supabase.from("mp_articles").update(row).eq("id", a.id);
       if (error) throw error;
       return a.id;
     }
-    const { data, error } = await supabase.from("mp_articles").insert({ ...row, user_id: userId, environment: envName() }).select("id").single();
+    const { data, error } = await supabase.from("mp_articles").insert({
+      ...row, user_id: userId, environment: envName(), submission_type: a.submission_type ?? "sponsored",
+    }).select("id").single();
     if (error) throw error;
     setA((p) => (p ? { ...p, id: data.id } : p));
     return data.id;
@@ -66,7 +72,7 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["mp-articles"] });
-      toast.success("Sent for editorial review. One credit is reserved.");
+      toast.success(isPr ? "Press release sent for editorial review." : "Sent for editorial review. One credit is reserved.");
       onClose();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -82,11 +88,15 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
   const locked = !!a.status && !["draft", "changes_requested"].includes(a.status);
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-serif">{a.id ? "Edit sponsored article" : "New sponsored article"}</DialogTitle>
-          <DialogDescription>Drafts can be incomplete. Limits apply when you submit. Published with a "Sponsored Content" label after editorial approval.</DialogDescription>
+          <DialogTitle className="font-serif">{isPr ? "Free press release" : a.id ? "Edit sponsored article" : "New sponsored article"}</DialogTitle>
+          <DialogDescription>
+            {isPr
+              ? "One per company. Editors review every release; accepted releases are clearly labelled Press release, not Sponsored Content."
+              : "Drafts can be incomplete. Limits apply when you submit. Published with a Sponsored Content label after editorial approval."}
+          </DialogDescription>
         </DialogHeader>
         {a.editor_notes && a.status === "changes_requested" && (
           <div className="border border-[hsl(var(--ink)/0.4)] p-3 text-sm"><strong>Editor's notes:</strong> {a.editor_notes}</div>
@@ -118,6 +128,12 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
             <Label htmlFor="mp-company">Company name</Label>
             <Input id="mp-company" value={a.company_name ?? ""} onChange={(e) => set("company_name", e.target.value)} maxLength={160} />
           </div>
+          {isPr && (
+            <div>
+              <Label htmlFor="mp-press-contact">Press contact (optional)</Label>
+              <Input id="mp-press-contact" value={a.press_contact ?? ""} onChange={(e) => set("press_contact", e.target.value)} maxLength={200} placeholder="Name, email or phone" />
+            </div>
+          )}
           <div>
             <div className="flex justify-between"><Label htmlFor="mp-headline">Headline</Label><Count n={a.headline.length} max={ARTICLE_LIMITS.headline} unit="characters" /></div>
             <Input id="mp-headline" value={a.headline} onChange={(e) => set("headline", e.target.value)} maxLength={140} />
@@ -163,7 +179,9 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
         {!locked && (
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => saveM.mutate()} disabled={saveM.isPending}>Save draft</Button>
-            <Button onClick={() => submitM.mutate()} disabled={submitM.isPending || problems.length > 0}>Submit for review (1 credit)</Button>
+            <Button onClick={() => submitM.mutate()} disabled={submitM.isPending || problems.length > 0}>
+              {isPr ? "Submit free press release" : "Submit for review (1 credit)"}
+            </Button>
           </div>
         )}
       </DialogContent>

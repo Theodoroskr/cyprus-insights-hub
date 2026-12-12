@@ -17,8 +17,8 @@ const SLOT_LABEL: Record<string, string> = {
 const fmt = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Europe/Nicosia", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const monthName = (m: string) => new Date(`${m}T12:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
-export function BannerBooking({ placements, deadlineDays, onCheckout, signedIn, onSignIn }: {
-  placements: Placement[]; deadlineDays: number; onCheckout: (r: CheckoutRequest) => void; signedIn: boolean; onSignIn: () => void;
+export function BannerBooking({ placements, deadlineDays, onCheckout }: {
+  placements: Placement[]; deadlineDays: number; onCheckout: (r: CheckoutRequest, amountCents: number) => void;
 }) {
   const [pid, setPid] = useState(placements[0]?.id);
   const [scope, setScope] = useState<Edition | "all">("cy");
@@ -122,13 +122,11 @@ export function BannerBooking({ placements, deadlineDays, onCheckout, signedIn, 
         </div>
         <div className="flex justify-between text-base border-t border-[hsl(var(--ink))] pt-2"><span>Total</span><strong>{euro(total)}</strong></div>
         <div className="text-xs text-muted-foreground">VAT for your country is shown at checkout before you pay.</div>
-        {signedIn ? (
-          <Button className="w-full" disabled={!month}
-            onClick={() => month && onCheckout({ kind: "banner", placementId: pl.id, editions, slots: Object.fromEntries(editions.map((e) => [e, slotFor(e)!])), month, title: `${pl.name} · ${monthName(month)}` })}>
-            Book and pay
-          </Button>
-        ) : <Button className="w-full" onClick={onSignIn}>Sign in to book</Button>}
-        <div className="text-xs text-muted-foreground">Your place is held for about 30 minutes while you pay.</div>
+        <Button className="w-full" disabled={!month}
+          onClick={() => month && onCheckout({ kind: "banner", placementId: pl.id, editions, slots: Object.fromEntries(editions.map((e) => [e, slotFor(e)!])), month, title: `${pl.name} · ${monthName(month)}` }, total)}>
+          Add to cart
+        </Button>
+        <div className="text-xs text-muted-foreground">Your place is held for about 30 minutes once you begin payment.</div>
       </aside>
     </div>
   );
