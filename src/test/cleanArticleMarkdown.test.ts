@@ -108,3 +108,12 @@ describe("cleanArticleMarkdown – website code and promo boxes", () => {
     expect(cleanArticleMarkdown(html)).toBe("The Central Bank said lending to households rose by **4.2%** in October, the fastest pace since 2019, according to its monthly statistics.");
   });
 });
+
+describe("download forms", () => {
+  it("removes a scraped Download File form and its country list", async () => {
+    const { cleanArticleMarkdown: clean } = await import("@/lib/cleanArticleMarkdown");
+    const story = "Cyprus is evolving into a regional technology and investment hub, the President told the Financial Times in a wide-ranging interview this week.";
+    const out = clean(`${story}\n\n#### Download File\n\nName\\*\n\nSurname*\n\nEmail*\n\nTelephone\n\nCountry\n\nArubaAfghanistanAngolaZambiaZimbabweAruba`);
+    expect(out).toBe(story);
+  });
+});

@@ -77,6 +77,8 @@ export function cleanArticleMarkdown(raw: string | null | undefined): string {
   // Website "cards": [![alt](img)\\ \\ **Label**](link) -> plain photo
   text = text.replace(/\[(!\[[^\]]*\]\([^)]*\))(?:\s|\\)*(?:\*\*[^*\]]*\*\*)?(?:\s|\\)*\]\([^)]*\)/g, "$1");
   text = text.replace(/^(?:\s*\\)+\s*$/gm, "");
+  // Website download forms (Name*/Surname*/Email* fields + a run-together country list)
+  text = text.replace(/^[ \t]*(?:#{1,6}[ \t]*)?Download File[ \t]*\n\s*Name\\?\*[\s\S]*?(?:Zimbabwe[^\n]*|(?![\s\S]))/gm, "");
   // Known cookie banners
   text = text.replace(/#{1,3}\s*Cookies on [\w.]+[\s\S]*?\[Adjust\]\([^)]*\)\s*/gi, "");
   text = text.replace(/\[For the analytical data,?\s*(?:please\s+)?click here\.?\]\([^)]*\)/gi, "");
