@@ -20,7 +20,7 @@ const SECTIONS = [
   { key: "d", label: "Regulatory Gazette", match: (a: any) => ["compliance", "regtech", "regulation", "legal"].includes(a.vertical) },
 ];
 
-const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
+const fmtTime = (d?: string, locale = "en-GB") => (d ? new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
 function Story({ a, lead, img, href, follow }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean }) {
   const metric = keyMetric(a);
@@ -46,18 +46,32 @@ function Story({ a, lead, img, href, follow }: { a: any; lead?: boolean; img?: P
 }
 
 /** Newspaper front page block; used as the homepage news layout and on /broadsheet. */
-export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Href; compact?: boolean }) {
-  const { data = [], isLoading } = useBlendedNews(undefined, { cyprusMix: true });
+export type BroadsheetSection = { key: string; label: string; match: (a: any) => boolean };
+type Labels = { analysis: string; glance: string; prev: string; next: string; section: string; page: string; of: string; loading: string; empty: string; locale: string };
+const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "{labels.loading}", empty: "{labels.empty}", locale: "en-GB" };
+export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR" };
+
+/**
+ * Newspaper front page block. Cyprus homepage and /broadsheet use the blended Cyprus pool;
+ * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
+ */
+export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy" }:
+  { href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" }) {
+  const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
+  const data = own ?? blended.data ?? [];
+  const isLoading = own ? !!loading : blended.isLoading;
+  const SECTIONS_ = sections;
+  const cy = edition === "cy";
   const [params, setParams] = useSearchParams();
-  const current = Math.max(0, SECTIONS.findIndex((s) => s.key === params.get("section")));
+  const current = Math.max(0, SECTIONS_.findIndex((s) => s.key === params.get("section")));
   const [turning, setTurning] = useState<null | "next" | "prev">(null);
   const touchX = useRef<number | null>(null);
 
   const go = (i: number) => {
-    if (i === current || i < 0 || i >= SECTIONS.length || turning) return;
+    if (i === current || i < 0 || i >= SECTIONS_.length || turning) return;
     setTurning(i > current ? "next" : "prev");
     window.setTimeout(() => {
-      setParams({ section: SECTIONS[i].key }, { replace: true });
+      setParams({ section: SECTIONS_[i].key }, { replace: true });
       setTurning(null);
       if (!compact) window.scrollTo({ top: 0 });
     }, 320);
@@ -69,7 +83,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const section = SECTIONS[current];
+  const section = SECTIONS_[current];
   let stories = data.filter(section.match);
   if (stories.length < 6) stories = [...stories, ...data.filter((a) => !stories.includes(a))].slice(0, 14);
   const [lead, ...rest] = stories;
@@ -78,7 +92,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
   const side = rest.slice(4, 12);
   const shown = new Set([lead, ...mid, ...side].filter(Boolean).map((a: any) => a.id));
   const leftover = data.filter((a) => !shown.has(a.id));
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
+  const today = new Date().toLocaleDateString(labels.locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
 
   return (
     <div className={`bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] ${compact ? "pb-10" : "min-h-screen pb-24"}`}>
@@ -89,15 +103,15 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
           <h1 className="font-serif text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
           </>}
           <div className={`flex flex-wrap justify-between gap-2 pt-2 ${compact ? "" : "border-t border-[hsl(var(--ink))]"} font-sans text-[11px] uppercase tracking-wider`}>
-            {compact ? <EditionLinks /> : <span>Nicosia, Cyprus</span>}<span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
+            {compact ? <EditionLinks current={edition} /> : <span>Nicosia, Cyprus</span>}<span>{today}</span><span>{labels.section} {section.key.toUpperCase()} · {labels.page} {current + 1} {labels.of} {SECTIONS_.length}</span>
           </div>
         </header>
         <BroadsheetTicker />
         <nav aria-label="Sections" className="flex overflow-x-auto border-b border-[hsl(var(--ink))]">
-          {SECTIONS.map((s, i) => (
+          {SECTIONS_.map((s, i) => (
             <button key={s.key} onClick={() => go(i)} aria-current={i === current ? "page" : undefined}
               className={`flex-1 min-w-max px-3 py-2 font-sans text-xs uppercase tracking-widest border-r last:border-r-0 border-[hsl(var(--ink)/0.3)] ${i === current ? "bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))]" : "hover:bg-[hsl(var(--ink)/0.06)]"}`}>
-              Section {s.key.toUpperCase()}: {s.label}
+              {labels.section} {s.key.toUpperCase()}: {s.label}
             </button>
           ))}
         </nav>
@@ -107,19 +121,19 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
           onTouchEnd={(e) => { if (touchX.current == null) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 60) go(current + (dx < 0 ? 1 : -1)); touchX.current = null; }}>
           <div key={section.key} data-testid="broadsheet-page"
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
-            {isLoading ? <p className="font-serif italic py-20 text-center">Setting today's type…</p> : !lead ? <p className="font-serif italic py-20 text-center">No stories yet.</p> : (
+            {isLoading ? <p className="font-serif italic py-20 text-center">{labels.loading}</p> : !lead ? <p className="font-serif italic py-20 text-center">{labels.empty}</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
                 <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
-                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
+                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.analysis}</p>
                   {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} />)}
                 </div>
                 <aside className="md:pl-6">
-                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
-                  {compact && <div className="mb-4"><AdSlot size="mrec" slotId="homepage-stories" /></div>}
+                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">{labels.glance}</p>
+                  {compact && cy && <div className="mb-4"><AdSlot size="mrec" slotId="homepage-stories" /></div>}
                   {side.map((a) => (
                     <Link key={a.id} to={href(a)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
-                      <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at)}</span>
+                      <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at, labels.locale)}</span>
                       <span className="block font-source-serif text-sm leading-snug">{a.title}</span>
                     </Link>
                   ))}
@@ -129,13 +143,13 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
           </div>
         </div>
 
-        {compact && <div className="mt-8"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
-        {compact && <WhatsNews stories={leftover} />}
-        {compact && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
+        {compact && cy && <div className="mt-8"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
+        {compact && cy && <WhatsNews stories={leftover} />}
+        {compact && cy && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
-          <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">◂ Previous page</button>
-          <span>Page {section.key.toUpperCase()}1</span>
-          <button onClick={() => go(current + 1)} disabled={current === SECTIONS.length - 1} className="disabled:opacity-30">Turn the page ▸</button>
+          <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">{labels.prev}</button>
+          <span>{labels.page} {section.key.toUpperCase()}1</span>
+          <button onClick={() => go(current + 1)} disabled={current === SECTIONS_.length - 1} className="disabled:opacity-30">{labels.next}</button>
         </div>
       </div>
     </div>

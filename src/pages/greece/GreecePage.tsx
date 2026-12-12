@@ -19,6 +19,7 @@ import { blendBlocks, readableIn, sectionFill } from "@/lib/greeceBlend";
 import { isInternationalStory } from "@/lib/storyOrigin";
 import { listImage } from "@/lib/fallbackImage";
 import { Helmet } from "react-helmet-async";
+import { BroadsheetEdition, EL_LABELS, type BroadsheetSection } from "@/pages/BroadsheetPage";
 import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -184,10 +185,21 @@ function MiniCard({ s, rows, i, lang }: { s: Story; rows: Story[]; i: number; la
   </Link>;
 }
 
+/** Newspaper sections for the Greece edition, matched on the story's Greece section. */
+const grSections = (lang: Lang): BroadsheetSection[] => {
+  const n = (slug: string) => { const g = GR_SECTIONS.find((x) => x.slug === slug); return g ? (lang === "el" ? g.el : g.en) : slug; };
+  return [
+    { key: "a", label: lang === "el" ? "Πρωτοσέλιδο" : "Front Page", match: () => true },
+    { key: "b", label: n("banking"), match: (a) => ["banking", "fintech"].includes(a.gr_section) },
+    { key: "c", label: n("announcements"), match: (a) => ["announcements", "business"].includes(a.gr_section) },
+    { key: "d", label: n("funding"), match: (a) => ["funding", "indicators"].includes(a.gr_section) },
+  ];
+};
+
 const HOME_BLOCKS = ["banking", "announcements", "funding", "indicators", "business", "fintech"] as const;
 
 function Home({ lang }: { lang: Lang }) {
-  const { data: raw = [] } = useGreeceStories();
+  const { data: raw = [], isLoading: loadingStories } = useGreeceStories();
   const { data: rawOthers = [] } = useOthers();
   // Pick only stories readable in the chosen language first, so no block is emptied afterwards.
   const data = readableIn(lang, raw);
@@ -196,6 +208,8 @@ function Home({ lang }: { lang: Lang }) {
   const side = rest.slice(0, 7), under = rest.slice(7, 11);
   // Each story appears once on the page: top stories, then each block, then the Cyprus/International blend.
   const used = new Set<string>([lead, ...side, ...under].filter(Boolean).map((s) => s!.id));
+  // The newspaper shows the top Greece stories in the reading language; the blocks below skip them.
+  const paper = [lead, ...side, ...under].filter(Boolean).map((s) => ({ ...s!, title: pick(lang, s!.title_el, s!.title), summary: pick(lang, s!.summary_el, s!.summary) }));
   const blocks: { slug: string; rows: Story[] }[] = [];
   for (const slug of HOME_BLOCKS) {
     const rows = sectionFill(slug, data.filter((s) => s.gr_section === slug && !used.has(s.id)), others.filter((o) => !used.has(o.id)), { size: 4, cyprusMax: 1 });
@@ -214,23 +228,9 @@ function Home({ lang }: { lang: Lang }) {
     <GreecePulseBanner lang={lang} />
     <h1 className="font-serif text-3xl md:text-4xl font-bold">{lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece"}</h1>
     <p className="text-muted-foreground mt-2">{lang === "el" ? "Εταιρικές ανακοινώσεις, τράπεζες, επενδύσεις, χρηματοδοτήσεις και οικονομικά δεδομένα." : "Company announcements, banking, investment, funding and economic data."}</p>
-    <div className="grid lg:grid-cols-3 gap-8 mt-6">
-      <section className="lg:col-span-2 min-w-0">
-        {lead ? <Link to={grLangHref(articlePath(lead.id, lead.title), lang)} lang={lang} className="group block">
-          <div className="aspect-video overflow-hidden rounded bg-muted">
-            <img src={listImage(data, 0)} alt="" data-vertical={lead.vertical ?? undefined} data-seed={lead.id} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-          </div>
-          <h2 className="font-serif text-2xl md:text-3xl font-bold mt-3 leading-tight group-hover:underline">{pick(lang, lead.title_el, lead.title)}</h2>
-          <p className="text-muted-foreground mt-2 line-clamp-3">{pick(lang, lead.summary_el, lead.summary)}</p>
-        </Link> : <Empty lang={lang} />}
-        {under.length > 0 && <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-border">
-          {under.map((s, i) => <MiniCard key={s.id} s={s} rows={data} i={8 + i} lang={lang} />)}
-        </div>}
-      </section>
-      <aside className="min-w-0">
-        <h2 className="text-xs font-bold uppercase tracking-wider border-b border-foreground pb-1">{lang === "el" ? "Τελευταίες ανακοινώσεις" : "Latest announcements"}</h2>
-        <StoryList items={side} lang={lang} compact />
-      </aside>
+    <div className="mt-6 -mx-4">
+      <BroadsheetEdition compact edition="gr" stories={paper} loading={loadingStories} sections={grSections(lang)}
+        labels={lang === "el" ? EL_LABELS : undefined} href={(a) => grLangHref(articlePath(a.id, a.title), lang)} />
     </div>
     <CpiGreeceCard lang={lang} />
     <div className="mt-10"><AdSlot size="leaderboard" slotId="greece-mid" label={adLabel(lang)} /></div>

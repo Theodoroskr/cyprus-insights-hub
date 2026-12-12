@@ -1,3 +1,4 @@
+import { currentHost, editionLinks } from "@/lib/networkEditions";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -69,12 +70,19 @@ export function MostRead({ exclude }: { exclude: Set<string> }) {
   );
 }
 
-/** Edition switch in the dateline: Cyprus (this page) and Greece. */
-export function EditionLinks() {
+/** Edition switch in the dateline: International, Cyprus and Greece, each at the address that serves it. */
+export function EditionLinks({ current = "cy" }: { current?: "cy" | "gr" | "intl" }) {
+  const el = current === "gr" && !/lang=en/.test(typeof window !== "undefined" ? window.location.search : "");
+  const links = editionLinks(el ? "el" : "en", currentHost(), undefined, current);
+  const word = el ? "Έκδοση" : "Edition";
   return (
     <span className="flex gap-3">
-      <span className="font-bold underline underline-offset-2">Cyprus Edition</span>
-      <Link to="/greece" className="hover:underline">Greece Edition</Link>
+      {links.map((l) => {
+        const text = el ? `${word} ${l.label}` : `${l.label} ${word}`;
+        if (l.key === current) return <span key={l.key} className="font-bold underline underline-offset-2">{text}</span>;
+        return l.external ? <a key={l.key} href={l.href} className="hover:underline">{text}</a>
+          : <Link key={l.key} to={l.href} className="hover:underline">{text}</Link>;
+      })}
     </span>
   );
 }

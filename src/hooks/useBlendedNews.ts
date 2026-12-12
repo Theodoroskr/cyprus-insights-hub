@@ -12,11 +12,12 @@ export const HOME_POOL_SIZE = 120;
  * One ordered pool shared by the homepage's lead stories and continuation; editor highlights lead.
  * With `cyprusMix` the pool follows the Cyprus edition shares (`CYPRUS_HOME_MIX`), adding Greece-edition stories.
  */
-export function useBlendedNews(verticals?: string[], opts?: { cyprusMix?: boolean }) {
+export function useBlendedNews(verticals?: string[], opts?: { cyprusMix?: boolean; enabled?: boolean }) {
   const mix = !!opts?.cyprusMix && !verticals?.length;
   return useQuery({
     queryKey: ["blended-homepage-news", verticals?.join(",") ?? "all", mix ? "mix" : "plain"],
     staleTime: 60_000,
+    enabled: opts?.enabled ?? true,
     refetchInterval: 2 * 60_000,
     queryFn: async () => {
       let q = supabase.from("cna_articles").select(COLUMNS).eq("status", "published").contains("edition", ["cy"]);
