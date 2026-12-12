@@ -1,9 +1,9 @@
 import { SITE_HOST, greeceCanonical, grHostToAppPath, onGrHost } from "@/lib/edition";
 export const SITE_NAME = "BusinessHub.cy";
 export const SITE_URL = SITE_HOST;
-export const SITE_TITLE = "Cyprus Business News, Companies & Official Data | BusinessHub.cy";
+export const SITE_TITLE = "Cyprus Business News Today: Companies, Licences & Economic Data | BusinessHub.cy";
 export const SITE_DESCRIPTION =
-  "Daily Cyprus business news, company profiles with CySEC and Central Bank licences, and official economy, property and trade data for professionals.";
+  "Today's Cyprus business news in English and Greek, with company profiles showing CySEC and Central Bank licences, plus official economy, property and trade figures.";
 export const SITE_IMAGE = `${SITE_URL}/images/og-businesshub.png`;
 
 /**
