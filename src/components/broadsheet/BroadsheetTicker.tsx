@@ -28,8 +28,8 @@ export function BroadsheetTicker() {
   if (!items.length) return null;
   return (
     <div data-testid="broadsheet-ticker" className="flex items-center border-b border-[hsl(var(--ink))] font-sans text-[11px] uppercase tracking-wider">
-      <span className="shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] px-2 py-1.5 font-bold">Markets</span>
-      <div className="ticker-container py-1.5 flex-1">
+      <span className="relative z-10 shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] px-2 py-1.5 font-bold">Markets</span>
+      <div className="ticker-container py-1.5 flex-1 min-w-0 overflow-hidden">
         <div className="ticker-content">
           {[...items, ...items].map((q, i) => (
             <span key={`${q.symbol}-${i}`} className="inline-flex gap-1.5 px-4 border-r border-[hsl(var(--ink)/0.3)]">
