@@ -116,7 +116,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background broadsheet-reader">
-      <SEOHead title="Cyprus Business News, Companies & Official Data" description="Daily Cyprus business news, company profiles with CySEC and Central Bank licences, and official economy, property and trade data for professionals." path="/" />
+      <SEOHead title="Cyprus Business News Today: Companies, Licences & Economic Data" description="Today's Cyprus business news in English and Greek, with company profiles showing CySEC and Central Bank licences, plus official economy, property and trade figures." path="/" />
       {/* Live Business Ticker */}
       <NewsTicker />
       
