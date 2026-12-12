@@ -9,16 +9,20 @@ import { isInternationalStory } from "@/lib/storyOrigin";
 const rule = "font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1";
 
 /** "What's News": one-line briefs in two pillars, from stories not already on the page. */
-export const whatsNewsPicks = (stories: any[]) => ({
-  cy: stories.filter((s) => !isInternationalStory(s)).slice(0, 6),
-  intl: stories.filter(isInternationalStory).slice(0, 6),
-});
+// `local` decides the first pillar; by default it is Cyprus (not international) stories.
+// When one pillar has nothing, the other takes up to 12 and fills both columns.
+export const whatsNewsPicks = (stories: any[], local: (s: any) => boolean = (s) => !isInternationalStory(s)) => {
+  const cy = stories.filter(local), intl = stories.filter((s) => !local(s));
+  return { cy: cy.slice(0, intl.length ? 6 : 12), intl: intl.slice(0, cy.length ? 6 : 12) };
+};
+/** Greece edition: Greece-edition and Cyprus stories go in "Ελλάδα & Κύπρος". */
+export const greeceLocal = (s: any) => (s.edition ?? []).includes("gr") || !!s.gr_section || !isInternationalStory(s);
 
 export type ExtrasLabels = { whatsNews: string; pillarA: string; pillarB: string; mostRead: string };
 export const EXTRAS_EN: ExtrasLabels = { whatsNews: "What's News", pillarA: "Cyprus Business & Finance", pillarB: "International", mostRead: "Most Read" };
 
-export function WhatsNews({ stories, href = (a: any) => articlePath(a.id, a.title), labels = EXTRAS_EN }: { stories: any[]; href?: (a: any) => string; labels?: ExtrasLabels }) {
-  const { cy, intl } = whatsNewsPicks(stories);
+export function WhatsNews({ stories, href = (a: any) => articlePath(a.id, a.title), labels = EXTRAS_EN, local }: { stories: any[]; href?: (a: any) => string; labels?: ExtrasLabels; local?: (s: any) => boolean }) {
+  const { cy, intl } = whatsNewsPicks(stories, local);
   if (!cy.length && !intl.length) return null;
   const col = (title: string, list: any[]) => (
     <div>
@@ -39,8 +43,10 @@ export function WhatsNews({ stories, href = (a: any) => articlePath(a.id, a.titl
     <section data-testid="whats-news" className="mt-8 border-t-4 border-double border-[hsl(var(--ink))] pt-4">
       <h2 className="font-serif text-2xl font-black mb-4">{labels.whatsNews}</h2>
       <div className="grid md:grid-cols-2 gap-8">
-        {col(labels.pillarA, cy)}
-        {col(labels.pillarB, intl)}
+        {/* One pillar empty (e.g. Greece has no International stories left): the other fills both columns. */}
+        {cy.length && intl.length ? <>{col(labels.pillarA, cy)}{col(labels.pillarB, intl)}</>
+          : (() => { const one = cy.length ? cy : intl, h = Math.ceil(one.length / 2);
+              return <>{col(cy.length ? labels.pillarA : labels.pillarB, one.slice(0, h))}{col("\u00a0", one.slice(h))}</>; })()}
       </div>
     </section>
   );

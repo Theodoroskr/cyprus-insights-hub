@@ -45,3 +45,12 @@ describe("one newspaper flow on every edition", () => {
     for (const id of ["greece-stories", "greece-lead", "intl-stories", "intl-lead"]) expect(PLACEHOLDER_SLOTS.has(id)).toBe(true);
   });
 });
+
+import { whatsNewsPicks, greeceLocal } from "@/components/broadsheet/BroadsheetExtras";
+describe("What's News on the Greece edition", () => {
+  it("files Greece-edition stories under Ελλάδα & Κύπρος and fills both columns when there is no International", () => {
+    const s = Array.from({ length: 14 }, (_, i) => ({ id: String(i), title: "Eurobank", edition: ["gr"], gr_section: "banking" }));
+    const p = whatsNewsPicks(s, greeceLocal);
+    expect(p.cy.length).toBe(12); expect(p.intl.length).toBe(0);
+  });
+});

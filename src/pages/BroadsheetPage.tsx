@@ -7,7 +7,7 @@ import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetMasthead } from "@/components/broadsheet/BroadsheetMasthead";
-import { WhatsNews, MostRead, whatsNewsPicks, type ExtrasLabels } from "@/components/broadsheet/BroadsheetExtras";
+import { WhatsNews, MostRead, whatsNewsPicks, greeceLocal, type ExtrasLabels } from "@/components/broadsheet/BroadsheetExtras";
 import { StoryFollowRow } from "@/components/stories/StoryHooks";
 
 type Href = (a: any) => string;
@@ -59,7 +59,7 @@ const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: 
 export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR", newsroom: "Σύνταξη" };
 
 /** Every story id the newspaper can show across all its sections, plus each section's What's News picks. */
-export function editionShownIds(data: any[], sections: BroadsheetSection[]): string[] {
+export function editionShownIds(data: any[], sections: BroadsheetSection[], edition: "cy" | "gr" | "intl" = "cy"): string[] {
   const ids = new Set<string>();
   for (const sec of sections) {
     let st = data.filter(sec.match);
@@ -67,7 +67,7 @@ export function editionShownIds(data: any[], sections: BroadsheetSection[]): str
     const page = st.slice(0, 13);
     page.forEach((a) => ids.add(a.id));
     const shown = new Set(page.map((a) => a.id));
-    Object.values(whatsNewsPicks(data.filter((a) => !shown.has(a.id)))).flat().forEach((a: any) => ids.add(a.id));
+    Object.values(whatsNewsPicks(data.filter((a) => !shown.has(a.id)), edition === "gr" ? greeceLocal : undefined)).flat().forEach((a: any) => ids.add(a.id));
   }
   return [...ids];
 }
@@ -82,7 +82,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
   const SECTIONS_ = sections;
-  const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_).join(",");
+  const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_, edition).join(",");
   useEffect(() => { if (onShown && shownKey) onShown(shownKey.split(",")); }, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Same front-page banners on every edition, each edition with its own bookable slots.
   const slots = edition === "cy" ? { stories: "homepage-stories", lead: "homepage-lead" } : { stories: `${edition === "gr" ? "greece" : "intl"}-stories`, lead: `${edition === "gr" ? "greece" : "intl"}-lead` };
@@ -162,9 +162,9 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
         </div>
 
         {compact && <div className="mt-4"><AdSlot size="leaderboard" slotId={slots.lead} /></div>}
-        {compact && <WhatsNews stories={leftover} href={href} labels={extras} />}
+        {compact && <WhatsNews stories={leftover} href={href} labels={extras} local={edition === "gr" ? greeceLocal : undefined} />}
         {compact && <MostRead title={extras.mostRead} href={(id, t) => href({ id, title: t })}
-          exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
+          exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover, edition === "gr" ? greeceLocal : undefined)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
           <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">{labels.prev}</button>
           <span>{labels.page} {section.key.toUpperCase()}1</span>
