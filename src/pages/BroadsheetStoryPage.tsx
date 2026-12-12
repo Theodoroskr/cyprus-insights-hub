@@ -50,7 +50,7 @@ export default function BroadsheetStoryPage() {
                 </blockquote>
               )}
               <div className="broadsheet-columns font-source-serif text-[17px] leading-relaxed">
-                <ReactMarkdown>{body}</ReactMarkdown>
+                <ReactMarkdown components={{ img: () => null }}>{body.replace(/\[\s*!\[[^\]]*\]\([^)]*\)\s*\]\([^)]*\)/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "")}</ReactMarkdown>
                 {a.what_to_do && (<><h3 className="font-sans text-xs font-bold uppercase tracking-widest mt-4">What to do</h3><p>{a.what_to_do}</p></>)}
               </div>
               <div className="clear-both border-t border-[hsl(var(--ink))] mt-8 pt-3 flex justify-between font-sans text-xs uppercase tracking-widest">
