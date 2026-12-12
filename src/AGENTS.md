@@ -1,6 +1,6 @@
 # Frontend rules
 
-- Homepage blocks (lead, Latest, Full coverage, feed) split via `partitionHomepage` (`src/lib/homepageStories.ts`). Why: no story twice.
+- Homepage news is the newspaper layout `BroadsheetEdition` (`src/pages/BroadsheetPage.tsx`, links via `articlePath`, markets line `BroadsheetTicker` from `market_quotes`); `/broadsheet` keeps the prototype links. Why: owner chose the newspaper look; one layout, no story twice.
 - `/rankings` uses only `get_rankings()` (security invoker) + `market_quotes`, each list sourced. Why: official data only.
 - Top menu: `src/config/siteSections.ts`. Why: one list for menu and tests.
 - Hub front pages follow the homepage frame via `HubLayout landing`: ticker, top `billboard` (`HUB_TOP_SLOTS`), hub content (`HubMasthead`, `HubLeadStories` with feed-top slot `HUB_FEED_SLOTS` above its story list), mid 728×90 (`HUB_MID_SLOTS`), related hubs, newsletter, footer 728×90 (`HUB_FOOTER_SLOTS`); hub menus live in `brands.navItems` and end with BusinessHub.cy. Why: same layout and bookable places on every hub, one banner per slot.

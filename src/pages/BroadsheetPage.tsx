@@ -3,6 +3,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
 import { keyMetric } from "@/lib/storyHooks";
 import { broadsheetArt } from "@/lib/broadsheetArt";
+import { articlePath } from "@/lib/articleUrl";
+import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
+
+type Href = (a: any) => string;
+const prototypeHref: Href = (a) => `/broadsheet/story/${a.id}`;
 
 /** Prototype: the day's Cyprus edition laid out as a printed broadsheet with page turns between sections. */
 const SECTIONS = [
@@ -14,12 +19,12 @@ const SECTIONS = [
 
 const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
-function Story({ a, lead, withImage }: { a: any; lead?: boolean; withImage?: boolean }) {
+function Story({ a, lead, withImage, href }: { a: any; lead?: boolean; withImage?: boolean; href: Href }) {
   const metric = keyMetric(a);
   const text = a.summary || a.what_happened || "";
   return (
     <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
-      <Link to={`/broadsheet/story/${a.id}`} className="group block">
+      <Link to={href(a)} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
       </Link>
       {(lead || withImage) && (
@@ -36,7 +41,8 @@ function Story({ a, lead, withImage }: { a: any; lead?: boolean; withImage?: boo
   );
 }
 
-export default function BroadsheetPage() {
+/** Newspaper front page block; used as the homepage news layout and on /broadsheet. */
+export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Href; compact?: boolean }) {
   const { data = [], isLoading } = useBlendedNews(undefined, { cyprusMix: true });
   const [params, setParams] = useSearchParams();
   const current = Math.max(0, SECTIONS.findIndex((s) => s.key === params.get("section")));
@@ -49,7 +55,7 @@ export default function BroadsheetPage() {
     window.setTimeout(() => {
       setParams({ section: SECTIONS[i].key }, { replace: true });
       setTurning(null);
-      window.scrollTo({ top: 0 });
+      if (!compact) window.scrollTo({ top: 0 });
     }, 320);
   };
 
@@ -68,7 +74,7 @@ export default function BroadsheetPage() {
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
 
   return (
-    <div className="min-h-screen bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] pb-24">
+    <div className={`bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] ${compact ? "pb-10" : "min-h-screen pb-24"}`}>
       <div className="max-w-6xl mx-auto px-4 pt-6">
         <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
           <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
@@ -77,6 +83,7 @@ export default function BroadsheetPage() {
             <span>Nicosia, Cyprus</span><span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
           </div>
         </header>
+        <BroadsheetTicker />
         <nav aria-label="Sections" className="flex overflow-x-auto border-b border-[hsl(var(--ink))]">
           {SECTIONS.map((s, i) => (
             <button key={s.key} onClick={() => go(i)} aria-current={i === current ? "page" : undefined}
@@ -93,15 +100,15 @@ export default function BroadsheetPage() {
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
             {isLoading ? <p className="font-serif italic py-20 text-center">Setting today's type…</p> : !lead ? <p className="font-serif italic py-20 text-center">No stories yet.</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
-                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead /></div>
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead href={href} /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
-                  {mid.map((a, i) => <Story key={a.id} a={a} withImage={i % 2 === 0} />)}
+                  {mid.map((a, i) => <Story key={a.id} a={a} withImage={i % 2 === 0} href={href} />)}
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
                   {side.map((a) => (
-                    <Link key={a.id} to={`/broadsheet/story/${a.id}`} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
+                    <Link key={a.id} to={href(a)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
                       <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at)}</span>
                       <span className="block font-source-serif text-sm leading-snug">{a.title}</span>
                     </Link>
@@ -120,4 +127,10 @@ export default function BroadsheetPage() {
       </div>
     </div>
   );
+}
+
+export const homepageHref: Href = (a) => articlePath(a.id, a.title);
+
+export default function BroadsheetPage() {
+  return <BroadsheetEdition />;
 }

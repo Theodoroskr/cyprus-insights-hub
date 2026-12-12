@@ -4,15 +4,12 @@ import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { Link } from "react-router-dom";
 import { Landmark, Euro, Shield, ArrowRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BusinessTicker } from "@/components/BusinessTicker";
 import { NewsTicker } from "@/components/NewsTicker";
 import { TopNavigation } from "@/components/TopNavigation";
 import { HeroBanner } from "@/components/banners/HeroBanner";
 import { VerticalNavigator } from "@/components/VerticalNavigator";
 import { SectionBanners } from "@/components/banners/SectionBanners";
-import { IntelligenceHub } from "@/components/IntelligenceHub";
-import { IntelligenceFeed } from "@/components/IntelligenceFeed";
-import { StoryPackage } from "@/components/StoryPackage";
+import { BroadsheetEdition, homepageHref } from "@/pages/BroadsheetPage";
 import { SponsoredStudio } from "@/components/SponsoredStudio";
 import { SearchResults } from "@/components/SearchResults";
 import { Footer } from "@/components/Footer";
@@ -105,7 +102,6 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <SEOHead title="Cyprus Business News, Companies & Official Data" description="Daily Cyprus business news, company profiles with CySEC and Central Bank licences, and official economy, property and trade data for professionals." path="/" />
       {/* Live Business Ticker */}
-      <BusinessTicker />
       <NewsTicker />
       
       {/* Article Limit Counter */}
@@ -141,17 +137,13 @@ const Index = () => {
       {/* Main Content — content-first, FC-inspired density */}
       <main>
         {/* Intelligence Hub — 3-column hero layout */}
-        <IntelligenceHub />
-
-        {/* Full coverage — several recent stories about one company or topic */}
-        <StoryPackage />
+        <BroadsheetEdition href={homepageHref} compact />
 
         {/* Main homepage partner placement */}
         <SponsoredStudio />
 
         {/* Latest Stories Feed — with inline Premium indicators + sidebar ads */}
         <div className="container mx-auto px-4 pt-6"><AdSlot size="billboard" slotId="homepage-feed-top" /></div>
-        <IntelligenceFeed />
 
         {/* Verticals strip */}
         <SectionBanners />

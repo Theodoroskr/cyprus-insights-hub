@@ -1,0 +1,44 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+type Quote = { symbol: string; category: string; value: number; change_pct: number; currency: string };
+
+const fmt = (q: Quote) => {
+  const c = q.currency === "USD" ? "$" : q.currency === "EUR" ? "€" : "";
+  if (q.category === "fx") return q.value.toFixed(4);
+  if (q.category === "commodity") return `${c}${q.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+  return `${c}${q.value.toFixed(3)}`;
+};
+
+/** Market prices from market_quotes, set like a newspaper's markets line. */
+export function BroadsheetTicker() {
+  const { data = [] } = useQuery({
+    queryKey: ["market-quotes"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("market_quotes")
+        .select("symbol,name,category,value,change_pct,currency,display_order,updated_at")
+        .eq("active", true).order("display_order", { ascending: true });
+      if (error) throw error;
+      return (data || []) as Quote[];
+    },
+    refetchInterval: 5 * 60 * 1000,
+    staleTime: 60 * 1000,
+  });
+  const items = data.filter((q) => q.value > 0);
+  if (!items.length) return null;
+  return (
+    <div data-testid="broadsheet-ticker" className="flex items-center border-b border-[hsl(var(--ink))] font-sans text-[11px] uppercase tracking-wider">
+      <span className="shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] px-2 py-1.5 font-bold">Markets</span>
+      <div className="ticker-container py-1.5 flex-1">
+        <div className="ticker-content">
+          {[...items, ...items].map((q, i) => (
+            <span key={`${q.symbol}-${i}`} className="inline-flex gap-1.5 px-4 border-r border-[hsl(var(--ink)/0.3)]">
+              <b>{q.symbol}</b><span className="font-source-serif normal-case">{fmt(q)}</span>
+              {q.change_pct !== 0 && <span>{q.change_pct > 0 ? "▲" : "▼"} {Math.abs(q.change_pct).toFixed(2)}%</span>}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
