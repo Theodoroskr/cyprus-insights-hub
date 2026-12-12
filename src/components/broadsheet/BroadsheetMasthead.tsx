@@ -6,7 +6,7 @@ export type MastheadSection = { key: string; label: string };
 type Props = {
   sections: MastheadSection[]; current: number; onGo: (i: number) => void;
   edition: "cy" | "gr" | "intl"; compact?: boolean; today: string;
-  labels: { section: string; page: string; of: string };
+  labels: { section: string; page: string; of: string; newsroom: string };
 };
 
 /** One header + section navigation for every newspaper edition (Cyprus, Greece, International). */
@@ -34,10 +34,11 @@ export function BroadsheetMasthead({ sections, current, onGo, edition, compact, 
     <nav aria-label="Sections" className="flex overflow-x-auto snap-x border-b border-[hsl(var(--ink))] [scrollbar-width:none]">
       {sections.map((x, i) => (
         <button key={x.key} ref={i === current ? active : undefined} onClick={() => onGo(i)} aria-current={i === current ? "page" : undefined}
-          className={`snap-start flex-1 min-w-max px-3 py-2.5 md:py-2 font-sans text-[11px] md:text-xs uppercase tracking-widest border-r last:border-r-0 border-[hsl(var(--ink)/0.3)] ${i === current ? "bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))]" : "hover:bg-[hsl(var(--ink)/0.06)]"}`}>
+          className={`snap-start flex-1 min-w-max px-3 py-2.5 md:py-2 font-sans text-[11px] md:text-xs uppercase tracking-widest border-r border-[hsl(var(--ink)/0.3)] ${i === current ? "bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))]" : "hover:bg-[hsl(var(--ink)/0.06)]"}`}>
           <span className="hidden sm:inline">{labels.section} </span>{x.key.toUpperCase()}: {x.label}
         </button>
       ))}
+      {compact && <a href="#newsroom" className="snap-start flex-1 min-w-max px-3 py-2.5 md:py-2 font-sans text-[11px] md:text-xs font-bold uppercase tracking-widest hover:bg-[hsl(var(--ink)/0.06)]">{labels.newsroom} ↓</a>}
     </nav>
   </>;
 }

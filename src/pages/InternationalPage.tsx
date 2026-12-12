@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetEdition, type BroadsheetSection } from "@/pages/BroadsheetPage";
+import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import { buildIntlHome } from "@/lib/internationalHome";
 import { intlSectionPath } from "@/lib/internationalSections";
 import { DataBlock, FundingBlock, Heading, MarketEditions, StoryList, storyHref, useNetworkStories, type Row } from "@/components/intl/IntlBlocks";
@@ -67,6 +68,8 @@ export default function InternationalPage() {
       <div className="mt-12"><AdSlot size="leaderboard" slotId="intl-footer" /></div>
 
       <DataBlock more={{ to: intlSectionPath("data"), label: "All data" }} />
+
+      <EditorsNote edition="intl" />
     </main>
     <Footer />
   </div>;

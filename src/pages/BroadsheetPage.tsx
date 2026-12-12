@@ -1,4 +1,3 @@
-import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -55,9 +54,9 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
 
 /** Newspaper front page block; used as the homepage news layout and on /broadsheet. */
 export type BroadsheetSection = { key: string; label: string; match: (a: any) => boolean };
-type Labels = { analysis: string; glance: string; prev: string; next: string; section: string; page: string; of: string; loading: string; empty: string; locale: string };
-const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "Setting today's edition…", empty: "No stories yet.", locale: "en-GB" };
-export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR" };
+type Labels = { analysis: string; glance: string; prev: string; next: string; section: string; page: string; of: string; loading: string; empty: string; locale: string; newsroom: string };
+const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "Setting today's edition…", empty: "No stories yet.", locale: "en-GB", newsroom: "Newsroom" };
+export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR", newsroom: "Σύνταξη" };
 
 /** Every story id the newspaper can show across all its sections, plus each section's What's News picks. */
 export function editionShownIds(data: any[], sections: BroadsheetSection[]): string[] {
@@ -158,7 +157,6 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
           </div>
         </div>
 
-        {compact && <EditorsNote edition={edition} />}
         {compact && cy && <div className="mt-4"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
         {compact && cy && <WhatsNews stories={leftover} />}
         {compact && cy && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}

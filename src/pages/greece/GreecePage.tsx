@@ -21,6 +21,7 @@ import { isInternationalStory } from "@/lib/storyOrigin";
 import { listImage } from "@/lib/fallbackImage";
 import { Helmet } from "react-helmet-async";
 import { BroadsheetEdition, EL_LABELS, type BroadsheetSection } from "@/pages/BroadsheetPage";
+import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -245,6 +246,7 @@ function Home({ lang }: { lang: Lang }) {
     {blendCols.length > 0 && <div className={`grid gap-8 mt-10 pt-6 border-t border-border ${blendCols.length === 2 ? "md:grid-cols-2" : ""}`}>
       {blendCols.map((c) => <section key={c.id} aria-labelledby={c.id} className="min-w-0">{heading(c.title, undefined, c.id)}<StoryList items={c.rows} lang={lang} /></section>)}
     </div>}
+    <EditorsNote edition="gr" />
   </>;
 }
 
