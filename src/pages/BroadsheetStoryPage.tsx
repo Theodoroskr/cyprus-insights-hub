@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { supabase } from "@/integrations/supabase/client";
 import { articlePath } from "@/lib/articleUrl";
 import { broadsheetArt } from "@/lib/broadsheetArt";
@@ -49,8 +50,8 @@ export default function BroadsheetStoryPage() {
                   {a.why_it_matters}
                 </blockquote>
               )}
-              <div className="broadsheet-columns font-source-serif text-[17px] leading-relaxed">
-                <ReactMarkdown components={{ img: () => null }}>{body.replace(/\[\s*!\[[^\]]*\]\([^)]*\)\s*\]\([^)]*\)/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "")}</ReactMarkdown>
+              <div className={`${/^\s*\|.*\|\s*$/m.test(body) ? "" : "broadsheet-columns "}font-source-serif text-[17px] leading-relaxed`}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ img: () => null, table: ({ node, ...p }) => <div className="broadsheet-table overflow-x-auto [column-span:all] my-6"><table {...p} /></div> }}>{body.replace(/\[\s*!\[[^\]]*\]\([^)]*\)\s*\]\([^)]*\)/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "")}</ReactMarkdown>
                 {a.what_to_do && (<><h3 className="font-sans text-xs font-bold uppercase tracking-widest mt-4">What to do</h3><p>{a.what_to_do}</p></>)}
               </div>
               <div className="clear-both border-t border-[hsl(var(--ink))] mt-8 pt-3 flex justify-between font-sans text-xs uppercase tracking-widest">

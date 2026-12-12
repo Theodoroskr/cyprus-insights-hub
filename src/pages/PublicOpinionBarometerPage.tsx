@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { TopNavigation } from "@/components/TopNavigation";
@@ -78,7 +79,7 @@ export default function PublicOpinionBarometerPage() {
               <h3 className="text-xl font-semibold">{pick(s.title_en, s.title_el)}</h3>
               <p className="text-sm text-muted-foreground">{t.credit} {s.research_credit} · {fmtDate(s.published_at, lang)}</p>
               <p>{pick(s.summary_en, s.summary_el)}</p>
-              <div className="prose prose-sm max-w-none"><ReactMarkdown>{pick(s.headline_en, s.headline_el)}</ReactMarkdown></div>
+              <div className="prose prose-sm max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm]}>{pick(s.headline_en, s.headline_el)}</ReactMarkdown></div>
               {chart && (
                 <Card><CardHeader><CardTitle className="text-base">{pick(chart.question_en, chart.question_el)}</CardTitle>
                   {chart.base != null && <p className="text-xs text-muted-foreground">{t.base}: {chart.base}</p>}</CardHeader>
@@ -107,7 +108,7 @@ export default function PublicOpinionBarometerPage() {
               ) : full ? (
                 <div className="space-y-6">
                   <h2 className="font-serif text-xl font-semibold">{t.full}</h2>
-                  <div className="prose max-w-none"><ReactMarkdown>{pick(full.report_en, full.report_el)}</ReactMarkdown></div>
+                  <div className="prose max-w-none"><ReactMarkdown remarkPlugins={[remarkGfm]}>{pick(full.report_en, full.report_el)}</ReactMarkdown></div>
                   <h3 className="font-semibold">{t.questions}</h3>
                   {full.questions.map((q) => (
                     <Card key={q.id}><CardHeader><CardTitle className="text-base">{pick(q.question_en, q.question_el)}</CardTitle>

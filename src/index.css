@@ -379,3 +379,9 @@ img[src*="/assets/regtech-"] {
   @keyframes bs-settle { from { transform: rotateY(8deg); opacity: .4; } to { transform: none; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .broadsheet-turn-next, .broadsheet-turn-prev, .broadsheet-settle { animation: none; } }
 }
+
+/* Newspaper story tables: full width across both columns, hairline rules */
+.broadsheet-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.broadsheet-table th, .broadsheet-table td { border-bottom: 1px solid hsl(var(--ink) / 0.25); padding: 4px 8px; text-align: right; white-space: nowrap; }
+.broadsheet-table th:first-child, .broadsheet-table td:first-child { text-align: left; white-space: normal; min-width: 12rem; }
+.broadsheet-table thead th { border-bottom: 2px solid hsl(var(--ink)); font-family: ui-sans-serif, system-ui, sans-serif; }

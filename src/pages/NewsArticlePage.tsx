@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Building2, User } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,7 +87,7 @@ export default function NewsArticlePage() {
             <div className="prose max-w-none mt-8">
               <p className="text-lg font-medium text-foreground mb-4">{article.excerpt}</p>
               <div className="prose prose-lg max-w-none text-muted-foreground leading-relaxed">
-                <ReactMarkdown>{article.content || ""}</ReactMarkdown>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{article.content || ""}</ReactMarkdown>
               </div>
             </div>
           </article>

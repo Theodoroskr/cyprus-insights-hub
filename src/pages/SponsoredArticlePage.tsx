@@ -1,5 +1,6 @@
 import { NoIndex } from "@/components/NoIndex";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -100,7 +101,7 @@ export default function SponsoredArticlePage() {
             <TabsContent value="full">
               <div className="prose prose-lg max-w-none text-foreground">
                 {item.content ? (
-                  <div className="prose max-w-none leading-relaxed prose-headings:font-serif prose-headings:text-foreground prose-strong:text-foreground"><ReactMarkdown>{item.content || ""}</ReactMarkdown></div>
+                  <div className="prose max-w-none leading-relaxed prose-headings:font-serif prose-headings:text-foreground prose-strong:text-foreground"><ReactMarkdown remarkPlugins={[remarkGfm]}>{item.content || ""}</ReactMarkdown></div>
                 ) : (
                   <p className="text-muted-foreground italic">{item.summary || "Visit the sponsor for the full story."}</p>
                 )}
