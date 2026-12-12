@@ -24,7 +24,6 @@ import { getArticlesForPerson, getCoMentioned } from "@/data/knowledgeGraph";
 import { ProfileConnectionCard } from "@/components/profile/ProfileConnectionCard";
 import { ProfileNewsCard } from "@/components/profile/ProfileNewsCard";
 import { ProfileTimeline } from "@/components/profile/ProfileTimeline";
-import { BusinessTicker } from "@/components/BusinessTicker";
 import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { InsightBanner } from "@/components/banners/InsightBanner";
@@ -52,7 +51,6 @@ const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <BusinessTicker />
       <TopNavigation onSearch={() => {}} />
       
       {/* Cover Image */}

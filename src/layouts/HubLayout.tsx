@@ -5,7 +5,6 @@ import { HubNavigation } from "@/components/hub/HubNavigation";
 import { HubFooter } from "@/components/hub/HubFooter";
 import { LeaderboardAdSlot } from "@/components/banners/LeaderboardAdSlot";
 import { AdSlot } from "@/components/banners/AdSlot";
-import { BusinessTicker } from "@/components/BusinessTicker";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { HUB_TOP_SLOTS, HUB_MID_SLOTS, HUB_FOOTER_SLOTS } from "@/components/hub/HubMasthead";
 
@@ -59,7 +58,6 @@ export function HubLayout({ brand, children, onSearch, landing }: HubLayoutProps
 
   return (
     <div className="min-h-screen bg-background broadsheet-reader">
-      {landing && <BusinessTicker />}
       <HubNavigation brand={brandConfig} onSearch={handleSearch} />
       {landing && top && <div className="py-3"><div className="container mx-auto px-4"><AdSlot size="wide-banner" slotId={top} /></div></div>}
       {!landing && <LeaderboardAdSlot slotId="hub-top" />}

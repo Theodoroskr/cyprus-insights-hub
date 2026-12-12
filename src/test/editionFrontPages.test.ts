@@ -54,3 +54,10 @@ describe("What's News on the Greece edition", () => {
     expect(p.cy.length).toBe(12); expect(p.intl.length).toBe(0);
   });
 });
+
+import { readFileSync as rf } from "node:fs";
+describe("market prices bar", () => {
+  it("is not on hub or profile pages", () => {
+    for (const f of ["src/layouts/HubLayout.tsx", "src/pages/ProfilePage.tsx"]) expect(rf(f, "utf8")).not.toMatch(/<BusinessTicker/);
+  });
+});
