@@ -364,7 +364,7 @@ Deno.serve(async (req) => {
 
         // Scrape via Firecrawl
         const scrapeUrl = `${source.url}${resolveSourcePath(source.scrape_path)}`;
-        const scrapeResponse = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        const scrapeResponse = await fetch("https://api.firecrawl.dev/v2/scrape", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
@@ -428,7 +428,7 @@ Deno.serve(async (req) => {
             if (article.url && article.url.startsWith("http")) {
               try {
                 console.log(`  Deep-scraping article: ${article.url}`);
-                const articleScrape = await fetch("https://api.firecrawl.dev/v1/scrape", {
+                const articleScrape = await fetch("https://api.firecrawl.dev/v2/scrape", {
                   method: "POST",
                   headers: {
                     Authorization: `Bearer ${FIRECRAWL_API_KEY}`,

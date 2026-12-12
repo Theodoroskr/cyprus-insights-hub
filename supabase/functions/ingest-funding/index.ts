@@ -28,7 +28,7 @@ async function fetchText(url: string): Promise<string> {
   }
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) throw new Error("Blocked and no scraping service available");
-  const r = await fetch("https://api.firecrawl.dev/v1/scrape", {
+  const r = await fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ url, formats: ["html"] }), signal: AbortSignal.timeout(45000),
   });

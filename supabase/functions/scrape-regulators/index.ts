@@ -39,7 +39,7 @@ const SOURCES = [
 ];
 
 async function scrapeUrl(url: string, firecrawlKey: string): Promise<string> {
-  const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+  const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

@@ -270,7 +270,7 @@ async function crawlHtml(url: string): Promise<{ ok: boolean; text: string; erro
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) return { ok: false, text: "", error: "crawler not configured" };
   try {
-    const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ url, formats: ["rawHtml"], skipTlsVerification: true, timeout: 45000 }), signal: AbortSignal.timeout(55000),
     });

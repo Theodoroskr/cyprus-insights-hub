@@ -9,7 +9,7 @@ export async function firecrawlScrape(url: string, opts: { onlyMainContent?: boo
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) return { ok: false, markdown: "", error: "FIRECRAWL_API_KEY not configured" };
   try {
-    const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: opts.onlyMainContent ?? false, waitFor: 2000, timeout: 45000 }),
@@ -28,7 +28,7 @@ export async function firecrawlSearch(query: string, limit = 5): Promise<{ ok: b
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) return { ok: false, results: [], error: "FIRECRAWL_API_KEY not configured" };
   try {
-    const res = await fetch("https://api.firecrawl.dev/v1/search", {
+    const res = await fetch("https://api.firecrawl.dev/v2/search", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query, limit, tbs: "qdr:y", scrapeOptions: { formats: ["markdown"], onlyMainContent: true } }),
@@ -36,7 +36,7 @@ export async function firecrawlSearch(query: string, limit = 5): Promise<{ ok: b
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false) return { ok: false, results: [], error: `${res.status}: ${String(data.error ?? "search failed").slice(0, 240)}` };
-    return { ok: true, results: (data.data ?? []).map((r: { url: string; title?: string; markdown?: string; description?: string }) => ({ url: r.url, title: r.title ?? "", markdown: r.markdown ?? r.description ?? "" })) };
+    return { ok: true, results: (Array.isArray(data.data) ? data.data : data.data?.web ?? []).map((r: { url: string; title?: string; markdown?: string; description?: string }) => ({ url: r.url, title: r.title ?? "", markdown: r.markdown ?? r.description ?? "" })) };
   } catch (e) {
     return { ok: false, results: [], error: e instanceof Error ? e.message : String(e) };
   }

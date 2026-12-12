@@ -18,7 +18,7 @@ async function firecrawlHtml(url: string): Promise<{ ok: boolean; html: string; 
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) return { ok: false, html: "", finalUrl: url, error: "backup reader not configured" };
   try {
-    const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    const res = await fetch("https://api.firecrawl.dev/v2/scrape", {
       method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ url, formats: ["rawHtml"], onlyMainContent: false, waitFor: 2000, timeout: 45000 }),
       signal: AbortSignal.timeout(55000),
