@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 
-const linkCls = "hover:text-secondary transition-colors";
+const linkCls = "hover:underline";
 
 /** Thin top bar with commercial and contributor links (homepage only). */
 export function UtilityBar() {
   return (
-    <div className="bg-primary text-primary-foreground/80 text-xs">
-      <div className="container mx-auto px-4 h-8 flex items-center gap-5 overflow-x-auto whitespace-nowrap">
+    <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] text-[10px] uppercase tracking-[0.15em] border-b border-[hsl(var(--ink)/0.3)]">
+      <div className="container mx-auto px-4 h-8 flex items-center gap-5 divide-x divide-transparent overflow-x-auto whitespace-nowrap">
         <a className={linkCls} href="mailto:info@businesshub.cy?subject=Advertising%20%26%20media%20kit">Advertise / Media Kit</a>
         <a className={linkCls} href="mailto:info@businesshub.cy?subject=Press%20release">Submit Press Release</a>
         <a className={linkCls} href="mailto:info@businesshub.cy">Contact</a>
-        <a className={`${linkCls} ml-auto font-semibold text-secondary`} href="#newsletter">Free Newsletter</a>
+        <a className={`${linkCls} ml-auto font-bold`} href="#newsletter">Free Newsletter</a>
         <Link className={linkCls} to="/directory">Directory</Link>
       </div>
     </div>

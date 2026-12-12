@@ -58,16 +58,32 @@ type Labels = { analysis: string; glance: string; prev: string; next: string; se
 const EN: Labels = { analysis: "Analysis", glance: "The Day at a Glance", prev: "◂ Previous page", next: "Turn the page ▸", section: "Section", page: "Page", of: "of", loading: "Setting today's edition…", empty: "No stories yet.", locale: "en-GB" };
 export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημέρα με μια Ματιά", prev: "◂ Προηγούμενη σελίδα", next: "Γυρίστε τη σελίδα ▸", section: "Ενότητα", page: "Σελίδα", of: "από", loading: "Στοιχειοθετούμε τη σημερινή έκδοση…", empty: "Δεν υπάρχουν ακόμη ειδήσεις.", locale: "el-GR" };
 
+/** Every story id the newspaper can show across all its sections, plus each section's What's News picks. */
+export function editionShownIds(data: any[], sections: BroadsheetSection[]): string[] {
+  const ids = new Set<string>();
+  for (const sec of sections) {
+    let st = data.filter(sec.match);
+    if (st.length < 6) st = [...st, ...data.filter((a) => !st.includes(a))].slice(0, 14);
+    const page = st.slice(0, 13);
+    page.forEach((a) => ids.add(a.id));
+    const shown = new Set(page.map((a) => a.id));
+    Object.values(whatsNewsPicks(data.filter((a) => !shown.has(a.id)))).flat().forEach((a: any) => ids.add(a.id));
+  }
+  return [...ids];
+}
+
 /**
  * Newspaper front page block. Cyprus homepage and /broadsheet use the blended Cyprus pool;
  * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
  */
-export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics }:
-  { topics?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
+export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics, onShown }:
+  { onShown?: (ids: string[]) => void; topics?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
   const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
   const SECTIONS_ = sections;
+  const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_).join(",");
+  useEffect(() => { if (onShown && shownKey) onShown(shownKey.split(",")); }, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const cy = edition === "cy";
   const [params, setParams] = useSearchParams();
   const current = Math.max(0, SECTIONS_.findIndex((s) => s.key === params.get("section")));

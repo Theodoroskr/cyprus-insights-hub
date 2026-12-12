@@ -33,7 +33,7 @@ export function BannerPlaceholder({ size, label }: { size: AdSize; label?: strin
     <div className="flex justify-center">
       <a
         href="mailto:info@businesshub.cy?subject=Banner%20enquiry"
-        className={`w-full ${AD_SIZES[size]} rounded-lg border-2 border-dashed border-border bg-muted/50 flex ${compact ? "flex-row gap-3" : "flex-col gap-1"} items-center justify-center text-center text-muted-foreground hover:border-primary hover:text-foreground transition-colors`}
+        className={`w-full ${AD_SIZES[size]} border border-dashed border-[hsl(var(--ink)/0.4)] bg-transparent flex ${compact ? "flex-row gap-3" : "flex-col gap-1"} items-center justify-center text-center text-muted-foreground hover:border-primary hover:text-foreground transition-colors`}
       >
         <span className="text-[10px] uppercase tracking-widest">{label ?? "Advertise here"}</span>
         <span className="text-xs">{AD_DIMENSIONS[size]}</span>
@@ -66,11 +66,11 @@ export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
           if (internal && !isModifiedClick(e)) { e.preventDefault(); navigate(banner.click_url); }
         }}
         {...(internal ? {} : { target: "_blank", rel: "noopener noreferrer sponsored" })}
-        className={`relative block w-full rounded-lg overflow-hidden bg-muted ${spec}`}
+        className={`relative block w-full overflow-hidden border border-[hsl(var(--ink)/0.3)] ${spec}`}
       >
         <img src={banner.image_url} alt={banner.name} className="w-full h-full object-contain" loading="lazy" />
-        <span className="absolute top-1 right-1 text-[8px] uppercase tracking-widest bg-background/80 text-muted-foreground px-1.5 rounded">
-          Ad
+        <span className="absolute top-1 right-1 text-[8px] uppercase tracking-widest bg-[hsl(var(--newsprint)/0.9)] text-[hsl(var(--ink)/0.7)] px-1.5">
+          Advertisement
         </span>
       </a>
     </div>

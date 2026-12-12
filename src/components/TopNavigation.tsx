@@ -100,25 +100,25 @@ export function TopNavigation({ onSearch, lang: langProp }: TopNavigationProps) 
       {langProp && <PinSiteLang lang={langProp} />}
       {location.pathname !== "/" && <NewsTicker />}
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
-      <div className="bg-foreground text-background text-[10px] tracking-[0.15em] uppercase font-sans">
+      <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] text-[10px] tracking-[0.15em] uppercase font-sans border-b-[3px] border-double border-[hsl(var(--ink))]">
         <div className="container mx-auto px-4 flex items-center justify-between h-7">
-          <NetworkHomeLink className="font-semibold text-secondary hover:text-background transition-colors" />
+          <NetworkHomeLink className="font-bold hover:underline" />
           <div className="flex items-center gap-3 ml-auto sm:ml-0">
-            <EditionSwitcher lang={lang} tone="dark" />
-            <div role="group" aria-label="Site language" className="flex items-center gap-1 border-l border-background/30 pl-3">
+            <EditionSwitcher lang={lang} tone="print" />
+            <div role="group" aria-label="Site language" className="flex items-center gap-1 border-l border-[hsl(var(--ink)/0.3)] pl-3">
               {(["en", "el"] as const).map((l) => (
                 <button key={l} type="button" aria-pressed={lang === l} onClick={() => {
                   saveSiteLang(l);
                   const q = new URLSearchParams(location.search); q.set("lang", l);
                   navigate({ pathname: location.pathname, search: `?${q}`, hash: location.hash }, { replace: true });
-                }} className={lang === l ? "font-bold text-background" : "text-background/60 hover:text-background"}>{l.toUpperCase()}</button>
+                }} className={lang === l ? "font-bold underline decoration-2 underline-offset-4" : "text-[hsl(var(--ink)/0.6)] hover:text-[hsl(var(--ink))]"}>{l.toUpperCase()}</button>
               ))}
             </div>
           </div>
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border">
+      <header className="sticky top-0 z-50 bg-[hsl(var(--newsprint)/0.97)] backdrop-blur-sm border-b border-[hsl(var(--ink)/0.4)]">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14">
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">

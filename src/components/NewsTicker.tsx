@@ -22,12 +22,12 @@ export function NewsTicker() {
   const items = (data ?? []).map((a) => ({ ...a, shown: lang === "el" && a.title_el ? a.title_el : a.title }));
   if (items.length === 0) return null;
   return (
-    <div className="bg-card border-b border-border flex items-center text-xs">
-      <span className="shrink-0 bg-secondary text-secondary-foreground font-semibold uppercase tracking-wider px-3 py-2 z-10">{uiText("Latest news", lang)}</span>
+    <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] border-b border-[hsl(var(--ink)/0.4)] flex items-center text-xs">
+      <span className="shrink-0 bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))] font-bold uppercase tracking-[0.15em] text-[10px] px-3 py-2 z-10">{uiText("Latest news", lang)}</span>
       <div className="ticker-container py-2 flex-1 group">
         <div className="ticker-content [animation-duration:90s] group-hover:[animation-play-state:paused]">
           {[...items, ...items].map((a, i) => (
-            <Link key={`${a.id}-${i}`} to={articlePath(a.id, a.title) + (lang === "el" ? "?lang=el" : "")} className="inline-block px-6 text-foreground hover:text-secondary">
+            <Link key={`${a.id}-${i}`} to={articlePath(a.id, a.title) + (lang === "el" ? "?lang=el" : "")} className="inline-block px-6 font-source-serif hover:underline">
               <span className="text-secondary mr-2">•</span>{a.shown}
             </Link>
           ))}

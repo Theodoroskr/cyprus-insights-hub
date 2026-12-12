@@ -21,13 +21,14 @@ import { UtilityBar } from "@/components/UtilityBar";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { SectionHeadlines } from "@/components/home/SectionHeadlines";
 import { useSectionStories } from "@/hooks/useSectionStories";
+import { useMostRead } from "@/components/broadsheet/BroadsheetExtras";
 import { CpiHomeCard } from "@/components/home/CpiHomeCard";
 
 const HUB_KEYS = [{ id: "/fintech", vertical: "fintech" }, { id: "/sme", vertical: "sme" }, { id: "/compliance", vertical: "compliance" }];
 
-function HubTripleRow() {
+function HubTripleRow({ exclude }: { exclude: string[] }) {
   // Same pick as the Sections row, so the Hubs never repeat its headlines.
-  const { data } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS]);
+  const { data } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS], 2, exclude);
   const hubs = [
     {
       icon: <Landmark className="h-6 w-6 text-fintech" />,
@@ -96,6 +97,10 @@ function HubTripleRow() {
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  // Stories the newspaper and Most Read already show; Sections and The Hubs skip them.
+  const [paperIds, setPaperIds] = useState<string[]>([]);
+  const { data: mostRead = [] } = useMostRead();
+  const exclude = [...paperIds, ...mostRead.slice(0, 15).map((m: any) => m.article_id)];
   const [showBeta, setShowBeta] = useState(() => typeof window === "undefined" || !localStorage.getItem("bh_beta_dismissed"));
 
   const handleSearch = (query: string) => {
@@ -142,7 +147,7 @@ const Index = () => {
       {/* Main Content — content-first, FC-inspired density */}
       <main>
         {/* Intelligence Hub — 3-column hero layout */}
-        <BroadsheetEdition href={homepageHref} compact topics={<HeroBanner />} />
+        <BroadsheetEdition href={homepageHref} compact topics={<HeroBanner />} onShown={setPaperIds} />
 
         {/* Main homepage partner placement */}
         <SponsoredStudio />
@@ -151,7 +156,7 @@ const Index = () => {
         <div className="container mx-auto px-4 pt-6"><AdSlot size="billboard" slotId="homepage-feed-top" /></div>
 
         {/* Verticals strip */}
-        <SectionBanners />
+        <SectionBanners exclude={exclude} />
 
         {/* Intelligence Directory Preview */}
         <DirectoryPreview />
@@ -164,7 +169,7 @@ const Index = () => {
 
         
         {/* FinTech · EU Funding · Compliance — 3-column row */}
-        <HubTripleRow />
+        <HubTripleRow exclude={exclude} />
       </main>
 
       {/* Newsletter Signup */}

@@ -40,8 +40,8 @@ function SectionBannerItem({ icon, title, description, href, ctaText, stories }:
 
 export const SECTION_KEYS = [{ id: "compliance", vertical: "compliance" }, { id: "fintech", vertical: "fintech" }, { id: "regtech", vertical: "regtech" }, { id: "risk", vertical: "compliance" }];
 
-export function SectionBanners() {
-  const { data } = useSectionStories(SECTION_KEYS);
+export function SectionBanners({ exclude = [] }: { exclude?: string[] }) {
+  const { data } = useSectionStories(SECTION_KEYS, 2, exclude);
   return (
     <section className="section-rule">
       <div className="container mx-auto px-4">

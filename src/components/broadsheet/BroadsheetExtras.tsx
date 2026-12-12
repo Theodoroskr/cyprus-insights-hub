@@ -43,6 +43,16 @@ export function WhatsNews({ stories }: { stories: any[] }) {
 }
 
 /** "Most Read": numbered list from get_most_read_articles, skipping stories already on the page. */
+export const useMostRead = () => useQuery({
+    queryKey: ["broadsheet-most-read"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_most_read_articles", { _limit: 15 });
+      if (error) throw error;
+      return (data || []) as any[];
+    },
+    staleTime: 5 * 60_000,
+  });
+
 export function MostRead({ exclude }: { exclude: Set<string> }) {
   const { data = [] } = useQuery({
     queryKey: ["broadsheet-most-read"],

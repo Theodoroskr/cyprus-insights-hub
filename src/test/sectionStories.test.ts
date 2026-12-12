@@ -11,3 +11,10 @@ describe("pickPerSection", () => {
     expect(out.s3.map((x) => x.id)).toEqual(["d"]);
   });
 });
+
+describe("pickPerSection exclude", () => {
+  it("skips stories already shown in the newspaper", () => {
+    const out = pickPerSection([r("a", "fintech"), r("b", "fintech"), r("c", "fintech")], [{ id: "f", vertical: "fintech" }], 2, ["a"]);
+    expect(out.f.map((x) => x.id)).toEqual(["b", "c"]);
+  });
+});
