@@ -5,6 +5,7 @@ import { BrandLockup } from "@/components/brand/BrandLockup";
 import { EditionSwitcher } from "@/components/brand/EditionSwitcher";
 import { NetworkHomeLink } from "@/components/brand/NetworkHomeLink";
 import { NewsTicker } from "@/components/NewsTicker";
+import { showNewsTicker } from "@/lib/readingPages";
 import { PinSiteLang, saveSiteLang, uiText, useSiteLang } from "@/lib/siteLang";
 import { forwardRef, useEffect, useState, type AnchorHTMLAttributes } from "react";
 import { OPEN_MENU_EVENT } from "@/components/mobile/MobileTabBar";
@@ -100,7 +101,7 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
   return (
     <>
       {langProp && <PinSiteLang lang={langProp} />}
-      {location.pathname !== "/" && <NewsTicker />}
+      {showNewsTicker(location.pathname) && <NewsTicker />}
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
       <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] text-[10px] tracking-[0.15em] uppercase font-sans border-b-[3px] border-double border-[hsl(var(--ink))]">
         <div className="container mx-auto px-4 flex items-center justify-between h-7">

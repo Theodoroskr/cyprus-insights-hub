@@ -47,3 +47,5 @@
 - Newspaper masthead on every edition front page shows the serif `BHub Network` wordmark + edition name (never the PNG logo file); footer is a 5-column newspaper index headed by the same wordmark; `/broadsheet` redirects to `/`. Why: one newspaper homepage, owner's broadsheet nameplate.
 - Edition front pages end with the shared Newsroom (`EditorsNote`): daily `editorial_notes` from `generate-editorial-note` labelled automated, the unnamed Editor-in-Chief, standards, press-release/correction contacts and official-source link; the masthead's Newsroom link jumps to it. Why: one full-page newspaper layout and one traceable note per edition.
 - Edition suggestion note (Cyprus→Greek Cyprus, Greece→Greece edition): `EditionSuggest` + `src/lib/editionSuggest.ts`, browser time zone only, never redirects. Why: owner chose suggest, don't force.
+
+- Headline strip (`NewsTicker`) is hidden on reading pages (stories, Academy, calculators) via `showNewsTicker` (`src/lib/readingPages.ts`); section sub-bars under hub headers scroll away (not sticky). Why: owner wanted fewer distractions while reading.

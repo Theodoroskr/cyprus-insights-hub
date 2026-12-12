@@ -215,7 +215,7 @@ export default function RegTechPage() {
       <SectionSponsorStrip sectionKey="regtechhub" />
 
       {/* ─── Tab Bar ──────────────────────────────────────── */}
-      <div className="border-b border-border bg-card sticky top-14 z-40">
+      <div className="border-b border-border bg-card">
         <div className="container mx-auto px-4">
           <div className="flex items-center gap-0 overflow-x-auto">
             {tabs.map((tab) => (

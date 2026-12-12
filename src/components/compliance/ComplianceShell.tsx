@@ -61,7 +61,7 @@ export function ComplianceShell({ title, intro, children, masthead }: Props) {
         </section>
       )}
       {masthead && <SectionSponsorStrip sectionKey="compliancehub" />}
-      <nav aria-label="ComplianceHub sections" className="border-b border-border bg-card sticky top-14 z-40">
+      <nav aria-label="ComplianceHub sections" className="border-b border-border bg-card">
         <div className="container mx-auto px-4 flex overflow-x-auto">
           {COMPLIANCE_SECTIONS.map((s) => (
             <NavLink key={s.to} to={s.to} end={s.end}

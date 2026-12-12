@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NewsTicker } from "@/components/NewsTicker";
+import { showNewsTicker } from "@/lib/readingPages";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Search, User, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ export function HubNavigation({ brand, onSearch }: HubNavigationProps) {
 
   return (
     <>
-      {location.pathname !== "/" && <NewsTicker />}
+      {showNewsTicker(location.pathname) && <NewsTicker />}
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
       <div className="bg-foreground text-background text-[10px] tracking-[0.15em] uppercase font-sans">
         <div className="container mx-auto px-4 flex items-center justify-between h-7">

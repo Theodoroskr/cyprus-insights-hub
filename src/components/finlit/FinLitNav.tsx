@@ -12,18 +12,18 @@ function Item({ k, lang }: { k: string; lang: Lang }) {
   return (
     <li className="shrink-0">
       <NavLink to={m.path} end={m.key === "overview"} title={lang === "el" ? m.el : m.en}
-        className={({ isActive }) => `flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? `${FL_SOFT[a]} ${FL_TEXT[a]} ${FL_BORDER[a]} shadow-sm` : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+        className={({ isActive }) => `flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isActive ? `${FL_SOFT[a]} ${FL_TEXT[a]} ${FL_BORDER[a]} shadow-sm` : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
         <Icon className="h-4 w-4" aria-hidden />{lang === "el" ? m.short_el : m.short_en}
       </NavLink>
     </li>
   );
 }
 
-/** Sticky bar: Overview, then the sections grouped as Data / Learn / About; scrolls sideways on phones. */
+/** Section bar (scrolls away with the page): Overview, then the sections grouped as Data / Learn / About; scrolls sideways on phones. */
 export function FinLitNav({ lang }: { lang: Lang }) {
   return (
-    <nav aria-label={lang === "el" ? "Ενότητες" : "Financial Literacy sections"} className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
-      <ul className="container mx-auto px-4 flex items-center gap-1 overflow-x-auto py-2 [scrollbar-width:thin]">
+    <nav aria-label={lang === "el" ? "Ενότητες" : "Financial Literacy sections"} className="border-b bg-background/95">
+      <ul className="container mx-auto px-4 flex items-center gap-1 overflow-x-auto py-1 [scrollbar-width:thin]">
         <Item k="overview" lang={lang} />
         {FINLIT_GROUPS.map((g) => (
           <Fragment key={g.key}>
