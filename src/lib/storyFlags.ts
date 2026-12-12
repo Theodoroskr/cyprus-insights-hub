@@ -1,4 +1,5 @@
 import * as FLAGS from "country-flag-icons/string/3x2";
+import { CYPRUS_FLAG_SVG } from "@/lib/cyprusFlag";
 
 /** Country names (English + Greek), demonyms and capitals → ISO code. Only headline/summary are read, never the body. */
 const NAMES: Record<string, string[]> = {
@@ -50,7 +51,8 @@ export function storyCountries(title?: string | null, summary?: string | null): 
   return t.length ? t : found(summary ?? "");
 }
 
-const flagSvg = (code: string) => (FLAGS as Record<string, string>)[code];
+// The icon set draws Cyprus with a crude island and no olive branches, so use the official artwork.
+const flagSvg = (code: string) => (code === "CY" ? CYPRUS_FLAG_SVG : (FLAGS as Record<string, string>)[code]);
 const uri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 const cache = new Map<string, string>();
 
