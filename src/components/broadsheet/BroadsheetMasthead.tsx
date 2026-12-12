@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
-import logo from "@/assets/brand/bhub-network-logo.png.asset.json";
 import { EditionLinks } from "@/components/broadsheet/BroadsheetExtras";
 
 export type MastheadSection = { key: string; label: string };
@@ -19,14 +18,12 @@ export function BroadsheetMasthead({ sections, current, onGo, edition, compact, 
   const s = sections[current];
   return <>
     <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
-      <div data-testid="broadsheet-logo" className="flex flex-col items-center pt-3">
-        <img src={logo.url} alt="BHub Network" width={1920} height={640} className="h-20 sm:h-28 md:h-32 w-auto -my-4 sm:-my-6" />
-        <p className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.35em] mt-1">{EDITION_NAME[edition]}</p>
+      <div data-testid="broadsheet-logo" className="flex flex-col items-center pt-3 pb-1">
+        {compact
+          ? <p className="font-serif text-3xl sm:text-5xl md:text-6xl font-black tracking-tight leading-none">BHub Network</p>
+          : <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl font-black tracking-tight leading-none my-2">BHub Network</h1>}
+        <p className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.35em] mt-2">{EDITION_NAME[edition]}</p>
       </div>
-      {!compact && <>
-        <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
-        <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
-      </>}
       <div data-testid="broadsheet-dateline" className={`flex flex-col sm:flex-row sm:flex-wrap items-center sm:justify-between gap-1 sm:gap-2 pt-2 ${compact ? "" : "border-t border-[hsl(var(--ink))]"} font-sans text-[11px] uppercase tracking-wider`}>
         {compact ? <EditionLinks current={edition} /> : <span>Nicosia, Cyprus</span>}
         <span>{today}</span>

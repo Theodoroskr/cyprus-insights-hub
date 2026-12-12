@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { RssFeedLinks } from "@/components/RssFeedLinks";
 import { SOCIAL_LINKS } from "@/config/social";
 import { XIcon } from "@/components/icons/XIcon";
-import logo from "@/assets/brand/bhub-network-logo.png.asset.json";
 import { NetworkHomeLink } from "@/components/brand/NetworkHomeLink";
 import { useNetworkEdition } from "@/lib/networkEditions";
 import { Linkedin, Facebook } from "lucide-react";
@@ -24,8 +23,8 @@ export function Footer() {
     <footer className="print-footer text-primary-foreground pt-6 pb-10">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between gap-4 pb-5 border-b border-primary-foreground/25">
-          <Link to="/" aria-label="BHub Network home">
-            <img src={logo.url} alt="BHub Network" width={1920} height={640} className="h-10 sm:h-12 w-auto [filter:brightness(0)_invert(1)]" />
+          <Link to="/" aria-label="BHub Network home" className="font-serif text-2xl sm:text-3xl font-black tracking-tight leading-none hover:underline underline-offset-4">
+            BHub Network
           </Link>
           <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="font-sans text-xs uppercase tracking-widest hover:underline underline-offset-4">
             Back to top ↑
