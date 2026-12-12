@@ -1,3 +1,4 @@
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
@@ -55,8 +56,8 @@ export const EL_LABELS: Labels = { analysis: "Ανάλυση", glance: "Η Ημ�
  * Newspaper front page block. Cyprus homepage and /broadsheet use the blended Cyprus pool;
  * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
  */
-export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy" }:
-  { href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
+export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics }:
+  { topics?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
   const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
@@ -115,6 +116,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
             </button>
           ))}
         </nav>
+        {compact && topics}
 
         <div className="broadsheet-stage mt-6"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}

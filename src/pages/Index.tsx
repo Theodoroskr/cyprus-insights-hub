@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { NewsTicker } from "@/components/NewsTicker";
 import { TopNavigation } from "@/components/TopNavigation";
 import { HeroBanner } from "@/components/banners/HeroBanner";
-import { VerticalNavigator } from "@/components/VerticalNavigator";
 import { SectionBanners } from "@/components/banners/SectionBanners";
 import { BroadsheetEdition, homepageHref } from "@/pages/BroadsheetPage";
 import { SponsoredStudio } from "@/components/SponsoredStudio";
@@ -113,8 +112,7 @@ const Index = () => {
       {/* Top Navigation */}
       <TopNavigation onSearch={handleSearch} />
 
-      {/* Compact Masthead + Trending Topics — FC style */}
-      <HeroBanner />
+      <h1 className="sr-only">BusinessHub.cy — Cyprus business intelligence</h1>
 
       {/* Free Beta Banner */}
       {showBeta && (
@@ -131,13 +129,11 @@ const Index = () => {
         </div>
       )}
 
-      {/* Vertical Navigator — category tabs */}
-      <VerticalNavigator />
 
       {/* Main Content — content-first, FC-inspired density */}
       <main>
         {/* Intelligence Hub — 3-column hero layout */}
-        <BroadsheetEdition href={homepageHref} compact />
+        <BroadsheetEdition href={homepageHref} compact topics={<HeroBanner />} />
 
         {/* Main homepage partner placement */}
         <SponsoredStudio />

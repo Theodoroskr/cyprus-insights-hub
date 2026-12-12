@@ -4,7 +4,6 @@ import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 import { AdSlot } from "@/components/banners/AdSlot";
-import { Button } from "@/components/ui/button";
 import { BroadsheetEdition, type BroadsheetSection } from "@/pages/BroadsheetPage";
 import { buildIntlHome } from "@/lib/internationalHome";
 import { intlSectionPath } from "@/lib/internationalSections";
@@ -38,7 +37,6 @@ export default function InternationalPage() {
     { key: "c", label: "Companies & Investment", match: (a) => companies.has(a.id) },
     { key: "d", label: "Fintech & Compliance", match: (a) => fin.has(a.id) },
   ];
-  const briefTarget = home.brief.length ? "#brief" : "#top";
 
   return <div className="min-h-screen bg-background">
     <SEOHead title="Business intelligence across markets | BHub Network"
@@ -47,14 +45,7 @@ export default function InternationalPage() {
     <TopNavigation onSearch={() => {}} />
     <div className="container mx-auto px-4 pt-5"><AdSlot size="wide-banner" slotId="intl-top" /></div>
     <main className="container mx-auto px-4 py-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-secondary">BHub Network · International edition</p>
-      <h1 className="font-serif text-3xl md:text-4xl font-bold mt-1">Business intelligence across markets</h1>
-      <p className="text-muted-foreground mt-2 max-w-3xl">Follow company developments, investment, regulation, funding and economic data across Cyprus, Greece and the EU.</p>
-      <div className="flex flex-wrap gap-3 mt-4">
-        <Button asChild><a href="#markets">Explore markets</a></Button>
-        <Button asChild variant="outline"><a href={briefTarget}>Read the latest brief</a></Button>
-      </div>
-
+      <h1 className="sr-only">Business intelligence across markets</h1>
       <section aria-labelledby="top" className="mt-8">
         <h2 id="top" className="sr-only scroll-mt-24">Top stories</h2>
         <BroadsheetEdition compact edition="intl" stories={paper} loading={isLoading} sections={sections} href={storyHref} />
