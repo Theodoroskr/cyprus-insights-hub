@@ -13,6 +13,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { CookieConsent } from "./components/CookieConsent";
 import { RouteSEODefaults } from "./components/RouteSEODefaults";
 import { NewsprintSite } from "./components/NewsprintSite";
+import { EditionSuggest } from "./components/EditionSuggest";
 import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
@@ -151,6 +152,7 @@ const App = () => (
             <BrowserRouter>
               <RouteSEODefaults />
               <NewsprintSite />
+              <EditionSuggest />
               <Suspense fallback={<RouteLoader />}>
                 <AuthReturn />
                 {ON_GR_HOST ? (
