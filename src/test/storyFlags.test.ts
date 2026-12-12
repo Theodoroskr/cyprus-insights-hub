@@ -15,3 +15,11 @@ describe("story flags", () => {
   it("a story's own photo is kept", () => expect(storyImage("https://x.com/photo.jpg", "business", "a", null, "Cyprus and Greece")).toBe("https://x.com/photo.jpg"));
   it("no photo gets flags", () => expect(storyImage(null, "business", "a", null, "Cyprus and Greece")).toMatch(/^data:image\/svg/));
 });
+
+import { storyCountries as order } from "@/lib/storyFlags";
+describe("flag order", () => {
+  it("follows the headline order", () => {
+    expect(order("Armenia – Cyprus From Business Opportunities to Joint Action")).toEqual(["AM", "CY"]);
+    expect(order("Cyprus and Greece sign energy deal")).toEqual(["CY", "GR"]);
+  });
+});

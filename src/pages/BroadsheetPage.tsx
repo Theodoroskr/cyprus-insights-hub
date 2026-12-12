@@ -36,9 +36,8 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
       </p>
       <Link to={href(a)} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
-      </Link>
       {img && (
-        <figure className="mt-3">
+        <figure className={`mt-3 ${img.flags ? "border-2 border-[hsl(var(--ink))]" : ""}`}>
           <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading="lazy" />
           {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">{img.flags ? "Flags" : "Illustration"}</figcaption>}
         </figure>
@@ -47,6 +46,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
         {text}
       </p>
       {metric && <p className="mt-2 inline-block border border-[hsl(var(--ink))] px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider">{metric}</p>}
+      </Link>
       {follow && <div className="mt-2"><StoryFollowRow story={a} /></div>}
     </article>
   );

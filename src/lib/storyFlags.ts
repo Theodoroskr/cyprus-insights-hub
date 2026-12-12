@@ -34,12 +34,14 @@ const RULES = Object.entries(NAMES).map(([code, names]) => ({
 }));
 
 function found(text: string): string[] {
-  const out: string[] = [];
+  const hits: { code: string; at: number }[] = [];
   for (const r of RULES) {
     const lower = text.replace(/\b[A-Z]{2,3}\b/g, (m) => (r.upper.includes(m) ? m : "·"));
-    if (r.re.test(lower)) out.push(r.code);
+    const m = r.re.exec(lower);
+    if (m) hits.push({ code: r.code, at: m.index });
   }
-  return out;
+  // Flags follow the order the countries are named in.
+  return hits.sort((a, b) => a.at - b.at).map((h) => h.code);
 }
 
 /** Countries a story is about: headline first, else summary. More than two means "no flags". */
@@ -58,12 +60,20 @@ export function flagArt(codes: string[]): string | null {
   const key = codes.join("-");
   if (cache.has(key)) return cache.get(key)!;
   const W = 1600, H = 900;
-  const img = (c: string, x: number, w: number, h: number, y: number) =>
-    `<image href="${uri(flagSvg(c))}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`;
+  // Nested <svg> with "slice" so each flag fills its half (a data-URI <image> keeps the flag's own "meet" fit).
+  const img = (c: string, x: number, w: number, h: number, y: number) => {
+    const src = flagSvg(c);
+    const vb = /viewBox="([^"]+)"/.exec(src)?.[1] ?? "0 0 513 342";
+    const inner = src.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+    // Flags on a plain field (Cyprus, Japan…) are shown whole on that colour so the emblem is never cut off.
+    const field = /^<path fill="(#F{3}(?:F{3})?)" d="M0 0h\d+v\d+H0z"\/>/.exec(inner)?.[1];
+    const bg = field ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${field}"/>` : "";
+    return `${bg}<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}" preserveAspectRatio="xMidYMid ${field ? "meet" : "slice"}">${inner}</svg>`;
+  };
   const body = codes.length === 1
     ? img(codes[0], 0, W, H, 0)
     : `${img(codes[0], 0, W / 2, H, 0)}${img(codes[1], W / 2, W / 2, H, 0)}<rect x="${W / 2 - 3}" y="0" width="6" height="${H}" fill="#1b2230"/>`;
-  const out = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#eee"/>${body}</svg>`);
+  const out = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${body}</svg>`);
   cache.set(key, out);
   return out;
 }
