@@ -6,6 +6,8 @@ import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
+import { WhatsNews, MostRead, EditionLinks, whatsNewsPicks } from "@/components/broadsheet/BroadsheetExtras";
+import { StoryFollowRow } from "@/components/stories/StoryHooks";
 
 type Href = (a: any) => string;
 const prototypeHref: Href = (a) => `/broadsheet/story/${a.id}`;
@@ -20,7 +22,7 @@ const SECTIONS = [
 
 const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
-function Story({ a, lead, img, href }: { a: any; lead?: boolean; img?: PageImage; href: Href }) {
+function Story({ a, lead, img, href, follow }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean }) {
   const metric = keyMetric(a);
   const text = a.summary || a.what_happened || "";
   return (
@@ -38,6 +40,7 @@ function Story({ a, lead, img, href }: { a: any; lead?: boolean; img?: PageImage
         {text}
       </p>
       {metric && <p className="mt-2 inline-block border border-[hsl(var(--ink))] px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider">{metric}</p>}
+      {follow && <div className="mt-2"><StoryFollowRow story={a} /></div>}
     </article>
   );
 }
@@ -73,6 +76,8 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
   const mid = rest.slice(0, 4);
   const imgs = pageImages(lead ? [lead, ...mid.filter((_, i) => i % 2 === 0)] : []);
   const side = rest.slice(4, 12);
+  const shown = new Set([lead, ...mid, ...side].filter(Boolean).map((a: any) => a.id));
+  const leftover = data.filter((a) => !shown.has(a.id));
   const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
 
   return (
@@ -84,7 +89,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
           <h1 className="font-serif text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
           </>}
           <div className={`flex flex-wrap justify-between gap-2 pt-2 ${compact ? "" : "border-t border-[hsl(var(--ink))]"} font-sans text-[11px] uppercase tracking-wider`}>
-            <span>Nicosia, Cyprus</span><span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
+            {compact ? <EditionLinks /> : <span>Nicosia, Cyprus</span>}<span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
           </div>
         </header>
         <BroadsheetTicker />
@@ -104,7 +109,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
             className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
             {isLoading ? <p className="font-serif italic py-20 text-center">Setting today's type…</p> : !lead ? <p className="font-serif italic py-20 text-center">No stories yet.</p> : (
               <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
-                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} /></div>
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead img={imgs[lead.id]} href={href} follow={compact} /></div>
                 <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
                   {mid.map((a, i) => <Story key={a.id} a={a} img={i % 2 === 0 ? imgs[a.id] : undefined} href={href} />)}
@@ -125,6 +130,8 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
         </div>
 
         {compact && <div className="mt-8"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
+        {compact && <WhatsNews stories={leftover} />}
+        {compact && <MostRead exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
           <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">◂ Previous page</button>
           <span>Page {section.key.toUpperCase()}1</span>

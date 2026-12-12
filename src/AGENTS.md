@@ -1,5 +1,6 @@
 # Frontend rules
 
+- Homepage newspaper adds (compact only) What's News two pillars + Most Read from `BroadsheetExtras.tsx`, each excluding stories already on the page. Why: WSJ-style sections without repeats.
 - Homepage news is the newspaper layout `BroadsheetEdition` (`src/pages/BroadsheetPage.tsx`, links via `articlePath`, markets line `BroadsheetTicker` from `market_quotes`); `/broadsheet` keeps the prototype links. Why: owner chose the newspaper look; one layout, no story twice.
 - `/rankings` uses only `get_rankings()` (security invoker) + `market_quotes`, each list sourced. Why: official data only.
 - Top menu: `src/config/siteSections.ts`. Why: one list for menu and tests.
