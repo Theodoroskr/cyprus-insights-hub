@@ -13,9 +13,9 @@ export function Footer() {
   const { visible: showPeople } = useWhoIsWhoVisible();
   const edition = useNetworkEdition();
   return (
-    <footer className="navy-gradient text-primary-foreground py-12">
+    <footer className="print-footer text-primary-foreground py-12">
       <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-5 gap-8">
+        <div className="footer-cols grid md:grid-cols-5 gap-8">
           {/* Brand */}
           <div className="md:col-span-1">
             <div className="mb-4">
@@ -27,13 +27,13 @@ export function Footer() {
                 : "Your comprehensive platform for Cyprus business intelligence, regulatory compliance, and EU funding opportunities."}
             </p>
             <div className="flex gap-3">
-              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on LinkedIn" title="BusinessHub.cy on LinkedIn" className="w-8 h-8 rounded-full bg-navy-light hover:bg-secondary/20 flex items-center justify-center transition-colors">
+              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on LinkedIn" title="BusinessHub.cy on LinkedIn" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
                 <Linkedin className="h-4 w-4" />
               </a>
-              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on Facebook" title="BusinessHub.cy on Facebook" className="w-8 h-8 rounded-full bg-navy-light hover:bg-secondary/20 flex items-center justify-center transition-colors">
+              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on Facebook" title="BusinessHub.cy on Facebook" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
                 <Facebook className="h-4 w-4" />
               </a>
-              <a href={SOCIAL_LINKS.x} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on X" title="BusinessHub.cy on X" className="w-8 h-8 rounded-full bg-navy-light hover:bg-secondary/20 flex items-center justify-center transition-colors">
+              <a href={SOCIAL_LINKS.x} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on X" title="BusinessHub.cy on X" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
                 <XIcon className="h-3.5 w-3.5" />
               </a>
             </div>

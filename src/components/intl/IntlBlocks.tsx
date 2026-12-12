@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import { StoryMeta } from "@/components/StoryMeta";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, ExternalLink } from "lucide-react";
@@ -17,7 +18,7 @@ import { databrowserUrl } from "@/lib/eurostatView";
 /** Shared pieces of the International homepage and its section pages. */
 export type Row = IntlStory & { body_markdown?: string | null };
 
-const COLUMNS = "id,title,summary,what_happened,published_at,image_url,vertical,tags,edition,greece_related,gr_section,cross_border_note,featured_until";
+const COLUMNS = "id,title,summary,what_happened,published_at,image_url,vertical,tags,edition,greece_related,gr_section,cross_border_note,featured_until, reading_minutes";
 
 /** Newest published stories of the Cyprus and Greece editions; the page makes its own selection from them. */
 export function useNetworkStories(limit = 300) {
@@ -53,6 +54,7 @@ export function StoryList({ rows, compact }: { rows: Row[]; compact?: boolean })
       </Link>
       <div className="min-w-0">
         <MarketTag s={s} />
+        <StoryMeta story={s} time={false} />
         <Link to={storyHref(s)} className={`font-serif font-semibold hover:underline break-words line-clamp-3 ${compact ? "text-base leading-snug" : "text-lg"}`}>{s.title}</Link>
         {!compact && s.summary && <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{s.summary}</p>}
       </div>
@@ -65,7 +67,7 @@ export function MiniCard({ s, rows, i }: { s: Row; rows: Row[]; i: number }) {
       <img src={listImage(rows, i)} alt="" loading="lazy" data-vertical={s.vertical ?? undefined} data-seed={s.id} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
     </div>
     <span className="block mt-2"><MarketTag s={s} /></span>
-    <h3 className="font-serif font-semibold leading-snug line-clamp-3 group-hover:underline">{s.title}</h3>
+    <StoryMeta story={s} time={false} /><h3 className="font-serif font-semibold leading-snug line-clamp-3 group-hover:underline">{s.title}</h3>
     <p className="text-xs text-muted-foreground mt-1">{format(new Date(s.published_at), "d MMM yyyy")}</p>
   </Link>;
 }

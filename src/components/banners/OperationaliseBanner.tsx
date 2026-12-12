@@ -20,7 +20,7 @@ export function OperationaliseBanner({
   href = "/resources",
 }: OperationaliseBannerProps) {
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
+    <div className="print-frame p-6">
       <div className="flex items-center gap-3 mb-4">
         <div className="w-9 h-9 rounded-lg bg-compliance/10 flex items-center justify-center">
           <Settings className="h-4 w-4 text-compliance" />

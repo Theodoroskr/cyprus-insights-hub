@@ -6,7 +6,7 @@ export function ComplianceSuiteBanner() {
   const navigate = useNavigate();
 
   return (
-    <div className="py-5">
+    <div className="print-frame-scope py-5">
       <div className="container mx-auto px-4 flex justify-center">
         <div
           className="relative w-full max-w-[728px] h-[90px] rounded-lg overflow-hidden border border-border/40 bg-primary flex items-center justify-between px-6 cursor-pointer hover:border-secondary/40 transition-colors"

@@ -836,6 +836,7 @@ export type Database = {
           original_language: string | null
           published_at: string | null
           quality_flag: string | null
+          reading_minutes: number | null
           source_id: string | null
           source_url: string | null
           status: Database["public"]["Enums"]["article_status"]
@@ -874,6 +875,7 @@ export type Database = {
           original_language?: string | null
           published_at?: string | null
           quality_flag?: string | null
+          reading_minutes?: never
           source_id?: string | null
           source_url?: string | null
           status?: Database["public"]["Enums"]["article_status"]
@@ -911,6 +913,7 @@ export type Database = {
           original_language?: string | null
           published_at?: string | null
           quality_flag?: string | null
+          reading_minutes?: never
           source_id?: string | null
           source_url?: string | null
           status?: Database["public"]["Enums"]["article_status"]

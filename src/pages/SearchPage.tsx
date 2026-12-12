@@ -1,4 +1,5 @@
 import { articlePath } from "@/lib/articleUrl";
+import { StoryMeta } from "@/components/StoryMeta";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { useState, useEffect } from "react";
 import { useSearchParams, Link } from "react-router-dom";
@@ -40,7 +41,7 @@ export default function SearchPage() {
       supabase.from("directory_companies").select("id, company_name, slug, city, activity_description, registration_no").or(`company_name.ilike.${q},registration_no.ilike.${q}`).limit(20),
       supabase.from("people").select("id, name, slug, photo, title, is_whoiswho").ilike("name", q).limit(20),
       supabase.from("directory_articles").select("id, title, slug, excerpt, article_type, cover_image").eq("is_published", true).ilike("title", q).limit(20),
-      supabase.from("cna_articles").select("id, title, summary, image_url, vertical, published_at, body_markdown").eq("status", "published").contains("edition", ["cy"]).or(filters.join(",")).order("published_at", { ascending: false }).limit(30),
+      supabase.from("cna_articles").select("id, title, summary, image_url, vertical, published_at, body_markdown, reading_minutes").eq("status", "published").contains("edition", ["cy"]).or(filters.join(",")).order("published_at", { ascending: false }).limit(30),
     ]).then(([c, p, a, n]) => {
       setCompanies(c.data ?? []);
       setPeople(p.data ?? []);
@@ -101,7 +102,7 @@ export default function SearchPage() {
                         <Badge variant="outline" className="text-[10px] uppercase tracking-wider">{SECTION_LABEL[s.vertical] ?? s.vertical}</Badge>
                         <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(s.published_at), { addSuffix: true })}</span>
                       </div>
-                      <p className="font-semibold text-foreground group-hover:text-secondary line-clamp-1">{s.title}</p>
+                      <StoryMeta story={s} time={false} /><p className="font-semibold text-foreground group-hover:text-secondary line-clamp-1">{s.title}</p>
                       <p className="text-sm text-muted-foreground line-clamp-1">{s.summary}</p>
                     </div>
                   </Link>

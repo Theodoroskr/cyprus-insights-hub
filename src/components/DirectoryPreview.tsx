@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { StoryMeta } from "@/components/StoryMeta";
 import { Link } from "react-router-dom";
 import { Building2, Users, ArrowRight, Search, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ export function DirectoryPreview({ exclude = [] }: { exclude?: string[] }) {
               <div key={c.story.id} className="py-3 border-b border-dotted border-[hsl(var(--ink)/0.4)]">
                 <span className="block font-sans text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{c.company}</span>
                 <Link to={articlePath(c.story.id, c.story.title)} className="block font-serif font-bold text-sm leading-snug hover:underline mt-0.5">{c.story.title}</Link>
+                <StoryMeta story={c.story} className="mt-1" />
                 {c.companySlug && <Link to={`/directory/company/${c.companySlug}`} className="inline-block mt-1 text-[11px] text-muted-foreground hover:underline">Company profile →</Link>}
               </div>
             ))}

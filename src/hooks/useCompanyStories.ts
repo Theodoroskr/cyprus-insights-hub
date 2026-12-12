@@ -14,7 +14,7 @@ export function useCompanyStories(exclude: string[] = [], n = 6) {
       if (!l.length) return [];
       const ids = [...new Set(l.map((x) => x.article_id))].slice(0, 200);
       const [{ data: stories }, { data: cos }] = await Promise.all([
-        supabase.from("cna_articles").select("id,title,vertical,published_at").eq("status", "published")
+        supabase.from("cna_articles").select("id,title,vertical,published_at, reading_minutes").eq("status", "published")
           .contains("edition", ["cy"]).in("id", ids).order("published_at", { ascending: false }),
         supabase.from("directory_companies").select("id,slug").in("id", [...new Set(l.map((x) => x.entity_id))].slice(0, 200)),
       ]);

@@ -410,3 +410,36 @@ img[src*="/assets/regtech-"] {
     font-size: 3.6em; line-height: 0.85; padding: 0.06em 0.1em 0 0;
   }
 }
+
+/* Newspaper print frame for banners and promos: square, thin ink rules, no gradients or shadows. */
+@layer components {
+  .print-frame {
+    position: relative;
+    background-color: hsl(var(--newsprint));
+    color: hsl(var(--ink));
+    border-top: 3px double hsl(var(--ink));
+    border-bottom: 1px solid hsl(var(--ink) / 0.5);
+    border-left: 0; border-right: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .print-frame-dark { background-color: hsl(var(--ink)); color: hsl(var(--newsprint)); }
+  .print-frame *, .print-frame-scope * { border-radius: 0 !important; box-shadow: none !important; }
+  .print-frame [class*="bg-gradient"], .print-frame-scope [class*="bg-gradient"], .print-frame-scope [class*="navy-gradient"] {
+    background-image: none !important; background-color: hsl(var(--ink)) !important;
+  }
+  .print-frame .bg-secondary, .print-frame-scope .bg-secondary,
+  .print-frame .bg-primary, .print-frame-scope a.bg-primary, .print-frame-scope button.bg-primary {
+    background-color: hsl(var(--ink)) !important; color: hsl(var(--newsprint)) !important;
+  }
+  .print-frame-dark .bg-secondary, .print-frame-dark .bg-primary { background-color: hsl(var(--newsprint)) !important; color: hsl(var(--ink)) !important; }
+  .print-frame .text-secondary, .print-frame-scope .text-secondary { color: inherit !important; text-decoration: underline; text-underline-offset: 3px; }
+  .print-frame h2, .print-frame h3, .print-frame h4 { font-family: "Playfair Display", Georgia, serif; }
+
+  /* Footer in ink with newspaper typography. */
+  .print-footer { background: hsl(var(--ink)) !important; border-top: 4px double hsl(var(--newsprint) / 0.6); }
+  .print-footer * { border-radius: 0 !important; }
+  .print-footer h3, .print-footer h4 { font-family: "Source Sans 3", system-ui, sans-serif; font-variant: small-caps; letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.75rem; border-bottom: 1px solid hsl(var(--newsprint) / 0.25); padding-bottom: 0.4rem; }
+  .print-footer ul a, .print-footer li a { font-family: "Source Serif 4", Georgia, serif; }
+  @media (min-width: 768px) { .print-footer .footer-cols > * + * { border-left: 1px solid hsl(var(--newsprint) / 0.18); padding-left: 1.5rem; } }
+}

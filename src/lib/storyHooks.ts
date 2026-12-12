@@ -61,3 +61,10 @@ export function readingMinutes(s: { summary?: string | null; what_happened?: str
   const words = [s.summary, s.what_happened, s.why_it_matters, s.what_to_do, s.body_markdown].filter(Boolean).join(" ").trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
+
+/** Minutes to read a preview: the stored full-text count, else counted from a loaded body; null when there is no full text. */
+export function storyMinutes(s: { reading_minutes?: number | null; body_markdown?: string | null } & Parameters<typeof readingMinutes>[0]): number | null {
+  if (typeof s.reading_minutes === "number") return s.reading_minutes;
+  if (s.body_markdown && s.body_markdown.trim()) return readingMinutes(s);
+  return null;
+}

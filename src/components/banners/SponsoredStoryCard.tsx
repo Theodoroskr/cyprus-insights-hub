@@ -25,7 +25,7 @@ export function SponsoredStoryCard() {
   const body = (
     <>
       {item.image_url && (
-        <div className="aspect-[16/9] overflow-hidden rounded-lg bg-muted mb-3">
+        <div className="aspect-[16/9] overflow-hidden bg-muted mb-3">
           <img src={item.image_url} alt={item.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
         </div>
       )}

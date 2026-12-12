@@ -34,7 +34,7 @@ export function VerticalConnection() {
         .limit(20);
       if (!links || links.length < 3) return;
       const [{ data: arts }, { data: ppl }] = await Promise.all([
-        supabase.from("cna_articles").select("id, title, vertical, published_at").in("id", links.map((l) => l.article_id)),
+        supabase.from("cna_articles").select("id, title, vertical, published_at, reading_minutes").in("id", links.map((l) => l.article_id)),
         supabase.from("people").select("id, name, title, slug, photo, is_whoiswho").in("id", links.map((l) => l.entity_id)),
       ]);
       const mapped: Connection[] = [];

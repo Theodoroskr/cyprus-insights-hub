@@ -1,4 +1,5 @@
 import { currentHost, editionLinks } from "@/lib/networkEditions";
+import { StoryMeta } from "@/components/StoryMeta";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -23,7 +24,7 @@ export function WhatsNews({ stories }: { stories: any[] }) {
         {list.map((a) => (
           <li key={a.id} className="border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2">
             <Link to={articlePath(a.id, a.title)} className="hover:underline">
-              <span className="font-serif font-bold text-[15px] leading-snug">{a.title}</span>
+              <StoryMeta story={a} /><span className="font-serif font-bold text-[15px] leading-snug">{a.title}</span>
               {a.summary && <span className="block font-source-serif text-sm text-[hsl(var(--ink)/0.8)] line-clamp-2 mt-0.5">{a.summary}</span>}
             </Link>
           </li>

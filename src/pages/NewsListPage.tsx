@@ -1,4 +1,5 @@
 import { articlePath } from "@/lib/articleUrl";
+import { StoryMeta } from "@/components/StoryMeta";
 import { isInternationalStory, INTERNATIONAL_LABEL, matchesScope, readScope, writeScope, type StoryScope } from "@/lib/storyOrigin";
 import { ScopeToggle } from "@/components/ScopeToggle";
 import { useState, useEffect, useMemo } from "react";
@@ -24,7 +25,7 @@ const HUBS = [
 ] as const;
 const LABEL: Record<string, string> = { general: "Business", sme: "Business", fintech: "FinTech", compliance: "Compliance", regtech: "RegTech", tourism: "Tourism" };
 
-interface Item { id: string; title: string; excerpt: string | null; image: string; href: string; date: string | null; label: string; vertical: string | null }
+interface Item { id: string; title: string; excerpt: string | null; image: string; href: string; date: string | null; label: string; vertical: string | null; story?: any }
 
 export default function NewsListPage() {
   const [hub, setHub] = useState<string>(() => new URLSearchParams(window.location.search).get("hub") || "all");
@@ -43,7 +44,7 @@ export default function NewsListPage() {
   useEffect(() => { setNews([]); setPage(1); setMore(true); }, [hub]);
 
   useEffect(() => {
-    let q = supabase.from("cna_articles").select("id, title, summary, image_url, vertical, published_at, body_markdown, source_id, source_url")
+    let q = supabase.from("cna_articles").select("id, title, summary, image_url, vertical, published_at, body_markdown, source_id, source_url, reading_minutes")
       .eq("status", "published").contains("edition", ["cy"]).order("published_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
     const h = HUBS.find((x) => x.key === hub) as any;
     if (h?.verticals) q = q.in("vertical", h.verticals);
@@ -57,7 +58,7 @@ export default function NewsListPage() {
   const items: Item[] = useMemo(() => {
     const a: Item[] = blendNews(news as any[]).filter((n: any) => matchesScope(n, scope)).map((n: any) => ({
       id: n.id, title: n.title, excerpt: n.summary, href: articlePath(n.id, n.title), date: n.published_at,
-      image: storyImage(n.image_url, n.vertical, n.id, n.body_markdown), label: (LABEL[n.vertical] || "News") + (isInternationalStory(n) ? ` · ${INTERNATIONAL_LABEL}` : ""), vertical: n.vertical,
+      image: storyImage(n.image_url, n.vertical, n.id, n.body_markdown), label: (LABEL[n.vertical] || "News") + (isInternationalStory(n) ? ` · ${INTERNATIONAL_LABEL}` : ""), vertical: n.vertical, story: n,
     }));
     if (hub !== "all" || scope === "international") {
       const imgs = distinctNeighbours(a.map((x) => x.image), a.map((x) => x.vertical));
@@ -111,6 +112,7 @@ export default function NewsListPage() {
               </div>
               <div className="p-8 flex flex-col justify-center">
                 <Badge variant="outline" className="w-fit mb-3">{featured.label}</Badge>
+                {featured.story && <StoryMeta story={featured.story} time={false} />}
                 <h2 className="text-2xl font-serif font-bold text-foreground group-hover:text-secondary transition-colors leading-snug line-clamp-3">{featured.title}</h2>
                 {featured.excerpt && <p className="text-muted-foreground mt-3 line-clamp-3">{featured.excerpt}</p>}
                 {featured.date && (
@@ -134,6 +136,7 @@ export default function NewsListPage() {
                 <Badge className="absolute top-3 left-3 bg-foreground/80 text-background text-xs">{a.label}</Badge>
               </div>
               <div className="p-4">
+                {a.story && <StoryMeta story={a.story} time={false} />}
                 <h3 className="font-serif font-bold text-foreground group-hover:text-secondary transition-colors line-clamp-2">{a.title}</h3>
                 {a.excerpt && <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{a.excerpt}</p>}
                 {a.date && (

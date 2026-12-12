@@ -1,4 +1,5 @@
 import { articlePath } from "@/lib/articleUrl";
+import { StoryMeta } from "@/components/StoryMeta";
 import { isInternationalStory, INTERNATIONAL_LABEL } from "@/lib/storyOrigin";
 import { ReactNode, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -72,7 +73,7 @@ export function LeadStoriesView({ hub, latest, aside, below, allNewsHref = "/new
                 )}
               </div>
               <h3 className="font-serif text-lg font-semibold text-foreground leading-snug mb-2 line-clamp-4 group-hover:text-secondary transition-colors">{a.title}</h3>
-              <p className="text-xs text-muted-foreground">{fullDate(a.publishedAt)}</p>
+              <p className="text-xs text-muted-foreground">{fullDate(a.publishedAt)} · {a.readTime}</p>
             </Link>
           ))}
         </div>
@@ -85,7 +86,7 @@ export function LeadStoriesView({ hub, latest, aside, below, allNewsHref = "/new
             {latest.map((a) => (
               <li key={a.id} className="py-3">
                 <Link to={articlePath(a.id, a.title)} className="block font-serif text-[15px] font-semibold text-foreground leading-snug hover:text-secondary transition-colors line-clamp-3">
-                  {a.title || a.what_happened}
+                  <StoryMeta story={a} time={false} />{a.title || a.what_happened}
                 </Link>
                 {isInternationalStory(a) && <span className="text-[10px] font-semibold uppercase tracking-wider text-secondary mr-2">{INTERNATIONAL_LABEL}</span>}
                 <time dateTime={a.published_at} title={fullDate(a.published_at)} className="text-xs text-muted-foreground">{ago(a.published_at)}</time>

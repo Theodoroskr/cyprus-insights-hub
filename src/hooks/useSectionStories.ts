@@ -9,7 +9,7 @@ export function useSectionStories(keys: { id: string; vertical: string }[], n = 
     queryKey: ["section-stories", keys.map((k) => `${k.id}:${k.vertical}`).join(","), n, exclude.join(",")],
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const { data } = await supabase.from("cna_articles").select("id,title,vertical,published_at")
+      const { data } = await supabase.from("cna_articles").select("id,title,vertical,published_at, reading_minutes")
         .eq("status", "published").contains("edition", ["cy"]).in("vertical", verticals as any)
         .order("published_at", { ascending: false }).limit(200);
       return pickPerSection((data ?? []) as SectionStory[], keys, n, exclude);

@@ -29,7 +29,7 @@ export function PremiumCTABanner() {
 
   return (
     <>
-      <section className="section-rule">
+      <section className="section-rule print-frame-scope">
         <div className="container mx-auto px-4 pb-8">
           <div className="navy-gradient text-primary-foreground py-10 px-8">
             <div className="text-center mb-8">

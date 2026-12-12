@@ -13,7 +13,7 @@ export function PartnerStrip({
   if (!partners || partners.length === 0) return null;
 
   return (
-    <div className="w-full py-8 bg-muted/30 border-y border-border">
+    <div className="print-frame w-full py-8">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-center gap-2 mb-6">
           <span className="text-xs text-muted-foreground uppercase tracking-wider">

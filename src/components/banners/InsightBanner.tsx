@@ -16,7 +16,7 @@ export function InsightBanner({
 }: InsightBannerProps) {
   if (variant === "prominent") {
     return (
-      <div className="rounded-xl bg-primary text-primary-foreground p-6 sm:p-8 shadow-lg">
+      <div className="print-frame print-frame-dark p-6 sm:p-8 shadow-lg">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
           <div className="w-12 h-12 rounded-xl bg-secondary/20 flex items-center justify-center shrink-0">
             <Mail className="h-6 w-6 text-secondary" />
@@ -39,7 +39,7 @@ export function InsightBanner({
   }
 
   return (
-    <div className={`rounded-lg border border-secondary/20 bg-secondary/5 ${variant === "slim" ? "p-4" : "p-5"}`}>
+    <div className={`print-frame ${variant === "slim" ? "p-4" : "p-5"}`}>
       <div className="flex items-start gap-3">
         <div className="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center shrink-0 mt-0.5">
           <Info className="h-4 w-4 text-secondary" />

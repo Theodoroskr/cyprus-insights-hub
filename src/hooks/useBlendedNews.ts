@@ -4,7 +4,7 @@ import { blendNews } from "@/lib/blendNews";
 import { pinHighlighted } from "@/lib/highlight";
 import { cyprusHomeMix } from "@/lib/editionMix";
 
-const COLUMNS = "id, title, summary, image_url, vertical, published_at, what_happened, body_markdown, why_it_matters, what_to_do, tags, source_id, source_url, featured_until, edition";
+const COLUMNS = "id, title, summary, image_url, vertical, published_at, what_happened, body_markdown, why_it_matters, what_to_do, tags, source_id, source_url, featured_until, edition, reading_minutes";
 /** Stories in the Cyprus homepage pool. */
 export const HOME_POOL_SIZE = 120;
 

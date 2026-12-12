@@ -1,4 +1,5 @@
 import { canonicalUrl } from "@/lib/seo";
+import { StoryMeta } from "@/components/StoryMeta";
 import NotFound from "@/pages/NotFound";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -37,7 +38,7 @@ function useGreeceStories(section?: string, tag?: string, org?: string) {
     queryKey: ["gr-stories", section, tag, org],
     queryFn: async () => {
       let q = supabase.from("cna_articles")
-        .select("id,title,title_el,summary,summary_el,published_at,image_url,vertical,tags,gr_section,cross_border_note,body_markdown")
+        .select("id,title,title_el,summary,summary_el,published_at,image_url,vertical,tags,gr_section,cross_border_note,body_markdown,reading_minutes")
         .eq("status", "published").contains("edition", ["gr"]).order("published_at", { ascending: false }).limit(30);
       if (section) q = q.eq("gr_section", section);
       if (tag) q = q.contains("tags", [tag]);
@@ -64,6 +65,7 @@ function StoryList({ items, lang, compact }: { items: Story[]; lang: Lang; compa
       <div className="min-w-0">
       {!s.gr_section && <span lang={lang} className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">{isInternationalStory(s) ? (lang === "el" ? "Διεθνή" : "International") : (lang === "el" ? "Κύπρος" : "Cyprus")}</span>}
       {s.tags?.includes("Press release") && <span lang={lang} className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-0.5">{lang === "el" ? "Δελτίο Τύπου" : "Press release"}</span>}
+      <StoryMeta story={s} time={false} locale={lang === "el" ? "el-GR" : "en-GB"} />
       <Link to={grLangHref(articlePath(s.id, s.title), lang)} lang={lang} className={`font-serif font-semibold hover:underline break-words line-clamp-3 ${compact ? "text-base leading-snug" : "text-lg"}`}>{pick(lang, s.title_el, s.title)}</Link>
       {!compact && pick(lang, s.summary_el, s.summary) && <p lang={lang} className="text-sm text-muted-foreground mt-1 line-clamp-2">{pick(lang, s.summary_el, s.summary)}</p>}
       {s.cross_border_note && <p className="text-xs mt-1 text-secondary-foreground">↔ {s.cross_border_note}</p>}
@@ -167,7 +169,7 @@ function useOthers() {
     queryKey: ["gr-others"],
     queryFn: async () => {
       const { data } = await supabase.from("cna_articles")
-        .select("id,title,title_el,summary,summary_el,what_happened,published_at,image_url,vertical,tags,gr_section,cross_border_note,greece_related")
+        .select("id,title,title_el,summary,summary_el,what_happened,published_at,image_url,vertical,tags,gr_section,cross_border_note,greece_related,reading_minutes")
         .eq("status", "published").contains("edition", ["cy"]).not("edition", "cs", "{gr}")
         .order("published_at", { ascending: false }).limit(250);
       return (data ?? []) as Other[];

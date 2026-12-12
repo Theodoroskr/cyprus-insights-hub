@@ -1,4 +1,5 @@
 import { NoIndex } from "@/components/NoIndex";
+import { StoryMeta } from "@/components/StoryMeta";
 import { isInternationalStory, INTERNATIONAL_LABEL } from "@/lib/storyOrigin";
 import { articleImage, FALLBACK_IMAGE } from "@/lib/fallbackImage";
 import { SOCIAL_SAME_AS } from "@/config/social";
@@ -143,7 +144,7 @@ export default function ArticlePage() {
           // Fetch related
           supabase
             .from("cna_articles")
-            .select("id, title, what_happened, image_url, vertical, published_at, summary, tags, source_id")
+            .select("id, title, what_happened, image_url, vertical, published_at, summary, tags, source_id, reading_minutes")
             .eq("status", "published").contains("edition", ["cy"])
             .eq("vertical", data.vertical)
             .neq("id", data.id)
@@ -416,13 +417,13 @@ export default function ArticlePage() {
                   <h2 id="read-next" className="section-label mb-4">{isEl ? "Διαβάστε επίσης" : "Read next"}</h2>
                   <Link to={articlePath(related[0].id, related[0].title)} className="group flex gap-4 mb-4">
                     <img src={listImage(related, 0)} alt="" className="w-28 h-20 sm:w-40 sm:h-24 rounded-md object-cover shrink-0" />
-                    <span className="font-serif font-bold text-lg leading-snug group-hover:text-secondary transition-colors line-clamp-3">{related[0].title || related[0].what_happened}</span>
+                    <span className="min-w-0"><StoryMeta story={related[0]} locale={isEl ? "el-GR" : "en-GB"} /><span className="font-serif font-bold text-lg leading-snug group-hover:text-secondary transition-colors line-clamp-3">{related[0].title || related[0].what_happened}</span></span>
                   </Link>
                   <ul className="divide-y divide-border border-t border-border">
                     {related.slice(1, 4).map((r) => (
                       <li key={r.id}>
                         <Link to={articlePath(r.id, r.title)} className="block py-3 font-serif text-base leading-snug hover:text-secondary transition-colors">
-                          {r.title || r.what_happened}
+                          <StoryMeta story={r} locale={isEl ? "el-GR" : "en-GB"} />{r.title || r.what_happened}
                         </Link>
                       </li>
                     ))}

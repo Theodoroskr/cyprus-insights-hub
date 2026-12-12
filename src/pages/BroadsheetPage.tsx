@@ -2,7 +2,7 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useBlendedNews } from "@/hooks/useBlendedNews";
-import { keyMetric, storyKicker, readingMinutes } from "@/lib/storyHooks";
+import { keyMetric, storyKicker, storyMinutes } from "@/lib/storyHooks";
 import { pageImages, type PageImage } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
@@ -26,13 +26,13 @@ const fmtTime = (d?: string, locale = "en-GB") => (d ? new Date(d).toLocaleTimeS
 function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean; locale?: string }) {
   const metric = keyMetric(a);
   const kicker = storyKicker(a);
-  const mins = readingMinutes(a);
+  const mins = storyMinutes(a);
   const text = a.summary || a.what_happened || "";
   return (
     <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
       <p data-testid="story-kicker" className="flex justify-between gap-2 font-sans text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--ink)/0.7)] mb-1">
         <span className="truncate">{kicker}</span>
-        <span className="shrink-0">{fmtTime(a.published_at, locale)}{a.published_at ? " · " : ""}{mins} {locale.startsWith("el") ? "λεπτά ανάγνωσης" : "min read"}</span>
+        <span className="shrink-0">{fmtTime(a.published_at, locale)}{a.published_at ? " · " : ""}{mins ? `${mins} ${locale.startsWith("el") ? "λεπτά ανάγνωσης" : "min read"}` : ""}</span>
       </p>
       <Link to={href(a)} className="group block">
         <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>

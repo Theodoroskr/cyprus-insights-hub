@@ -11,7 +11,7 @@ export function LeaderboardAdSlot({ variant = "light", slotId = "leaderboard" }:
   const banner = useActiveBanner(slotId);
   if (!banner && !PLACEHOLDER_SLOTS.has(slotId)) return null;
   return (
-    <div className={`py-5 ${variant === "dark" ? "bg-primary/5" : ""}`}>
+    <div className="print-frame-scope py-5">
       <div className="container mx-auto px-4">
         <AdSlot size="leaderboard" slotId={slotId} />
       </div>

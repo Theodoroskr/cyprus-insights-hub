@@ -117,7 +117,7 @@ export function HubNewsBlock({ title, verticals, hubKey, accent = "text-secondar
                 </div>
                 <Badge variant="outline" className="rounded-none text-[10px] uppercase tracking-wider mb-2">{a.label}</Badge>
                 <h4 className="font-serif text-base font-bold text-foreground leading-snug line-clamp-3 group-hover:text-secondary transition-colors">{a.title}</h4>
-                <div className="text-xs text-muted-foreground mt-1">{a.date}</div>
+                <div className="text-xs text-muted-foreground mt-1">{a.date} · {a.readTime}</div>
               </Link>
             ))}
           </div>

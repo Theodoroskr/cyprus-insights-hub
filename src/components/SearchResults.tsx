@@ -1,4 +1,5 @@
 import { articlePath } from "@/lib/articleUrl";
+import { StoryMeta } from "@/components/StoryMeta";
 import { useWhoIsWhoVisible } from "@/hooks/useIsAdmin";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
@@ -28,7 +29,7 @@ export function SearchResults({ query, onClose }: SearchResultsProps) {
     Promise.all([
       supabase
         .from("cna_articles")
-        .select("id, title, summary, vertical, published_at")
+        .select("id, title, summary, vertical, published_at, reading_minutes")
         .eq("status", "published").contains("edition", ["cy"])
         .or(`title.ilike.${q},summary.ilike.${q}`)
         .order("published_at", { ascending: false })
@@ -98,7 +99,7 @@ export function SearchResults({ query, onClose }: SearchResultsProps) {
                       {news.map((item) => (
                         <Link key={item.id} to={articlePath(item.id, item.title)} className="block bento-card p-4 hover:border-secondary/40 cursor-pointer">
                           <Badge variant="outline" className="mb-2">{verticalLabel(item.vertical)}</Badge>
-                          <h4 className="font-medium text-primary mb-1">{item.title}</h4>
+                          <StoryMeta story={item} /><h4 className="font-medium text-primary mb-1">{item.title}</h4>
                           {item.summary && <p className="text-sm text-muted-foreground line-clamp-2">{item.summary}</p>}
                           {item.published_at && (
                             <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">

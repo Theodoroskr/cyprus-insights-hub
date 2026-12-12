@@ -26,7 +26,7 @@ export function SidebarBanner({
   const Icon = icons[variant];
 
   return (
-    <div className="bento-card p-4 border-secondary/20 hover:border-secondary/40 transition-colors relative overflow-hidden">
+    <div className="print-frame p-4 transition-colors relative overflow-hidden">
       <Badge 
         variant="outline" 
         className="absolute top-3 right-3 text-[9px] text-muted-foreground/60 border-muted-foreground/20"

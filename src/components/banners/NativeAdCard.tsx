@@ -21,7 +21,7 @@ export function NativeAdCard({
 }: NativeAdCardProps) {
   if (variant === "compact") {
     return (
-      <div className="bento-card p-4 border-secondary/30 hover:border-secondary/50 transition-colors relative group">
+      <div className="print-frame p-4 transition-colors relative group">
         <Badge 
           variant="outline" 
           className="absolute top-2 right-2 text-[10px] text-muted-foreground border-muted-foreground/30"
@@ -43,7 +43,7 @@ export function NativeAdCard({
   }
 
   return (
-    <div className="bento-card p-6 border-secondary/30 hover:border-secondary/50 transition-colors relative group">
+    <div className="print-frame p-6 transition-colors relative group">
       <Badge 
         variant="outline" 
         className="absolute top-4 right-4 text-[10px] text-muted-foreground border-muted-foreground/30"

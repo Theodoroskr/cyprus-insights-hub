@@ -1,0 +1,1 @@
+ALTER TABLE public.cna_articles ADD COLUMN IF NOT EXISTS reading_minutes integer GENERATED ALWAYS AS (CASE WHEN coalesce(btrim(body_markdown),'') = '' THEN NULL ELSE greatest(1, ceil(coalesce(array_length(regexp_split_to_array(btrim(body_markdown), '\s+'),1),0) / 200.0))::int END) STORED;
