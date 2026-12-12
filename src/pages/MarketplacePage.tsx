@@ -18,6 +18,9 @@ import { Dashboard } from "@/components/marketplace/Dashboard";
 import { ArticleEditor, emptyArticle } from "@/components/marketplace/ArticleEditor";
 import { CartPanel } from "@/components/marketplace/CartPanel";
 import { ARTICLE_LIMITS, euro } from "@/lib/marketplace";
+import { useSiteLang } from "@/lib/siteLang";
+import { SITE_URL } from "@/lib/seo";
+import { MP_TEXT, mpJsonLd } from "@/lib/marketplaceSeo";
 import { addCartItem, CART_STORAGE_KEY, cartTotal, makeCartItem, parseCart, type CartItem, type CheckoutRequest } from "@/lib/marketplaceCart";
 
 function initialCart(): CartItem[] {
@@ -36,6 +39,8 @@ export default function MarketplacePage() {
   const [login, setLogin] = useState<"login" | "register" | null>(null);
   const [newPr, setNewPr] = useState(false);
   const paid = params.get("checkout") === "done";
+  const lang = useSiteLang();
+  const t = MP_TEXT[lang];
 
   const packages = useQuery({ queryKey: ["mp-packages"], queryFn: async () => (await supabase.from("mp_article_packages").select("*").eq("active", true).order("sort_order")).data ?? [] });
   const placements = useQuery({ queryKey: ["mp-placements"], queryFn: async () => ((await supabase.from("mp_banner_placements").select("*").eq("active", true).order("sort_order")).data ?? []) as unknown as Placement[] });
@@ -74,16 +79,16 @@ export default function MarketplacePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Marketplace — Sponsored Articles, Free Press Releases & Banners | BHub Network" description="Submit one free press release per company, publish sponsored articles and book monthly banner placements across the Cyprus, Greece and International editions." />
+      <SEOHead title={t.seoTitle} description={t.seoDescription} path="/marketplace" breadcrumbs={[{ name: t.home, href: "/" }, { name: "Marketplace", href: "/marketplace" }]} jsonLd={mpJsonLd(lang, SITE_URL, packages.data ?? [])} />
       <PaymentTestModeBanner />
       <TopNavigation onSearch={() => {}} />
       <main className="container mx-auto px-4 py-8 max-w-6xl">
         <header className="border-b-4 border-double border-[hsl(var(--ink))] pb-4 mb-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="text-[11px] uppercase tracking-[0.2em]">BHub Network · Marketplace</div>
-              <h1 className="font-serif text-4xl md:text-5xl font-bold">Reach business readers in Cyprus, Greece and beyond</h1>
-              <p className="mt-2 max-w-2xl">Submit your company's free press release, publish a sponsored article or book a banner for a whole calendar month. Every submission is checked by our editors.</p>
+              <div className="text-[11px] uppercase tracking-[0.2em]">{t.kicker}</div>
+              <h1 className="font-serif text-4xl md:text-5xl font-bold">{t.h1}</h1>
+              <p className="mt-2 max-w-2xl">{t.intro}</p>
             </div>
             <Button variant="outline" className="gap-2 shrink-0" onClick={() => setCartOpen(true)} aria-label={`Open cart with ${cart.length} items`}>
               <ShoppingCart className="h-4 w-4" /> Cart ({cart.length}) · {euro(cartTotal(cart))}
@@ -93,22 +98,20 @@ export default function MarketplacePage() {
         {paid && <div className="border-2 border-[hsl(var(--ink))] p-3 mb-6" data-testid="checkout-done">Thank you, your payment went through. Your credits or bookings appear below within a few seconds.</div>}
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex-wrap h-auto mb-6">
-            <TabsTrigger value="press-release">Free Press Release</TabsTrigger>
-            <TabsTrigger value="articles">Sponsored Articles</TabsTrigger>
-            <TabsTrigger value="banners">Advertise with Banners</TabsTrigger>
-            <TabsTrigger value="dashboard">My dashboard</TabsTrigger>
+            <TabsTrigger value="press-release">{t.tabPr}</TabsTrigger>
+            <TabsTrigger value="articles">{t.tabArticles}</TabsTrigger>
+            <TabsTrigger value="banners">{t.tabBanners}</TabsTrigger>
+            <TabsTrigger value="dashboard">{t.tabDashboard}</TabsTrigger>
           </TabsList>
           <TabsContent value="press-release">
             <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 border border-[hsl(var(--ink)/0.35)] p-6">
               <div>
-                <div className="text-[11px] uppercase tracking-widest">One per company · Free</div>
-                <h2 className="font-serif text-3xl font-bold mt-1">Share your company's announcement</h2>
-                <p className="mt-3 text-sm">Send one press release for editorial review in Cyprus (English or Greek), Greece (Greek) or International (English). There is no charge and no article credit is used.</p>
+                <div className="text-[11px] uppercase tracking-widest">{t.prKicker}</div>
+                <h2 className="font-serif text-3xl font-bold mt-1">{t.prH2}</h2>
+                <p className="mt-3 text-sm">{t.prIntro}</p>
                 <ul className="list-disc pl-5 mt-4 space-y-2 text-sm">
-                  <li>One free submission per company, across all editions.</li>
-                  <li>Our editors can approve, request changes or reject it.</li>
-                  <li>Accepted announcements are labelled <strong>Press release</strong>, never presented as independent reporting or paid sponsored content.</li>
-                  <li>Headline up to {ARTICLE_LIMITS.headline} characters; summary up to {ARTICLE_LIMITS.summaryWords} words; body {ARTICLE_LIMITS.bodyMin}–{ARTICLE_LIMITS.bodyMax} words.</li>
+                  {t.prRules.map((x) => <li key={x}>{x}</li>)}
+                  <li>{t.limits(ARTICLE_LIMITS)}</li>
                 </ul>
               </div>
               <div className="border-l border-[hsl(var(--ink)/0.25)] pl-6 flex flex-col justify-center items-start gap-3">
@@ -132,21 +135,16 @@ export default function MarketplacePage() {
             </div>
             <div className="grid md:grid-cols-2 gap-6 mt-8 text-sm">
               <div>
-                <h2 className="font-serif text-xl font-bold mb-2">How it works</h2>
+                <h2 className="font-serif text-xl font-bold mb-2">{t.howH2}</h2>
                 <ol className="list-decimal pl-5 space-y-1">
-                  <li>Add one or more packages to your cart and pay once.</li>
-                  <li>Write your article. One credit covers one article in one edition: Cyprus (English or Greek), Greece (Greek) or International (English).</li>
-                  <li>Submit it. A credit is reserved while our editors review it; a rejected article gets its credit back.</li>
-                  <li>Once approved, it is published with a clear "Sponsored Content" label.</li>
+                  {t.how.map((x) => <li key={x}>{x}</li>)}
                 </ol>
               </div>
               <div>
-                <h2 className="font-serif text-xl font-bold mb-2">Article requirements</h2>
+                <h2 className="font-serif text-xl font-bold mb-2">{t.reqH2}</h2>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li>Headline up to {ARTICLE_LIMITS.headline} characters; summary up to {ARTICLE_LIMITS.summaryWords} words</li>
-                  <li>Body {ARTICLE_LIMITS.bodyMin}–{ARTICLE_LIMITS.bodyMax} words</li>
-                  <li>Cover image with caption and credit, plus up to two more images</li>
-                  <li>Up to two external links</li>
+                  <li>{t.limits(ARTICLE_LIMITS)}</li>
+                  {t.req.map((x) => <li key={x}>{x}</li>)}
                 </ul>
               </div>
             </div>
@@ -165,6 +163,17 @@ export default function MarketplacePage() {
             )}
           </TabsContent>
         </Tabs>
+        <section className="mt-12 border-t-4 border-double border-[hsl(var(--ink))] pt-6" data-testid="marketplace-faq" aria-labelledby="mp-faq">
+          <h2 id="mp-faq" className="font-serif text-2xl font-bold mb-4">{t.faqH2}</h2>
+          <div className="grid md:grid-cols-2 gap-x-8 gap-y-5 text-sm">
+            {t.faq.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-serif text-lg font-bold">{f.q}</h3>
+                <p className="mt-1">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
       <Footer />
       <CartPanel
