@@ -5,6 +5,7 @@ import { removeStrayGreek } from "../_shared/strayGreek.ts";
 import { grEditionFields } from "../_shared/greeceEdition.ts";
 import { isGreeceRelated } from "../_shared/greeceRelated.ts";
 import { cleanArticleMarkdown } from "./cleanArticleMarkdown.ts";
+import { articleQualityProblem } from "../_shared/articleQuality.ts";
 import { articlePageProblem, canonicalArticleUrl, notAStoryPage, describesMissingPage, listingPageProblem, prepareListingMarkdown } from "./listingPage.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
@@ -508,7 +509,10 @@ Deno.serve(async (req) => {
             const intelligence = await enrichWithAI(article.title, fullBody, vertical, LOVABLE_API_KEY);
 
             if (describesMissingPage(intelligence.summary, intelligence.what_happened)) { console.warn(`  Rejected (AI saw a missing page): ${article.url}`); sourceResult.rejected = (sourceResult.rejected || 0) + 1; continue; }
-            const status = source.auto_publish ? "published" : "draft";
+            // Garbled "???" or leftover form fields: hold as a draft for an editor instead of publishing.
+            const qualityFlag = articleQualityProblem(article.title, fullBody, intelligence.summary);
+            if (qualityFlag) console.warn(`  Held for review (${qualityFlag}): ${article.url}`);
+            const status = source.auto_publish && !qualityFlag ? "published" : "draft";
 
             // A publisher logo, or a photo another story already uses, is not this story's own picture.
             let storyPicture = ownStoryImage(articleImageUrl);
@@ -558,6 +562,7 @@ Deno.serve(async (req) => {
                 tags: [...new Set([...intelligence.tags, ...(gr?.extraTags ?? []), source.slug, source.category])],
                 // Editors' label for stories to present on BusinessHub.gr later; does not change the edition.
                 greece_related: isGreeceRelated({ title: article.title, summary: intelligence.summary, body: fullBody, tags: intelligence.tags, edition: gr?.edition }),
+                quality_flag: qualityFlag,
                 status,
                 published_at: status === "published" ? new Date().toISOString() : null,
               });
