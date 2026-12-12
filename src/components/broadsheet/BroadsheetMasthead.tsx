@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
+import logo from "@/assets/brand/bhub-network-logo.png.asset.json";
 import { EditionLinks } from "@/components/broadsheet/BroadsheetExtras";
 
 export type MastheadSection = { key: string; label: string };
@@ -10,12 +11,18 @@ type Props = {
 };
 
 /** One header + section navigation for every newspaper edition (Cyprus, Greece, International). */
+const EDITION_NAME = { cy: "Cyprus Edition", gr: "Έκδοση Ελλάδας", intl: "International Edition" } as const;
+
 export function BroadsheetMasthead({ sections, current, onGo, edition, compact, today, labels }: Props) {
   const active = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { active.current?.scrollIntoView?.({ block: "nearest", inline: "center" }); }, [current]);
   const s = sections[current];
   return <>
     <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
+      <div data-testid="broadsheet-logo" className="flex flex-col items-center pt-3">
+        <img src={logo.url} alt="BHub Network" width={1920} height={640} className="h-20 sm:h-28 md:h-32 w-auto -my-4 sm:-my-6" />
+        <p className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.35em] mt-1">{EDITION_NAME[edition]}</p>
+      </div>
       {!compact && <>
         <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
         <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>

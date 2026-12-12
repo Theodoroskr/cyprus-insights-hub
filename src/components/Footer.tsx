@@ -4,160 +4,65 @@ import { Link } from "react-router-dom";
 import { RssFeedLinks } from "@/components/RssFeedLinks";
 import { SOCIAL_LINKS } from "@/config/social";
 import { XIcon } from "@/components/icons/XIcon";
-import { BrandLockup } from "@/components/brand/BrandLockup";
+import logo from "@/assets/brand/bhub-network-logo.png.asset.json";
 import { NetworkHomeLink } from "@/components/brand/NetworkHomeLink";
 import { useNetworkEdition } from "@/lib/networkEditions";
-import { Building2, Mail, Phone, MapPin, Linkedin, Facebook, Landmark, Shield, Newspaper, Briefcase, Cpu, ArrowRight, Megaphone, Compass, Zap } from "lucide-react";
+import { Linkedin, Facebook } from "lucide-react";
 
 export function Footer() {
   const { visible: showPeople } = useWhoIsWhoVisible();
   const edition = useNetworkEdition();
+  const col = (title: string, links: [string, string][]) => (
+    <div>
+      <h4 className="mb-3">{title}</h4>
+      <ul className="space-y-1.5 text-sm text-primary-foreground/75">
+        {links.map(([to, label]) => <li key={to + label}><Link to={to} className="hover:underline underline-offset-2">{label}</Link></li>)}
+      </ul>
+    </div>
+  );
   return (
-    <footer className="print-footer text-primary-foreground py-12">
+    <footer className="print-footer text-primary-foreground pt-6 pb-10">
       <div className="container mx-auto px-4">
-        <div className="footer-cols grid md:grid-cols-5 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="mb-4">
-              <BrandLockup edition={edition} inverse />
+        <div className="flex items-center justify-between gap-4 pb-5 border-b border-primary-foreground/25">
+          <Link to="/" aria-label="BHub Network home">
+            <img src={logo.url} alt="BHub Network" width={1920} height={640} className="h-10 sm:h-12 w-auto [filter:brightness(0)_invert(1)]" />
+          </Link>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="font-sans text-xs uppercase tracking-widest hover:underline underline-offset-4">
+            Back to top ↑
+          </button>
+        </div>
+
+        <div className="footer-cols grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8 pt-6">
+          {col("News & Analysis", [["/news", "Latest News"], ["/interviews", "Interviews"], ["/economy", "Economic Indicators"], ["/rankings", "Cyprus Rankings"], ["/resources", "Resources"], ...(WHOISWHO_PUBLIC ? [["/whoiswho", "Who's Who"] as [string, string]] : [])])}
+          {col("Markets & Data", [["/directory", "Business Directory"], ["/trade", "Trade Intelligence"], ["/real-estate", "Real Estate"], ["/tourism", "Tourism Intelligence"], ["/intelligence/mastercard", "Consumer Spending"], ["/open-data", "Official Data Sources"]])}
+          {col("Regulation & Hubs", [["/compliance", "ComplianceHub.cy"], ["/fintech", "FinTechHub.cy"], ["/regtech", "RegTechHub.cy"], ["/energy", "EnergyHub.cy"], ["/explore", "TourismHub.cy"], ["/funding", "EU Funding"]])}
+          {col("Editions & Learning", [["/", "Cyprus Edition"], ["/greece", "Greece Edition"], ["/intl", "International Edition"], ["/financial-literacy/academy", "Academy"], ["/financial-literacy", "Financial Literacy"]])}
+          <div className="col-span-2 md:col-span-1">
+            <h4 className="mb-3">Advertise & Contact</h4>
+            <ul className="space-y-1.5 text-sm text-primary-foreground/75">
+              <li><a href="mailto:info@businesshub.cy?subject=Media%20kit" className="hover:underline underline-offset-2">Media kit</a></li>
+              <li><a href="mailto:info@businesshub.cy?subject=Press%20release" className="hover:underline underline-offset-2">Submit a press release</a></li>
+              <li><a href="mailto:info@businesshub.cy" className="hover:underline underline-offset-2">info@businesshub.cy</a></li>
+              <li>BusinessHub Ltd · Nicosia, Cyprus</li>
+            </ul>
+            <div className="flex gap-2 mt-4">
+              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on LinkedIn" className="w-8 h-8 border border-primary-foreground/40 hover:bg-primary-foreground/10 flex items-center justify-center"><Linkedin className="h-4 w-4" /></a>
+              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on Facebook" className="w-8 h-8 border border-primary-foreground/40 hover:bg-primary-foreground/10 flex items-center justify-center"><Facebook className="h-4 w-4" /></a>
+              <a href={SOCIAL_LINKS.x} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on X" className="w-8 h-8 border border-primary-foreground/40 hover:bg-primary-foreground/10 flex items-center justify-center"><XIcon className="h-3.5 w-3.5" /></a>
             </div>
-            <p className="text-sm text-primary-foreground/70 mb-4">
-              {edition === "intl"
-                ? "Business intelligence across Cyprus, Greece and the EU: companies, investment, regulation, funding and official data."
-                : "Your comprehensive platform for Cyprus business intelligence, regulatory compliance, and EU funding opportunities."}
-            </p>
-            <div className="flex gap-3">
-              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on LinkedIn" title="BusinessHub.cy on LinkedIn" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
-                <Linkedin className="h-4 w-4" />
-              </a>
-              <a href={SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on Facebook" title="BusinessHub.cy on Facebook" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
-                <Facebook className="h-4 w-4" />
-              </a>
-              <a href={SOCIAL_LINKS.x} target="_blank" rel="noopener noreferrer" aria-label="BusinessHub.cy on X" title="BusinessHub.cy on X" className="w-8 h-8 border border-white/40 hover:bg-white/10 flex items-center justify-center transition-colors">
-                <XIcon className="h-3.5 w-3.5" />
-              </a>
-            </div>
           </div>
+        </div>
 
-          {/* Quick Links */}
-          <div>
-            <h4 className="font-semibold mb-4 text-secondary">Quick Links</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/70">
-              <li><Link to="/news" className="hover:text-secondary transition-colors">Latest News</Link></li>
-              <li><Link to="/directory" className="hover:text-secondary transition-colors">Business Directory</Link></li>
-              <li><Link to="/trade" className="hover:text-secondary transition-colors">Trade Intelligence</Link></li>
-              <li><Link to="/real-estate" className="hover:text-secondary transition-colors">Real Estate Intelligence</Link></li>
-              <li><Link to="/tourism" className="hover:text-secondary transition-colors">Tourism Intelligence</Link></li>
-              <li><Link to="/economy" className="hover:text-secondary transition-colors">Economic Indicators</Link></li>
-              <li><Link to="/rankings" className="hover:text-secondary transition-colors">Cyprus Rankings</Link></li>
-              <li><Link to="/financial-literacy" className="hover:text-secondary transition-colors">Financial Literacy</Link></li>
-              <li><Link to="/intelligence/mastercard" className="hover:text-secondary transition-colors">Consumer Spending &amp; Economic Intelligence</Link></li>
-              <li><Link to="/open-data" className="hover:text-secondary transition-colors">Official Data Sources</Link></li>
-              {WHOISWHO_PUBLIC && <li><Link to="/whoiswho" className="hover:text-secondary transition-colors">Who's Who</Link></li>}
-              <li><Link to="/compliance" className="hover:text-secondary transition-colors">Compliance Center</Link></li>
-              <li><Link to="/explore" className="hover:text-secondary transition-colors">Explore Cyprus</Link></li>
-              <li><Link to="/regtech" className="hover:text-secondary transition-colors">RegTech & ICT Risk</Link></li>
-              <li><Link to="/interviews" className="hover:text-secondary transition-colors">Interviews</Link></li>
-              <li><Link to="/resources" className="hover:text-secondary transition-colors">Resources</Link></li>
-            </ul>
-          </div>
-
-          {/* BHub Network */}
-          <div>
-            <h4 className="font-semibold mb-4 text-secondary">BHub Network</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
-              <li>
-                <Link to="/" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Building2 className="h-4 w-4 text-secondary" />
-                  <span>BusinessHub.cy</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/fintech" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Landmark className="h-4 w-4 text-secondary" />
-                  <span>FinTechHub.cy</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/compliance" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Shield className="h-4 w-4 text-secondary" />
-                  <span>ComplianceHub.cy</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/regtech" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Cpu className="h-4 w-4 text-secondary" />
-                  <span>RegTechHub.cy</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/explore" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Compass className="h-4 w-4 text-secondary" />
-                  <span>TourismHub.cy</span>
-                </Link>
-              </li>
-              <li>
-                <Link to="/energy" className="flex items-center gap-2 hover:text-secondary transition-colors">
-                  <Zap className="h-4 w-4 text-secondary" />
-                  <span>EnergyHub.cy</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Advertise */}
-          <div>
-            <h4 className="font-semibold mb-4 text-secondary">Advertise</h4>
-            <p className="text-xs text-primary-foreground/60 mb-3">
-              Reach compliance officers, FinTech founders, lawyers, and business leaders across Cyprus.
-            </p>
-            <ul className="space-y-1.5 text-xs text-primary-foreground/70 mb-3">
-              <li className="flex items-center gap-1.5"><Megaphone className="h-3 w-3 text-secondary" />Hub sponsor strips</li>
-              <li className="flex items-center gap-1.5"><Mail className="h-3 w-3 text-secondary" />Newsletter placements</li>
-              <li className="flex items-center gap-1.5"><Newspaper className="h-3 w-3 text-secondary" />Sponsored articles</li>
-              <li className="flex items-center gap-1.5"><Building2 className="h-3 w-3 text-secondary" />Featured listings</li>
-            </ul>
-            <a
-              href="mailto:info@businesshub.cy"
-              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-secondary hover:opacity-80 transition-opacity"
-            >
-              Get media kit <ArrowRight className="h-3 w-3" />
-            </a>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-semibold mb-4 text-secondary">Contact</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
-              <li className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-secondary" />
-                <span>BusinessHub Ltd</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-secondary" />
-                <span>Nicosia, Cyprus</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-secondary" />
-                <a href="mailto:info@businesshub.cy" className="hover:text-secondary transition-colors">
-                  info@businesshub.cy
-                </a>
-              </li>
-            </ul>
-          </div>
+        <div className="mt-8 py-3 border-y border-primary-foreground/25 font-sans text-[11px] uppercase tracking-[0.2em] text-center text-primary-foreground/70">
+          BHub Network: BusinessHub.cy · FinTechHub.cy · ComplianceHub.cy · RegTechHub.cy · TourismHub.cy · EnergyHub.cy
         </div>
 
         <RssFeedLinks />
 
-        <div className="mt-12 pt-8 border-t border-navy-light text-center text-sm text-primary-foreground/50">
-          <p>© {new Date().getFullYear()} BusinessHub.cy Group. All rights reserved. | <Link to="/privacy" className="hover:text-secondary transition-colors">Privacy Policy</Link> | <Link to="/terms" className="hover:text-secondary transition-colors">Terms of Service</Link> | <Link to="/cookies" className="hover:text-secondary transition-colors">Cookie Policy</Link></p>
-          <p className="mt-2">
-            Part of <NetworkHomeLink className="font-brand font-bold hover:text-secondary transition-colors" />
-          </p>
-          <p className="mt-2 inline-flex items-center gap-1">
-            Made with <span aria-label="love" className="text-secondary">♥</span> by{" "}
-            <a href="https://blenddigital.com" target="_blank" rel="noopener noreferrer" className="hover:text-secondary transition-colors underline-offset-2 hover:underline">Blend Digital</a>
-          </p>
+        <div className="mt-6 text-center text-xs text-primary-foreground/55 space-y-2 font-serif">
+          <p>Official figures from CYSTAT, Eurostat, the Cyprus Stock Exchange, the European Central Bank and Transparency International, each credited at source.</p>
+          <p>© {new Date().getFullYear()} BusinessHub.cy Group. All rights reserved. · <Link to="/privacy" className="hover:underline">Privacy Policy</Link> · <Link to="/terms" className="hover:underline">Terms of Service</Link> · <Link to="/cookies" className="hover:underline">Cookie Policy</Link></p>
+          <p>Part of <NetworkHomeLink className="font-brand font-bold hover:underline" /> · Made with <span aria-label="love">♥</span> by <a href="https://blenddigital.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Blend Digital</a></p>
         </div>
       </div>
     </footer>
