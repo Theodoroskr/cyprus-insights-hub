@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
-import { metaDescription } from "@/lib/seo";
+import { metaDescription, SITE_URL } from "@/lib/seo";
 import { formatDistanceToNow } from "date-fns";
 
 export default function NewsArticlePage() {
@@ -49,6 +49,17 @@ export default function NewsArticlePage() {
         image={article.cover_image || undefined}
         type="article"
         breadcrumbs={[{ name: "Home", href: "/" }, { name: "News", href: "/news" }, { name: article.title, href: `/news/${article.slug}` }]}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "NewsArticle",
+          headline: String(article.title).slice(0, 110),
+          description: article.excerpt || undefined,
+          datePublished: article.published_at || undefined,
+          dateModified: (article as any).updated_at || article.published_at || undefined,
+          image: article.cover_image ? [article.cover_image.startsWith("http") ? article.cover_image : `${SITE_URL}${article.cover_image}`] : undefined,
+          mainEntityOfPage: `${SITE_URL}/news/${article.slug}`,
+          publisher: { "@type": "Organization", name: "BusinessHub.cy", url: `${SITE_URL}/`, logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-touch-icon.png` } },
+        }}
       />
       <TopNavigation onSearch={() => {}} />
 
