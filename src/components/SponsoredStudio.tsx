@@ -1,6 +1,5 @@
 import { useActiveBanner } from "@/hooks/useActiveBanner";
 import { BannerPlaceholder } from "@/components/banners/AdSlot";
-import { Badge } from "@/components/ui/badge";
 import { trackBanner, useBannerImpression } from "@/lib/bannerTracking";
 
 export function SponsoredStudio() {
@@ -10,14 +9,9 @@ export function SponsoredStudio() {
   return (
     <section aria-label="Custom Studio" className="py-4 border-y border-border">
       <div className="container mx-auto px-4">
-        <div className="flex items-center gap-3 mb-3">
-          <span className="text-xs font-bold uppercase text-muted-foreground">
-            Custom Studio
-          </span>
-          <div className="flex-1 h-px bg-border" />
-          <Badge variant="outline" className="text-[10px] uppercase text-muted-foreground font-normal">
-            Sponsored
-          </Badge>
+        <div className="gazette-head">
+          <span>Custom Studio</span>
+          <span className="ml-auto font-normal text-muted-foreground">Sponsored</span>
         </div>
         {banner?.image_url ? (
         <a ref={ref} href={banner.click_url} onClick={() => trackBanner(banner.id, "click")} target="_blank" rel="noopener noreferrer sponsored"

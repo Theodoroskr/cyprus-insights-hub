@@ -18,14 +18,14 @@ export function DirectoryCtaBanner() {
 
   return (
     <section className="container mx-auto px-4 my-10">
-      <Link to="/directory" className="group block rounded-xl bg-secondary text-secondary-foreground p-8 md:p-10 hover:shadow-lg transition-shadow">
+      <Link to="/directory" className="group block gazette-box p-8 md:p-10">
         <div className="flex flex-col md:flex-row md:items-center gap-6">
-          <Building2 className="h-12 w-12 shrink-0 opacity-80" />
+          <Building2 className="h-10 w-10 shrink-0" />
           <div className="flex-1">
             <h2 className="font-serif text-2xl md:text-3xl font-bold">Explore the Cyprus Business Directory</h2>
-            <p className="mt-2 opacity-90">Search {label} registered companies, licences and regulatory badges.</p>
+            <p className="mt-2 font-source-serif italic text-muted-foreground">Search {label} registered companies, licences and regulatory badges.</p>
           </div>
-          <Button variant="outline" className="bg-background text-foreground hover:bg-background/90 gap-2 shrink-0">
+          <Button variant="outline" className="rounded-none border-foreground uppercase tracking-widest text-[11px] gap-2 shrink-0">
             Open the Directory <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </div>

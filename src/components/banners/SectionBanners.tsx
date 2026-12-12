@@ -14,16 +14,16 @@ function SectionBannerItem({ icon, title, description, href, ctaText }: SectionB
     <Link to={href} className="group">
       <div className="py-5 flex flex-col h-full">
         <div className="flex items-start gap-3 mb-3">
-          <div className="w-8 h-8 rounded flex items-center justify-center bg-muted shrink-0">
+          <div className="shrink-0 pt-1">
             {icon}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-serif font-bold text-foreground text-base mb-1">{title}</h3>
+            <h3 className="font-serif font-bold text-foreground text-lg mb-1 group-hover:underline">{title}</h3>
             <p className="text-xs text-muted-foreground leading-relaxed article-body">{description}</p>
           </div>
         </div>
         <div className="mt-auto pt-3">
-          <span className="text-xs text-secondary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all uppercase tracking-wider font-sans">
+          <span className="text-[11px] text-foreground font-bold flex items-center gap-1 group-hover:gap-2 transition-all uppercase tracking-widest font-sans">
             {ctaText}
             <ArrowRight className="h-3 w-3" />
           </span>
@@ -37,10 +37,7 @@ export function SectionBanners() {
   return (
     <section className="section-rule">
       <div className="container mx-auto px-4">
-        <div className="flex items-center gap-3 mb-2">
-          <span className="section-label">Verticals</span>
-          <div className="flex-1 h-px bg-border" />
-        </div>
+        <p className="gazette-head">Sections</p>
         <div className="grid md:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
           <div className="md:pr-6">
             <SectionBannerItem

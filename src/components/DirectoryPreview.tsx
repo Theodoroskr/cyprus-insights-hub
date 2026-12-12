@@ -26,25 +26,22 @@ export function DirectoryPreview() {
     <section className="section-rule section-rule-thick">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="flex items-center gap-3 mb-2">
-          <span className="section-label">Intelligence Directory</span>
-          <div className="flex-1 h-px bg-border" />
-          <Link to="/directory">
-            <Button variant="ghost" size="sm" className="gap-1 text-secondary text-xs">
-              Explore Directory <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
+        <div className="gazette-head">
+          <span>Business Index</span>
+          <Link to="/directory" className="ml-auto inline-flex items-center gap-1 hover:underline">
+            Explore Directory <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="font-source-serif italic text-sm text-muted-foreground mb-6">
           Find companies, discover people, and unlock business insights across Cyprus.
         </p>
 
         {/* Search CTA */}
         <Link to="/search" className="block mb-8">
-          <div className="flex items-center gap-3 border border-border rounded-lg p-4 bg-muted/30 hover:border-secondary/40 hover:shadow-sm transition-all cursor-pointer">
+          <div className="flex items-center gap-3 border-y border-[hsl(var(--ink))] py-3 cursor-pointer">
             <Search className="h-5 w-5 text-muted-foreground" />
-            <span className="text-muted-foreground">Search companies, people, news, interviews…</span>
-            <Button size="sm" className="ml-auto bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-full px-5">Search</Button>
+            <span className="font-source-serif italic text-muted-foreground">Search companies, people, news, interviews…</span>
+            <Button size="sm" className="ml-auto bg-foreground text-background hover:bg-foreground/90 rounded-none px-5 uppercase tracking-widest text-[11px]">Search</Button>
           </div>
         </Link>
 
@@ -54,16 +51,16 @@ export function DirectoryPreview() {
             <Building2 className="h-4 w-4 text-secondary" />
             <h3 className="font-serif font-bold text-foreground">Popular Companies</h3>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-6">
             {companies.map((c) => (
               <Link
                 key={c.id}
                 to={`/companies/${c.slug}`}
-                className="group flex items-start gap-3 p-4 border border-border rounded-lg bg-card hover:shadow-md hover:border-secondary/30 transition-all"
+                className="group flex items-start gap-3 py-3 border-b border-dotted border-[hsl(var(--ink)/0.4)]"
               >
-                <img src={c.logo || "/placeholder.svg"} alt={c.name} className="w-11 h-11 rounded-lg object-cover border border-border flex-shrink-0" />
+                <img src={c.logo || "/placeholder.svg"} alt={c.name} className="w-10 h-10 object-cover border border-[hsl(var(--ink)/0.3)] flex-shrink-0 grayscale" />
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-semibold text-sm text-foreground group-hover:text-secondary transition-colors truncate">{c.name}</h4>
+                  <h4 className="font-serif font-bold text-sm text-foreground group-hover:underline truncate">{c.name}</h4>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
                     {(c as any).industry?.name && <span>{(c as any).industry.name}</span>}
                     {(c as any).location?.name && (
@@ -103,9 +100,9 @@ export function DirectoryPreview() {
 
         {/* Browse CTA */}
         <div className="flex flex-wrap items-center gap-3">
-          <Link to="/directory"><Button variant="outline" className="gap-2"><Building2 className="h-4 w-4" /> Browse Directory</Button></Link>
-          <Link to="/news"><Button variant="ghost" className="gap-2 text-secondary">Latest News <ArrowRight className="h-4 w-4" /></Button></Link>
-          <Link to="/interviews"><Button variant="ghost" className="gap-2 text-secondary">Interviews <ArrowRight className="h-4 w-4" /></Button></Link>
+          <Link to="/directory"><Button variant="outline" className="gap-2 rounded-none border-foreground uppercase tracking-widest text-[11px]"><Building2 className="h-4 w-4" /> Browse Directory</Button></Link>
+          <Link to="/news"><Button variant="ghost" className="gap-2 uppercase tracking-widest text-[11px]">Latest News <ArrowRight className="h-4 w-4" /></Button></Link>
+          <Link to="/interviews"><Button variant="ghost" className="gap-2 uppercase tracking-widest text-[11px]">Interviews <ArrowRight className="h-4 w-4" /></Button></Link>
         </div>
       </div>
     </section>

@@ -53,25 +53,26 @@ function HubTripleRow() {
   ];
 
   return (
-    <section className="py-8 bg-muted/30">
+    <section className="py-8">
       <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-3 gap-5">
+        <p className="gazette-head">The Hubs</p>
+        <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-[hsl(var(--ink)/0.3)]">
           {hubs.map((hub) => (
             <Link
               key={hub.href}
               to={hub.href}
-              className={`group flex flex-col p-6 rounded-xl border bg-card hover:shadow-lg hover:border-secondary/30 transition-all ${hub.accentClass}`}
+              className="group flex flex-col py-5 md:px-6 first:md:pl-0 last:md:pr-0"
             >
-              <div className={`w-12 h-12 rounded-lg ${hub.iconBg} flex items-center justify-center mb-4`}>
+              <div className="mb-3">
                 {hub.icon}
               </div>
-              <h3 className="font-serif font-bold text-lg text-foreground mb-2 group-hover:text-secondary transition-colors">
+              <h3 className="font-serif font-bold text-xl text-foreground mb-2 group-hover:underline">
                 {hub.title}
               </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-5 flex-1">
+              <p className="font-source-serif text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
                 {hub.description}
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary group-hover:gap-2.5 transition-all">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:gap-2.5 transition-all">
                 {hub.cta}
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
@@ -98,7 +99,7 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background broadsheet-reader">
       <SEOHead title="Cyprus Business News, Companies & Official Data" description="Daily Cyprus business news, company profiles with CySEC and Central Bank licences, and official economy, property and trade data for professionals." path="/" />
       {/* Live Business Ticker */}
       <NewsTicker />

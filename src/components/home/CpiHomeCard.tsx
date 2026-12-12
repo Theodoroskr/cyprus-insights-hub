@@ -22,7 +22,8 @@ export function CpiHomeCard() {
   const changeText = change == null ? null : change === 0 ? "unchanged on last year" : `${change > 0 ? "+" : ""}${change} on last year`;
   return (
     <section className="container mx-auto px-4 py-8">
-      <div className="rounded-lg border border-border border-l-4 border-l-compliance bg-card p-6 flex flex-col md:flex-row md:items-center gap-6">
+      <p className="gazette-head">Public Integrity</p>
+      <div className="border-b border-[hsl(var(--ink)/0.3)] pb-6 flex flex-col md:flex-row md:items-center gap-6">
         <div className="flex items-start gap-4 flex-1">
           <Scale className="h-8 w-8 text-compliance shrink-0 mt-1" />
           <div>
@@ -38,7 +39,7 @@ export function CpiHomeCard() {
             <p className="text-xs text-muted-foreground mt-2">Source: Transparency International</p>
           </div>
         </div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="rounded-none border-foreground uppercase tracking-widest text-[11px]">
           <Link to={cpiPath("cyprus")}>See the full index <ArrowRight className="h-4 w-4 ml-1" /></Link>
         </Button>
       </div>
