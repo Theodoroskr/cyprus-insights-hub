@@ -4,6 +4,7 @@ import { useBlendedNews } from "@/hooks/useBlendedNews";
 import { keyMetric } from "@/lib/storyHooks";
 import { broadsheetArt } from "@/lib/broadsheetArt";
 import { articlePath } from "@/lib/articleUrl";
+import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetTicker } from "@/components/broadsheet/BroadsheetTicker";
 
 type Href = (a: any) => string;
@@ -77,9 +78,11 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
     <div className={`bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] ${compact ? "pb-10" : "min-h-screen pb-24"}`}>
       <div className="max-w-6xl mx-auto px-4 pt-6">
         <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
+          {!compact && <>
           <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
           <h1 className="font-serif text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
-          <div className="flex flex-wrap justify-between gap-2 border-t border-[hsl(var(--ink))] pt-2 font-sans text-[11px] uppercase tracking-wider">
+          </>}
+          <div className={`flex flex-wrap justify-between gap-2 pt-2 ${compact ? "" : "border-t border-[hsl(var(--ink))]"} font-sans text-[11px] uppercase tracking-wider`}>
             <span>Nicosia, Cyprus</span><span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
           </div>
         </header>
@@ -107,6 +110,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
                 </div>
                 <aside className="md:pl-6">
                   <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
+                  {compact && <div className="mb-4"><AdSlot size="mrec" slotId="homepage-stories" /></div>}
                   {side.map((a) => (
                     <Link key={a.id} to={href(a)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
                       <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at)}</span>
@@ -119,6 +123,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact }: { href?: Hr
           </div>
         </div>
 
+        {compact && <div className="mt-8"><AdSlot size="leaderboard" slotId="homepage-lead" /></div>}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
           <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">◂ Previous page</button>
           <span>Page {section.key.toUpperCase()}1</span>
