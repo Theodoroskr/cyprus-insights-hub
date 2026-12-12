@@ -1,58 +1,33 @@
-import { Globe2, Layers, Rss, Tags } from "lucide-react";
-import { RSS_FEED_GROUPS, type RssFeedGroup } from "@/lib/rss";
+import { RSS_FEED_GROUPS } from "@/lib/rss";
 import { SITE_URL } from "@/lib/sitemap";
 
-const GROUP_ICONS: Record<RssFeedGroup["title"], typeof Rss> = {
-  Editions: Globe2,
-  Topics: Tags,
-  Everything: Layers,
-};
-
-/** Footer band listing every feed the site publishes, grouped by what a reader wants. */
+/** Footer band listing every feed the site publishes, in the newspaper footer style. */
 export function RssFeedLinks() {
   return (
-    <section className="mt-10 rounded-xl border border-navy-light bg-navy-light/40 p-5">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary/15 text-secondary">
-          <Rss className="h-4 w-4" />
-        </span>
-        <div>
-          <h4 className="font-semibold text-secondary">RSS feeds</h4>
-          <p className="mt-1 max-w-xl text-xs leading-relaxed text-primary-foreground/60">
-            Add any feed to your reader — Feedly, Outlook, Safari or a news app. New stories arrive on their own,
-            with no sign-up and no tracking.
-          </p>
-        </div>
+    <section className="mt-8 border-t border-current/30 pt-6" data-testid="rss-feeds">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-current/30 pb-2">
+        <h4 className="font-sans text-[11px] font-bold uppercase tracking-[0.25em]">RSS feeds</h4>
+        <p className="font-source-serif text-xs italic opacity-70">
+          Add any feed to your reader — Feedly, Outlook, Safari or a news app. No sign-up, no tracking.
+        </p>
       </div>
-
-      <div className="mt-5 grid gap-5 sm:grid-cols-3">
-        {RSS_FEED_GROUPS.map((group) => {
-          const Icon = GROUP_ICONS[group.title] ?? Rss;
-          return (
-            <div key={group.title}>
-              <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/70">
-                <Icon className="h-3 w-3 text-secondary" />
-                {group.title}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {group.feeds.map((feed) => (
-                  <li key={feed.path}>
-                    <a
-                      href={feed.path}
-                      type="application/rss+xml"
-                      title={SITE_URL + feed.path}
-                      className="inline-flex items-center gap-1 rounded-full border border-navy-light bg-navy-light/50 px-2.5 py-1 text-xs text-primary-foreground/80 transition-colors hover:border-secondary/60 hover:text-secondary"
-                    >
-                      {feed.label}
-                      {feed.note && <span className="text-primary-foreground/45">· {feed.note}</span>}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-[11px] leading-relaxed text-primary-foreground/60">{group.blurb}</p>
-            </div>
-          );
-        })}
+      <div className="mt-4 grid gap-6 sm:grid-cols-3">
+        {RSS_FEED_GROUPS.map((group, i) => (
+          <div key={group.title} className={i > 0 ? "sm:border-l sm:border-current/30 sm:pl-6" : ""}>
+            <p className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] opacity-80">{group.title}</p>
+            <ul className="mt-2 font-serif text-[15px] leading-relaxed">
+              {group.feeds.map((feed, j) => (
+                <li key={feed.path} className="inline">
+                  {j > 0 && <span aria-hidden className="mx-1.5 opacity-50">·</span>}
+                  <a href={feed.path} type="application/rss+xml" title={SITE_URL + feed.path} className="hover:underline underline-offset-4">
+                    {feed.label}{feed.note && <span className="opacity-60"> ({feed.note})</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 font-source-serif text-xs italic opacity-60">{group.blurb}</p>
+          </div>
+        ))}
       </div>
     </section>
   );
