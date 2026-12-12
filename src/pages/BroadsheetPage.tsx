@@ -175,7 +175,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
   );
 }
 
-export const homepageHref: Href = (a) => articlePath(a.id, a.title);
+export const homepageHref: Href = (a: any) => articlePath(a.id, a.title_en ?? a.title) + (a._lang === "el" ? "?lang=el" : "");
 
 export default function BroadsheetPage() {
   return <BroadsheetEdition />;

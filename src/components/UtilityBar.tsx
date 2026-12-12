@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const linkCls = "hover:underline";
 
-/** Thin top bar with commercial and contributor links (homepage only). */
+/** Thin top bar with commercial and contributor links (every reader page header). */
 export function UtilityBar() {
   return (
     <div className="bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] text-[10px] uppercase tracking-[0.15em] border-b border-[hsl(var(--ink)/0.3)]">

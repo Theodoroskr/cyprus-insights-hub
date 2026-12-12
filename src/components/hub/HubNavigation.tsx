@@ -1,3 +1,4 @@
+import { UtilityBar } from "@/components/UtilityBar";
 import { useState } from "react";
 import { NewsTicker } from "@/components/NewsTicker";
 import { showNewsTicker } from "@/lib/readingPages";
@@ -42,6 +43,7 @@ export function HubNavigation({ brand, onSearch }: HubNavigationProps) {
 
   return (
     <>
+      <UtilityBar />
       {showNewsTicker(location.pathname) && <NewsTicker />}
       {/* BHub Network strip: the network name and the edition switcher only — the hubs live in the footer */}
       <div className="bg-foreground text-background text-[10px] tracking-[0.15em] uppercase font-sans">

@@ -17,7 +17,6 @@ import { ArticleCounter } from "@/components/auth/ArticleCounter";
 import { LeaderboardAdSlot } from "@/components/banners/LeaderboardAdSlot";
 import { DirectoryPreview } from "@/components/DirectoryPreview";
 import { DirectoryCtaBanner } from "@/components/DirectoryCtaBanner";
-import { UtilityBar } from "@/components/UtilityBar";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { SectionHeadlines } from "@/components/home/SectionHeadlines";
 import { useSectionStories } from "@/hooks/useSectionStories";
@@ -123,8 +122,6 @@ const Index = () => {
       
       {/* Article Limit Counter */}
       <ArticleCounter />
-
-      <UtilityBar />
 
       {/* Top Navigation */}
       <TopNavigation onSearch={handleSearch} hideBrand />
