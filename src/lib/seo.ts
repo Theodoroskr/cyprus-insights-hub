@@ -61,6 +61,11 @@ export interface RouteMeta {
  * public pages fall back to the same site-wide title and description.
  */
 const ROUTE_META: Record<string, RouteMeta> = {
+  "/broadsheet": {
+    title: "Broadsheet Edition — BHub Network",
+    description: "Prototype: today's Cyprus edition laid out as a printed broadsheet.",
+    noindex: true,
+  },
   "/compliance": {
     title: "ComplianceHub — Cyprus AML, Sanctions & Regulatory Compliance",
     description: "Cyprus compliance news, AML and sanctions alerts, a regulatory calendar, document templates and practical guidance for compliance officers.",

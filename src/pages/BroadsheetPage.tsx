@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useBlendedNews } from "@/hooks/useBlendedNews";
+import { articlePath } from "@/lib/articleUrl";
+import { keyMetric } from "@/lib/storyHooks";
+
+/** Prototype: the day's Cyprus edition laid out as a printed broadsheet with page turns between sections. */
+const SECTIONS = [
+  { key: "a", label: "Front Page", match: (_: any) => true },
+  { key: "b", label: "Markets & FinTech", match: (a: any) => ["fintech", "banking", "markets", "finance", "business"].includes(a.vertical) },
+  { key: "c", label: "Energy & Property", match: (a: any) => ["energy", "real_estate", "realestate", "property", "tourism"].includes(a.vertical) },
+  { key: "d", label: "Regulatory Gazette", match: (a: any) => ["compliance", "regtech", "regulation", "legal"].includes(a.vertical) },
+];
+
+const fmtTime = (d?: string) => (d ? new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
+
+function Story({ a, lead }: { a: any; lead?: boolean }) {
+  const metric = keyMetric(a);
+  const text = a.summary || a.what_happened || "";
+  return (
+    <article className="border-b border-[hsl(var(--ink)/0.25)] pb-4 mb-4 last:border-0">
+      <Link to={articlePath(a.id, a.title)} className="group block">
+        <h2 className={`font-serif font-bold leading-tight text-[hsl(var(--ink))] group-hover:underline decoration-1 underline-offset-4 ${lead ? "text-3xl md:text-5xl" : "text-xl"}`}>{a.title}</h2>
+      </Link>
+      {lead && a.image_url && <img src={a.image_url} alt="" className="mt-3 w-full aspect-[16/9] object-cover grayscale-[35%] sepia-[15%]" loading="lazy" />}
+      <p className={`mt-2 font-source-serif text-[hsl(var(--ink)/0.85)] leading-relaxed ${lead ? "text-lg broadsheet-dropcap" : "text-[15px] line-clamp-4"}`}>
+        {text}
+      </p>
+      {metric && <p className="mt-2 inline-block border border-[hsl(var(--ink))] px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider">{metric}</p>}
+    </article>
+  );
+}
+
+export default function BroadsheetPage() {
+  const { data = [], isLoading } = useBlendedNews(undefined, { cyprusMix: true });
+  const [params, setParams] = useSearchParams();
+  const current = Math.max(0, SECTIONS.findIndex((s) => s.key === params.get("section")));
+  const [turning, setTurning] = useState<null | "next" | "prev">(null);
+  const touchX = useRef<number | null>(null);
+
+  const go = (i: number) => {
+    if (i === current || i < 0 || i >= SECTIONS.length || turning) return;
+    setTurning(i > current ? "next" : "prev");
+    window.setTimeout(() => {
+      setParams({ section: SECTIONS[i].key }, { replace: true });
+      setTurning(null);
+      window.scrollTo({ top: 0 });
+    }, 320);
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "ArrowRight") go(current + 1); if (e.key === "ArrowLeft") go(current - 1); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const section = SECTIONS[current];
+  let stories = data.filter(section.match);
+  if (stories.length < 6) stories = [...stories, ...data.filter((a) => !stories.includes(a))].slice(0, 14);
+  const [lead, ...rest] = stories;
+  const mid = rest.slice(0, 4);
+  const side = rest.slice(4, 12);
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Nicosia" });
+
+  return (
+    <div className="min-h-screen bg-[hsl(var(--newsprint))] text-[hsl(var(--ink))] pb-24">
+      <div className="max-w-6xl mx-auto px-4 pt-6">
+        <header className="text-center border-b-4 border-double border-[hsl(var(--ink))] pb-3">
+          <p className="font-sans text-[11px] uppercase tracking-[0.3em]">Cyprus Edition · Financial & Business Intelligence</p>
+          <h1 className="font-serif text-5xl md:text-7xl font-black tracking-tight my-2">BHub Network</h1>
+          <div className="flex flex-wrap justify-between gap-2 border-t border-[hsl(var(--ink))] pt-2 font-sans text-[11px] uppercase tracking-wider">
+            <span>Nicosia, Cyprus</span><span>{today}</span><span>Section {section.key.toUpperCase()} · Page {current + 1} of {SECTIONS.length}</span>
+          </div>
+        </header>
+        <nav aria-label="Sections" className="flex overflow-x-auto border-b border-[hsl(var(--ink))]">
+          {SECTIONS.map((s, i) => (
+            <button key={s.key} onClick={() => go(i)} aria-current={i === current ? "page" : undefined}
+              className={`flex-1 min-w-max px-3 py-2 font-sans text-xs uppercase tracking-widest border-r last:border-r-0 border-[hsl(var(--ink)/0.3)] ${i === current ? "bg-[hsl(var(--ink))] text-[hsl(var(--newsprint))]" : "hover:bg-[hsl(var(--ink)/0.06)]"}`}>
+              Section {s.key.toUpperCase()}: {s.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="broadsheet-stage mt-6"
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => { if (touchX.current == null) return; const dx = e.changedTouches[0].clientX - touchX.current; if (Math.abs(dx) > 60) go(current + (dx < 0 ? 1 : -1)); touchX.current = null; }}>
+          <div key={section.key} data-testid="broadsheet-page"
+            className={`broadsheet-sheet relative ${turning === "next" ? "broadsheet-turn-next" : turning === "prev" ? "broadsheet-turn-prev" : "broadsheet-settle"}`}>
+            {isLoading ? <p className="font-serif italic py-20 text-center">Setting today's type…</p> : !lead ? <p className="font-serif italic py-20 text-center">No stories yet.</p> : (
+              <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-0">
+                <div className="md:pr-6 md:border-r border-[hsl(var(--ink)/0.3)]"><Story a={lead} lead /></div>
+                <div className="md:px-6 md:border-r border-[hsl(var(--ink)/0.3)]">
+                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">Analysis</p>
+                  {mid.map((a) => <Story key={a.id} a={a} />)}
+                </div>
+                <aside className="md:pl-6">
+                  <p className="font-sans text-[11px] font-bold uppercase tracking-widest border-b-2 border-[hsl(var(--ink))] mb-3 pb-1">The Day at a Glance</p>
+                  {side.map((a) => (
+                    <Link key={a.id} to={articlePath(a.id, a.title)} className="block border-b border-dotted border-[hsl(var(--ink)/0.4)] py-2 hover:underline">
+                      <span className="font-sans text-[10px] font-bold tracking-wider">{fmtTime(a.published_at)}</span>
+                      <span className="block font-source-serif text-sm leading-snug">{a.title}</span>
+                    </Link>
+                  ))}
+                </aside>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
+          <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">◂ Previous page</button>
+          <span>Page {section.key.toUpperCase()}1</span>
+          <button onClick={() => go(current + 1)} disabled={current === SECTIONS.length - 1} className="disabled:opacity-30">Turn the page ▸</button>
+        </div>
+      </div>
+    </div>
+  );
+}

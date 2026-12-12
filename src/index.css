@@ -8,6 +8,8 @@
 
 @layer base {
   :root {
+    --newsprint: 40 33% 96%;
+    --ink: 220 30% 14%;
     /* Core Brand Colors */
     --navy: 213 100% 14%;
     --navy-light: 213 60% 25%;
@@ -358,3 +360,18 @@ img[src*="/assets/regtech-"] {
   --radius: 1rem;
 }
 .mc-demo button { border-radius: 9999px; }
+
+@layer components {
+  .broadsheet-stage { perspective: 1400px; }
+  .broadsheet-sheet { transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; background: hsl(var(--newsprint)); }
+  .broadsheet-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(90deg, hsl(var(--ink) / 0.25), transparent 40%); transition: opacity .32s; }
+  .broadsheet-turn-next { animation: bs-turn-next .32s ease-in forwards; }
+  .broadsheet-turn-prev { transform-origin: right center; animation: bs-turn-prev .32s ease-in forwards; }
+  .broadsheet-turn-next::after, .broadsheet-turn-prev::after { opacity: 1; }
+  .broadsheet-settle { animation: bs-settle .35s ease-out; }
+  .broadsheet-dropcap::first-letter { float: left; font-family: 'Playfair Display', Georgia, serif; font-size: 4.2em; line-height: .8; font-weight: 900; padding: .08em .1em 0 0; }
+  @keyframes bs-turn-next { to { transform: rotateY(-95deg); opacity: .6; } }
+  @keyframes bs-turn-prev { to { transform: rotateY(95deg); opacity: .6; } }
+  @keyframes bs-settle { from { transform: rotateY(8deg); opacity: .4; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .broadsheet-turn-next, .broadsheet-turn-prev, .broadsheet-settle { animation: none; } }
+}
