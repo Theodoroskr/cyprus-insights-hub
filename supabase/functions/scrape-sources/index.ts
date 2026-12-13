@@ -1,10 +1,14 @@
+import { streamChatCompletion, GatewayError } from "npm:@lovable.dev/ai-gateway@0.2.1";
+import type {} from "../_shared/ai-gateway/models.d.ts";
+import { searchTitle } from "../_shared/storySearchTitle.ts";
+import { intelligenceParameters, parseIntelligence } from "./seoEnrichment.ts";
 import { sourceImageFor } from "../_shared/sourceImages.ts";
 import { ownStoryImage } from "../_shared/genericImage.ts";
 import { isGreek, translateToEnglish, translateToGreek } from "../_shared/translateToEnglish.ts";
 import { removeStrayGreek } from "../_shared/strayGreek.ts";
 import { grEditionFields } from "../_shared/greeceEdition.ts";
 import { isGreeceRelated } from "../_shared/greeceRelated.ts";
-import { cleanArticleMarkdown } from "./cleanArticleMarkdown.ts";
+import { cleanArticleMarkdown, stripPlayerArtifacts } from "./cleanArticleMarkdown.ts";
 import { articleQualityProblem } from "../_shared/articleQuality.ts";
 import { articlePageProblem, canonicalArticleUrl, notAStoryPage, describesMissingPage, listingPageProblem, prepareListingMarkdown } from "./listingPage.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
@@ -67,14 +71,14 @@ function classifyVertical(title: string, body: string, sourceVertical: string): 
 async function enrichWithAI(
   title: string,
   body: string,
-  vertical: string,
-  apiKey: string
+  vertical: string
 ): Promise<{
   what_happened: string;
   why_it_matters: string;
   what_to_do: string;
   summary: string;
   tags: string[];
+  seo_title: string;
 }> {
   const systemPrompt = `You are an intelligence analyst for BusinessHub.cy, a decision intelligence platform for Cyprus business professionals.
 Given a news article, produce a structured intelligence card with EXACTLY these fields:
@@ -89,62 +93,37 @@ IMPORTANT: Ignore any cookie banners, privacy notices, navigation menus, "you ma
 Always write in English, even if the source is in Greek. Write in a professional, authoritative tone. Be specific about Cyprus implications.`;
 
   try {
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: `Title: ${title}\n\nArticle:\n${body.slice(0, 3000)}` },
-        ],
-        tools: [{
-          type: "function",
-          function: {
-            name: "create_intelligence_card",
-            description: "Create a structured intelligence card from a news article",
-            parameters: {
-              type: "object",
-              properties: {
-                what_happened: { type: "string" },
-                why_it_matters: { type: "string" },
-                seo_title: { type: "string" },
-                what_to_do: { type: "string" },
-                summary: { type: "string" },
-                tags: { type: "array", items: { type: "string" } },
-              },
-              required: ["what_happened", "why_it_matters", "what_to_do", "summary", "tags"],
-              additionalProperties: false,
-            },
-          },
-        }],
-        tool_choice: { type: "function", function: { name: "create_intelligence_card" } },
-      }),
+    const stream = await streamChatCompletion({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Title: ${title}\n\nArticle:\n${body.slice(0, 3000)}` },
+      ],
+      tools: [{ type: "function", function: {
+        name: "create_intelligence_card",
+        description: "Create a structured intelligence card from a news article",
+        parameters: intelligenceParameters,
+      } }],
+      tool_choice: { type: "function", function: { name: "create_intelligence_card" } },
     });
-
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("AI gateway error:", response.status, errText);
-      return fallbackEnrichment(title, vertical);
+    let argumentsText = "";
+    for await (const event of stream) {
+      for (const choice of event.choices ?? []) {
+        for (const call of choice.delta.tool_calls ?? []) {
+          if (call.index === 0) argumentsText += call.function?.arguments ?? "";
+        }
+      }
     }
-
-    const data = await response.json();
-    const toolCall = data.choices?.[0]?.message?.tool_calls?.[0];
-    if (toolCall?.function?.arguments) {
-      return JSON.parse(toolCall.function.arguments);
-    }
-    return fallbackEnrichment(title, vertical);
+    return parseIntelligence(JSON.parse(argumentsText));
   } catch (e) {
-    console.error("AI enrichment failed:", e);
+    console.error("AI enrichment failed:", e instanceof GatewayError ? { code: e.code, ids: e.ids } : e);
     return fallbackEnrichment(title, vertical);
   }
 }
 
 function fallbackEnrichment(title: string, vertical: string) {
   return {
+    seo_title: searchTitle({ title }),
     what_happened: title,
     why_it_matters: "This development may impact Cyprus businesses.",
     what_to_do: "Monitor developments and consult with relevant advisors.",
@@ -466,7 +445,7 @@ Deno.serve(async (req) => {
               }
             }
 
-            fullBody = cleanBoilerplate(fullBody);
+            fullBody = stripPlayerArtifacts(cleanBoilerplate(fullBody));
             { const stripped = cleanArticleMarkdown(fullBody); if (stripped.length >= 300) fullBody = stripped; }
 
             // Duplicate check by content fingerprint (same story republished elsewhere)
@@ -510,7 +489,7 @@ Deno.serve(async (req) => {
             if (route?.dealReview && article.url) {
               await flagDealForReview(supabase, { sourceName: source.name, title: article.title, url: article.url, body: fullBody, language: originalLanguage, reason: route.reason });
             }
-            const intelligence = await enrichWithAI(article.title, fullBody, vertical, LOVABLE_API_KEY);
+            const intelligence = await enrichWithAI(article.title, fullBody, vertical);
 
             if (describesMissingPage(intelligence.summary, intelligence.what_happened)) { console.warn(`  Rejected (AI saw a missing page): ${article.url}`); sourceResult.rejected = (sourceResult.rejected || 0) + 1; continue; }
             // Garbled "???" or leftover form fields: hold as a draft for an editor instead of publishing.
@@ -560,7 +539,7 @@ Deno.serve(async (req) => {
                 image_url: sourceImageFor(source.slug) ?? storyPicture,
                 vertical,
                 summary: intelligence.summary,
-                seo_title: typeof (intelligence as any).seo_title === "string" && (intelligence as any).seo_title.trim() ? (intelligence as any).seo_title.trim().slice(0, 70) : null,
+                seo_title: intelligence.seo_title,
                 what_happened: intelligence.what_happened,
                 why_it_matters: intelligence.why_it_matters,
                 what_to_do: intelligence.what_to_do,

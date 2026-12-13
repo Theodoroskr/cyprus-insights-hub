@@ -161,3 +161,7 @@
 - [x] Phase 1 reader pages: Greece funding tabs + filters, Cross-Border block on International, call status + change history
 - [x] TED + World Bank imported daily; ΕΣΠΑ + EBRD by editor entry (their sites block automated access)
 - [ ] Next phases: opportunity social drafts, newsletter section — waiting on your go-ahead
+
+## Archive and future article SEO (Dec 13)
+- [x] Strip player controls from old English/Greek articles and improve the IMF briefing search title
+- [x] Shared archive title fallback, required future search headlines, deploy and verify tests + reader (28 tests, live AI enrichment, English/Greek desktop article checks)

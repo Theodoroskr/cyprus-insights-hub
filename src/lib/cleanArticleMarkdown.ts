@@ -72,9 +72,19 @@ function isRealParagraph(block: string): boolean {
   return p.length >= 120 && linkiness(block) < 0.35 && !/available languages/i.test(p);
 }
 
+/** Remove complete player-control blocks, never ordinary mentions of video/audio. */
+export function stripPlayerArtifacts(raw: string): string {
+  let text = raw.replace(/(?:Video Player is loading\.|TextColorWhiteBlack)[\s\S]*?(?:End of dialog window\.|Τέλος παραθύρου διαλόγου\.)/gi, "");
+  text = text.replace(/(?:Listen with|Ακούστε με(?: το)?)\s*\n\s*Speechify(?:\s*\n\s*\d{1,2}:\d{2})*/gi, "");
+  return text.split(/\n\s*\n/).filter((block) => {
+    const p = block.trim();
+    return !/^(?:TextColorWhiteBlack|Font Size\d|Μέγεθος Γραμματοσειράς\s*\d|Reset restore all settings|Επαναφορά όλων των ρυθμίσεων|Close Modal Dialog|Κλείσιμο Παραθύρου Διαλόγου|End of dialog window\.|Τέλος παραθύρου διαλόγου\.|This is a modal window\.|Αυτό είναι ένα αναδυόμενο παράθυρο\.)/i.test(p);
+  }).join("\n\n").trim();
+}
+
 export function cleanArticleMarkdown(raw: string | null | undefined): string {
   if (!raw) return "";
-  let text = stripHtmlArtifacts(raw.replace(/\\n/g, "\n").replace(/\r/g, ""));
+  let text = stripHtmlArtifacts(stripPlayerArtifacts(raw.replace(/\\n/g, "\n").replace(/\r/g, "")));
   // Promo "cards" whose link spans several lines: [**Headline** \\ … opens in a new tab](url)
   text = text.replace(/\[\*\*[^*\n]{3,200}\*\*[ \t]*\\{1,2}[\s\S]{0,800}?\]\(https?:\/\/[^)\s]+\)/g, "");
   // Website "cards": [![alt](img)\\ \\ **Label**](link) -> plain photo
