@@ -129,7 +129,7 @@ const Index = () => {
       {/* Top Navigation */}
       <TopNavigation onSearch={handleSearch} hideBrand />
 
-      <h1 className="sr-only">{home.h1}</h1>
+      <h1 className="container mx-auto px-4 pt-3 text-center font-serif text-sm md:text-base italic text-muted-foreground">{home.h1}</h1>
 
       {/* Free Beta Banner */}
       {showBeta && (
