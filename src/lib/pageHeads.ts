@@ -1,6 +1,7 @@
 // Own title/description for each section page, written into that page's HTML at publish
 // time so search robots (which read the HTML before the site's code runs) see a distinct
 // page with a self-referencing canonical, not a copy of the homepage.
+import { DIRECTORY_SECTORS, DIRECTORY_SEO, directorySector, sectorPath, sectorSeo } from "./directorySectors";
 import { escapeAttr, plainText } from "./storyPreview";
 import { SITE_HOST } from "./edition";
 
@@ -46,7 +47,7 @@ export function certificateShareHead(p: { slug: string; title_en: string }): Pag
 const D = (path: string, title: string, description: string): [string, { title: string; description: string }] => [path, { title, description }];
 
 export const SECTION_HEADS: Record<string, { title: string; description: string }> = Object.fromEntries([
-  D("/directory", "Cyprus Business Directory — Company Search", "Search registered Cyprus companies by name, city and activity, with registration details and regulator licences."),
+  D("/directory", DIRECTORY_SEO.title, DIRECTORY_SEO.description),
   D("/directory/cysec-licensed-firms", "CySEC-Licensed Firms in Cyprus", "Investment firms and fund managers licensed by the Cyprus Securities and Exchange Commission, from the official register."),
   D("/news", "Cyprus Business News & Insights", "The latest Cyprus business, finance, compliance, fintech and regtech news from official and trusted sources, in English."),
   D("/fintech", "FinTechHub — Cyprus Digital Finance News", "MiCA, DORA, AML and licensing news for Cyprus fintech and payments firms."),
@@ -106,6 +107,14 @@ const titleCase = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.
 
 /** Head text for a fixed section page, including per-district pages. Null for the homepage/unknown. */
 export function sectionHead(path: string): PageHead | null {
+  const sectorMatch = /^\/directory\/sector\/([a-z-]+)$/.exec(path);
+  if (sectorMatch) {
+    const sector = directorySector(sectorMatch[1]);
+    if (!sector) return null;
+    const seo = sectorSeo(sector);
+    return { path, title: seo.title, description: seo.description,
+      bodyHtml: `<main><h1>${esc(sector.label)} Companies in Cyprus</h1><p>${esc(seo.intro)}</p><p>Sector classification is not a licence. Check available CySEC and Central Bank of Cyprus authorisations on company profiles and confirm current status with the official regulator.</p><p><a href="/directory">Cyprus Business Directory</a> · <a href="/directory/cysec-licensed-firms">CySEC-licensed firms</a></p><nav aria-label="Company sectors">${DIRECTORY_SECTORS.map((s) => `<a href="${sectorPath(s)}">${esc(s.label)}</a>`).join(" · ")}</nav></main>` };
+  }
   const h = SECTION_HEADS[path];
   if (h) return { path, ...h };
   let m = /^\/directory\/city\/([a-z-]+)$/.exec(path);

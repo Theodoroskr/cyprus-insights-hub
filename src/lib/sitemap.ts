@@ -1,6 +1,7 @@
 // Pure helpers used by scripts/generate-sitemap.ts to build the sitemap files
 // served from the site's own domain.
 
+import { DIRECTORY_SECTORS, sectorPath } from "./directorySectors";
 import { SITE_HOST } from "./edition";
 
 export const SITE_URL = SITE_HOST;
@@ -20,6 +21,7 @@ const DISTRICTS = ["nicosia", "limassol", "larnaca", "paphos", "famagusta"];
 export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/directory", changefreq: "daily", priority: "0.9" },
+  ...DIRECTORY_SECTORS.map((s) => ({ path: sectorPath(s), changefreq: "weekly" as const, priority: "0.7" })),
   { path: "/directory/cysec-licensed-firms", changefreq: "weekly", priority: "0.8" },
   { path: "/news", changefreq: "daily", priority: "0.8" },
   { path: "/fintech", changefreq: "weekly", priority: "0.8" },

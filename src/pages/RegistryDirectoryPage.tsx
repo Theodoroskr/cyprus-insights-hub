@@ -1,3 +1,4 @@
+import { DIRECTORY_SECTORS, DIRECTORY_SEO, sectorPath } from "@/lib/directorySectors";
 import { chcCompanyUrl } from "@/lib/companiesHouseCyprus";
 import { ExternalLink } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -33,23 +34,7 @@ const CITY_META: Record<string, { label: string }> = {
 
 const MAIN_SLUGS = ["nicosia", "limassol", "larnaca", "paphos", "famagusta"];
 
-const INDUSTRY_FILTERS: { code: string; label: string }[] = [
-  { code: "47", label: "Retail Trade" },
-  { code: "70", label: "Management Consulting" },
-  { code: "46", label: "Wholesale Trade" },
-  { code: "43", label: "Construction" },
-  { code: "56", label: "Food & Beverage" },
-  { code: "62", label: "IT & Software" },
-  { code: "41", label: "Building Development" },
-  { code: "64", label: "Financial Services" },
-  { code: "86", label: "Healthcare" },
-  { code: "69", label: "Legal & Accounting" },
-  { code: "68", label: "Real Estate" },
-  { code: "71", label: "Architecture & Engineering" },
-  { code: "85", label: "Education" },
-  { code: "96", label: "Personal Services" },
-  { code: "45", label: "Motor Vehicles" },
-];
+const INDUSTRY_FILTERS = DIRECTORY_SECTORS;
 
 type Reg = { cysec: boolean; cbc: boolean; icpac: boolean; bar: boolean; cifa: boolean };
 type Query =
@@ -219,8 +204,8 @@ export default function RegistryDirectoryPage() {
   return (
     <div className="min-h-screen bg-background select-none" onCopy={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()}>
       <SEOHead
-        title="Cyprus Company Search — Find Any Registered Company & Registrar Guide"
-        description={`Search ${totalCompanies > 0 ? totalCompanies.toLocaleString() : "54,000"}+ Cyprus companies free by name or HE registration number, check CySEC and Central Bank licences, and learn how to get official records from the Registrar of Companies.`}
+        title={DIRECTORY_SEO.title}
+        description={DIRECTORY_SEO.description}
         path="/directory"
         breadcrumbs={[
           { name: "Home", href: "/" },
@@ -238,7 +223,7 @@ export default function RegistryDirectoryPage() {
           </Badge>
           <h1 className="text-3xl md:text-5xl font-serif font-bold mb-4">Cyprus Company Directory</h1>
           <p className="text-white/70 max-w-xl mx-auto mb-8">
-            Search the most comprehensive database of registered companies in Cyprus.
+            Find Cyprus businesses by name, registration number, sector or district. Check available CySEC licences and Central Bank of Cyprus authorisations on company profiles.
           </p>
           <form id="directory-search" onSubmit={handleSearch} className="max-w-2xl mx-auto scroll-mt-24">
             <div className="relative">
@@ -311,6 +296,14 @@ export default function RegistryDirectoryPage() {
               ))}
             </div>
           </div>
+
+          <nav aria-label="Company sector pages" className="border-y border-border py-4">
+            <h2 className="font-serif text-lg font-bold mb-3">Cyprus Business Directory by Sector</h2>
+            <p className="text-sm text-muted-foreground mb-3">Browse a sector’s company list, registration details and available regulator licences.</p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {DIRECTORY_SECTORS.map((sector) => <Link key={sector.slug} to={sectorPath(sector)} className="text-sm text-secondary hover:underline">{sector.label}</Link>)}
+            </div>
+          </nav>
 
           {/* Regulatory Filters */}
           <div>

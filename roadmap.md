@@ -152,3 +152,7 @@
 - [ ] Mobile artwork shown on phones (stored; banner slots currently show the desktop image)
 - [ ] A real test purchase in the preview by the owner (card 4242 4242 4242 4242)
 - [ ] Live payments — owner claims the payment account in the Payments tab
+
+## Directory sector SEO (Dec 13)
+- [x] Add sector landing pages, company search, licence details and directory links
+- [x] Align page metadata, publish-time heads and sitemap; verify tests and desktop/phone browsing

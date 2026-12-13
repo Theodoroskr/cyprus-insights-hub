@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPageHtml, companyHead, sectionHead } from "@/lib/pageHeads";
+import { DIRECTORY_SECTORS, DIRECTORY_SEO, sectorPath, sectorSeo } from "@/lib/directorySectors";
 import { STATIC_ENTRIES } from "@/lib/sitemap";
 
 const TPL = `<html><head><title>BusinessHub.cy — Cyprus Business Intelligence Platform</title><meta data-rh="true" name="description" content="site" /></head><body></body></html>`;
@@ -14,6 +15,22 @@ describe("publish-time page heads", () => {
     expect(html).toContain('rel="canonical" href="https://bhubnetwork.com/funding"');
     expect(html).not.toContain("Cyprus Business Intelligence Platform");
     expect(html.match(/name="description"/g)).toHaveLength(1);
+  });
+  it("uses identical directory search facts in the page and publish-time head", () => {
+    expect(sectionHead("/directory")?.title).toBe(DIRECTORY_SEO.title);
+    expect(sectionHead("/directory")?.description).toBe(DIRECTORY_SEO.description);
+  });
+  it("publishes every known sector with its own head, visible introduction and sitemap entry", () => {
+    for (const sector of DIRECTORY_SECTORS) {
+      const path = sectorPath(sector), head = sectionHead(path)!;
+      expect(head.title).toBe(sectorSeo(sector).title);
+      expect(STATIC_ENTRIES.some((e) => e.path === path)).toBe(true);
+      const html = buildPageHtml('<html><head><title>Site</title></head><body><div id="root"></div></body></html>', head);
+      expect(html).toContain(`href="https://bhubnetwork.com${path}"`);
+      expect(html).toContain(`NACE division ${sector.code}`);
+      expect(html).toContain("Sector classification is not a licence");
+    }
+    expect(sectionHead("/directory/sector/not-a-sector")).toBeNull();
   });
   it("names the company in its page title", () => {
     expect(companyHead({ slug: "acme-nicosia", company_name: "ACME LTD", city: "Nicosia" }).title).toBe("ACME LTD — Nicosia, Cyprus Company");
