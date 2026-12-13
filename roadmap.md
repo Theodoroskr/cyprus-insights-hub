@@ -156,3 +156,7 @@
 ## Directory sector SEO (Dec 13)
 - [x] Add sector landing pages, company search, licence details and directory links
 - [x] Align page metadata, publish-time heads and sitemap; verify tests and desktop/phone browsing
+
+## Opportunities brief (Dec 13)
+- [x] Phase 1 reader pages: Greece funding tabs + filters, Cross-Border block on International, call status + change history
+- [ ] Next phases: new sources (TED, ΕΣΠΑ, World Bank, EBRD…), opportunity social drafts, newsletter section — waiting on your go-ahead

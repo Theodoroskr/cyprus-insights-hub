@@ -10,6 +10,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { Badge } from "@/components/ui/badge";
 import { FundingCard, type CallCardData } from "@/components/funding/FundingCard";
 import { FundingGate } from "@/components/funding/FundingGate";
+import { changeLabel, statusLine } from "@/lib/opportunities";
 import { APPLICANTS, GEOGRAPHY, INSTRUMENTS, SECTORS, VIEWS, formatDeadline, formatEur, lbl, type Lang } from "@/lib/funding";
 
 export default function FundingCallPage() {
@@ -36,6 +37,12 @@ export default function FundingCallPage() {
   });
   const p = (preview.data as CallCardData[] | undefined)?.find((c) => c.slug === slug);
   const c = full.data;
+  const history = useQuery({
+    queryKey: ["funding-call-history", c?.id],
+    enabled: !!c?.id,
+    queryFn: async () => (await supabase.from("funding_call_changes").select("id,change_kind,field,old_value,new_value,source_url,reviewed_at,created_at").eq("call_id", c!.id).eq("status", "applied").order("created_at", { ascending: false })).data ?? [],
+  });
+  const today = new Date().toISOString().slice(0, 10);
 
   const fact = (label: string, value: React.ReactNode) =>
     value ? (<div className="py-3 border-b border-border grid sm:grid-cols-[220px_1fr] gap-1"><dt className="text-sm font-semibold text-muted-foreground">{label}</dt><dd className="text-sm text-foreground">{value}</dd></div>) : null;
@@ -72,6 +79,7 @@ export default function FundingCallPage() {
               {t("Go to the official application", "Μετάβαση στην επίσημη αίτηση")} <ExternalLink className="h-4 w-4" />
             </a>
             <dl className="mt-8 border-t border-border">
+              {fact(t("Status", "Κατάσταση"), <span data-testid="call-status">{statusLine(c, today, lang)}</span>)}
               {fact(t("Deadline", "Προθεσμία"), formatDeadline(c.deadline_date, c.deadline_time, lang))}
               {fact(t("Opens", "Άνοιγμα"), c.opening_date ? formatDeadline(c.opening_date, null, lang) : null)}
               {fact(t("Call reference", "Κωδικός πρόσκλησης"), c.call_reference ? `${c.call_reference}${c.round ? ` · ${t("round", "γύρος")} ${c.round}` : ""}` : null)}
@@ -86,6 +94,16 @@ export default function FundingCallPage() {
               {fact(t("Official call page", "Επίσημη σελίδα"), <a className="text-secondary hover:underline break-all" href={c.official_url} target="_blank" rel="noopener noreferrer">{c.official_url}</a>)}
               {fact(t("Last verified", "Τελευταίος έλεγχος"), c.last_verified_at ? new Date(c.last_verified_at).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : null)}
             </dl>
+            <div className="mt-8" data-testid="call-history">
+              <h2 className="font-serif text-lg font-bold mb-2">{t("Change history", "Ιστορικό αλλαγών")}</h2>
+              {history.data?.length ? <ul className="space-y-2 text-sm">{history.data.map((h) => (
+                <li key={h.id} className="border-l-2 border-border pl-3">
+                  <span className="font-semibold">{changeLabel(h.change_kind, lang)}</span>{" "}
+                  <span className="text-muted-foreground">{new Date(h.reviewed_at ?? h.created_at).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  <p>{String(h.old_value ?? "—")} → {String(h.new_value ?? "—")}{h.source_url && <> · <a href={h.source_url} target="_blank" rel="noopener noreferrer" className="text-secondary hover:underline">{t("source", "πηγή")}</a></>}</p>
+                </li>))}</ul>
+                : <p className="text-sm text-muted-foreground">{t("No changes since this call was verified.", "Καμία αλλαγή από την επιβεβαίωση της πρόσκλησης.")}</p>}
+            </div>
             {c.funding_call_sources?.length > 1 && (
               <div className="mt-8">
                 <h2 className="font-serif text-lg font-bold mb-2">{t("Also published at", "Δημοσιεύτηκε επίσης")}</h2>

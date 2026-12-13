@@ -8,6 +8,7 @@ import { BroadsheetEdition, type BroadsheetSection } from "@/pages/BroadsheetPag
 import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import { buildIntlHome } from "@/lib/internationalHome";
 import { intlSectionPath } from "@/lib/internationalSections";
+import { CrossBorderBlock } from "@/components/intl/CrossBorder";
 import { DataBlock, FundingBlock, Heading, MarketEditions, StoryList, storyHref, useNetworkStories, type Row } from "@/components/intl/IntlBlocks";
 
 export default function InternationalPage() {
@@ -62,6 +63,8 @@ export default function InternationalPage() {
           <StoryList rows={b.rows} />
         </section>)}
       </div>}
+
+      <CrossBorderBlock />
 
       <FundingBlock more={{ to: intlSectionPath("funding"), label: "All funding" }} />
 

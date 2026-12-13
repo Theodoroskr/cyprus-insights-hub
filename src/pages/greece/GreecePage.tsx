@@ -15,6 +15,7 @@ import { GREECE_NAV_SLUGS } from "@/config/siteSections";
 import { BusinessPulse } from "@/components/greece/BusinessPulse";
 import { CpiGreeceCard } from "@/components/greece/CpiGreeceCard";
 import { GreecePulseBanner } from "@/components/greece/GreecePulseBanner";
+import { GreeceFunding } from "@/components/greece/GreeceFunding";
 import { Opportunities } from "@/components/greece/Opportunities";
 import { blendBlocks, readableIn, sectionFill } from "@/lib/greeceBlend";
 import { isInternationalStory } from "@/lib/storyOrigin";
@@ -266,6 +267,7 @@ function Section({ slug, lang }: { slug: string; lang: Lang }) {
   const { data: orgs = [] } = useQuery({ queryKey: ["gr-orgs"], enabled: slug === "banking",
     queryFn: async () => (await supabase.from("organisations").select("slug,name_en,name_el").eq("country", "GR").order("name_en")).data ?? [] });
   if (!sec) return <Empty lang={lang} />;
+  if (slug === "funding") return <GreeceFunding lang={lang} news={<StoryGrid items={data} lang={lang} />} />;
   const chip = (active: boolean) => (active ? "default" : "outline") as "default" | "outline";
   return <>
     <div className="bg-card border border-border rounded-xl p-6 md:p-8 mb-10">
