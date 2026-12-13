@@ -11,6 +11,7 @@ import { FundingGate } from "@/components/funding/FundingGate";
 import { APPLICANTS, SECTORS } from "@/lib/funding";
 import { CLOSING_SOON_DAYS, STATUS_LABEL, deadlineStatus, grFundingTab, type GrFundingTab, type Lang } from "@/lib/opportunities";
 import { grLangHref } from "@/lib/edition";
+import { OfficialNotices } from "@/components/greece/OfficialNotices";
 
 const COLS = "slug,title_en,title_el,issuer,programme,eligibility_summary,instrument_type,sectors,deadline_date,deadline_time,opening_date,application_url,official_url,total_budget_eur,call_reference";
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -57,7 +58,7 @@ export function GreeceFunding({ lang, news }: { lang: Lang; news: ReactNode }) {
         : "Verified EU funding calls open to applicants in Greece, those closing soon, and funding news. For Greek public tenders from KIMDIS, see "}
         <Link to={grLangHref("/greece/opportunities", lang)} className="underline">{el ? "Ευκαιρίες" : "Opportunities"}</Link>.</p>
       <Tabs value={tab} onValueChange={(v) => set("tab", v === "open" ? "" : v)} className="mt-5">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="open">{el ? "Ανοιχτές προσκλήσεις" : "Open calls"}</TabsTrigger>
           <TabsTrigger value="closing">{el ? "Λήγουν σύντομα" : "Closing soon"}</TabsTrigger>
           <TabsTrigger value="news">{el ? "Ειδήσεις" : "News"}</TabsTrigger>
@@ -81,5 +82,6 @@ export function GreeceFunding({ lang, news }: { lang: Lang; news: ReactNode }) {
           <FundingCard c={c} lang={lang} />
         </div>; })}</div>
       </>}
+    {tab !== "news" && <OfficialNotices lang={lang} closingOnly={tab === "closing"} />}
   </div>;
 }

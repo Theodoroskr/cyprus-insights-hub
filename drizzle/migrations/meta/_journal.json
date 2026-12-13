@@ -582,6 +582,20 @@
       "when": 1797187360113,
       "tag": "0082_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797187580836,
+      "tag": "0083_opportunity_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1797187591074,
+      "tag": "0084_opportunity_notices_policies",
+      "breakpoints": true
     }
   ]
 }

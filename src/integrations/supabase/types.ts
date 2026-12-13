@@ -4856,6 +4856,73 @@ export type Database = {
         }
         Relationships: []
       }
+      opportunity_notices: {
+        Row: {
+          buyer: string | null
+          country: string | null
+          cpv_codes: string[]
+          created_at: string
+          currency: string | null
+          deadline_at: string | null
+          id: string
+          notice_type: string | null
+          official_url: string
+          origin: string
+          published_at: string | null
+          reference: string
+          source: string
+          status: string
+          title: string
+          title_el: string | null
+          title_en: string | null
+          updated_at: string
+          value_eur: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          buyer?: string | null
+          country?: string | null
+          cpv_codes?: string[]
+          created_at?: string
+          currency?: string | null
+          deadline_at?: string | null
+          id?: string
+          notice_type?: string | null
+          official_url: string
+          origin?: string
+          published_at?: string | null
+          reference: string
+          source: string
+          status?: string
+          title: string
+          title_el?: string | null
+          title_en?: string | null
+          updated_at?: string
+          value_eur?: number | null
+        }
+        Update: {
+          buyer?: string | null
+          country?: string | null
+          cpv_codes?: string[]
+          created_at?: string
+          currency?: string | null
+          deadline_at?: string | null
+          id?: string
+          notice_type?: string | null
+          official_url?: string
+          origin?: string
+          published_at?: string | null
+          reference?: string
+          source?: string
+          status?: string
+          title?: string
+          title_el?: string | null
+          title_en?: string | null
+          updated_at?: string
+          value_eur?: number | null
+        }
+        Relationships: []
+      }
       organisations: {
         Row: {
           country: string

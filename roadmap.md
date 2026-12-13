@@ -159,4 +159,5 @@
 
 ## Opportunities brief (Dec 13)
 - [x] Phase 1 reader pages: Greece funding tabs + filters, Cross-Border block on International, call status + change history
-- [ ] Next phases: new sources (TED, ΕΣΠΑ, World Bank, EBRD…), opportunity social drafts, newsletter section — waiting on your go-ahead
+- [x] TED + World Bank imported daily; ΕΣΠΑ + EBRD by editor entry (their sites block automated access)
+- [ ] Next phases: opportunity social drafts, newsletter section — waiting on your go-ahead
