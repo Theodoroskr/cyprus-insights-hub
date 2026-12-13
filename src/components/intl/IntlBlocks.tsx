@@ -25,6 +25,7 @@ export function useNetworkStories(limit = 300) {
   return useQuery({
     queryKey: ["intl-network-stories", limit],
     staleTime: 120_000,
+    refetchInterval: 120_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("cna_articles").select(COLUMNS)
         .eq("status", "published").overlaps("edition", ["cy", "gr"]).not("published_at", "is", null)

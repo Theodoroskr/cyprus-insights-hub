@@ -60,17 +60,19 @@ export const BLOCK_RULES = {
       || !!SECTION_TOPICS.deals.re?.test(text(s)) || !!SECTION_TOPICS.announcements.re?.test(text(s)) || EXPANSION_RE.test(s.title)),
 } as const;
 
-/** Newest first, alternating between markets, so no single edition fills a block. */
+/** Share pattern for the International mix: about 70% EU & International, 15% Greece, 15% Cyprus. */
+export const INTL_MIX_PATTERN: Market[] = ["intl", "intl", "intl", "gr", "intl", "intl", "cy", "intl", "intl", "intl", "gr", "intl", "intl", "cy", "intl", "intl", "intl", "gr", "intl", "cy"];
+
+/** Newest first within each market, weighted toward EU & International; an empty market's turn goes to the next one. */
 export function mixMarkets<T extends IntlStory>(rows: T[]): T[] {
   const queues: Record<Market, T[]> = { intl: [], gr: [], cy: [] };
   for (const r of rows) queues[storyMarket(r)].push(r);
   const out: T[] = [];
-  const order: Market[] = ["intl", "gr", "cy"];
-  while (out.length < rows.length) {
-    // Each round takes the newest waiting story of every market, newest round-head first.
-    const heads = order.map((m) => queues[m].shift()).filter((x): x is T => !!x)
-      .sort((a, b) => b.published_at.localeCompare(a.published_at));
-    out.push(...heads);
+  const fallback: Market[] = ["intl", "gr", "cy"];
+  for (let i = 0; out.length < rows.length; i++) {
+    const want = INTL_MIX_PATTERN[i % INTL_MIX_PATTERN.length];
+    const m = queues[want].length ? want : fallback.find((f) => queues[f].length)!;
+    out.push(queues[m].shift()!);
   }
   return out;
 }
@@ -102,13 +104,13 @@ export function buildIntlHome<T extends IntlStory>(rows: T[], opts: { now?: Date
   const used = new Set<string>();
   const take = (list: T[], n: number) => { const out = list.filter((s) => !used.has(s.id)).slice(0, n); out.forEach((s) => used.add(s.id)); return out; };
 
-  // The lead is a highlighted story, else the first of the top few that has its own picture.
+  // The lead is a highlighted story, else the newest EU & International story (pictureless releases get the page illustration).
   const now = opts.now ?? new Date();
   const first = ordered[0];
-  const lead = !first ? null : isHighlighted(first, now) ? first : ordered.slice(0, 6).find((s) => !!s.image_url) ?? first;
+  const lead = !first ? null : isHighlighted(first, now) ? first : ordered.slice(0, 10).find((s) => storyMarket(s) === "intl") ?? first;
   if (lead) used.add(lead.id);
-  const latest = take(ordered, 6);
-  const more = take(ordered, 4);
+  const latest = take(ordered, 10);
+  const more = take(ordered, 8);
   const block = (rule: (s: IntlStory) => boolean) => take(mixMarkets(english.filter(rule)), size);
   // Specialist blocks pick before the broad Companies block, so a crypto or cyber story lands where readers look for it.
   const brief = block(BLOCK_RULES.brief);

@@ -28,8 +28,8 @@ export default function InternationalPage() {
     { id: "fintech", title: "Fintech & payments", rows: home.fintech, more: intlSectionPath("fintech") },
     { id: "compliance", title: "Compliance & risk", rows: home.compliance, more: intlSectionPath("compliance") },
   ].filter((b) => b.rows.length);
-  // Newspaper front page: top stories first, then each block's stories, each story once.
-  const paper = [...new Map([...top, ...home.brief, ...home.companies, ...home.fintech, ...home.compliance].map((r) => [r.id, r])).values()];
+  // Newspaper front page prints only the top stories; the topic blocks below hold the rest, so no story prints twice.
+  const paper = top;
   const ids = (rows: Row[]) => new Set(rows.map((r) => r.id));
   const markets = ids(home.brief), companies = ids(home.companies), fin = ids([...home.fintech, ...home.compliance]);
   const sections: BroadsheetSection[] = [

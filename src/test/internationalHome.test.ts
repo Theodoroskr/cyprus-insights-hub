@@ -45,7 +45,7 @@ describe("International homepage selection", () => {
   });
 
   it("the Greece–Cyprus brief takes Cyprus stories marked Greece-related", () => {
-    const filler = Array.from({ length: 12 }, (_, i) => story({ title: `Cyprus filler ${i}` }));
+    const filler = Array.from({ length: 24 }, (_, i) => story({ title: `Cyprus filler ${i}` }));
     const related = story({ title: "Bank of Cyprus opens Athens desk", greece_related: true, published_at: "2026-01-01T00:00:00Z" });
     const h = buildIntlHome([...filler, related]);
     expect(h.brief.map((s) => s.id)).toContain(related.id);
@@ -84,7 +84,7 @@ describe("International homepage topic rules", () => {
   });
 
   it("a crypto expansion story goes to Fintech, not Companies & Investment", () => {
-    const filler = Array.from({ length: 12 }, (_, i) => story({ title: `Cyprus filler ${i}` }));
+    const filler = Array.from({ length: 24 }, (_, i) => story({ title: `Cyprus filler ${i}` }));
     const moon = story({ title: "Cyprus-licensed MoonPay applies for bank charter to expand stablecoin services", published_at: "2026-01-01T00:00:00Z" });
     const h = buildIntlHome([...filler, moon]);
     expect(h.fintech.map((s) => s.id)).toContain(moon.id);
@@ -93,5 +93,30 @@ describe("International homepage topic rules", () => {
 
   it("staff appointments stay out of Companies & Investment", () => {
     expect(BLOCK_RULES.companies(story({ title: "Economist appointed EIB Group Chief Economist", summary: "Joins the investment bank." }))).toBe(false);
+  });
+});
+
+describe("International mix and lead", () => {
+  const mk = (id: string, i: number, edition: string[], title: string, image: string | null = null) => ({
+    id, title, summary: null, published_at: new Date(Date.UTC(2026, 11, 13, 12, 0, 0) - i * 60000).toISOString(),
+    image_url: image, vertical: null, tags: null, edition, greece_related: null, gr_section: null, cross_border_note: null,
+  });
+  it("keeps about 70% EU & International stories in the first stretch", async () => {
+    const { mixMarkets, storyMarket } = await import("@/lib/internationalHome");
+    const rows = [
+      ...Array.from({ length: 20 }, (_, i) => mk(`i${i}`, i * 3, ["cy"], `European Commission adopts plan ${i}`)),
+      ...Array.from({ length: 20 }, (_, i) => mk(`c${i}`, i * 3 + 1, ["cy"], `Limassol Cyprus firm news ${i}`)),
+      ...Array.from({ length: 20 }, (_, i) => mk(`g${i}`, i * 3 + 2, ["gr"], `Athens bank update ${i}`)),
+    ];
+    const first = mixMarkets(rows).slice(0, 20).map(storyMarket);
+    expect(first.filter((m) => m === "intl").length).toBe(14);
+  });
+  it("leads with an EU & International story even when it has no picture", async () => {
+    const { buildIntlHome } = await import("@/lib/internationalHome");
+    const home = buildIntlHome([
+      mk("cy1", 0, ["cy"], "Nicosia Cyprus company at fair", "x.jpg"),
+      mk("eu1", 1, ["cy"], "ESMA publishes new guidelines"),
+    ]);
+    expect(home.lead?.id).toBe("eu1");
   });
 });
