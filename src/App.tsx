@@ -14,6 +14,7 @@ import { CookieConsent } from "./components/CookieConsent";
 import { RouteSEODefaults } from "./components/RouteSEODefaults";
 import { NewsprintSite } from "./components/NewsprintSite";
 import { EditionSuggest } from "./components/EditionSuggest";
+import { SkipLink } from "./components/SkipLink";
 import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
@@ -152,6 +153,7 @@ const App = () => (
           <TooltipProvider>
             <Sonner />
             <BrowserRouter>
+              <SkipLink />
               <RouteSEODefaults />
               <NewsprintSite />
               <EditionSuggest />

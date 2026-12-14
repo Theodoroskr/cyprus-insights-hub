@@ -27,12 +27,12 @@ export function MobileTabBar() {
       >
         {TABS.map(({ label, href, icon: Icon }) => (
           <Link key={href} to={href} className={cls(active(href))} aria-current={active(href) ? "page" : undefined}>
-            <Icon className="h-5 w-5" />
+            <Icon className="h-5 w-5" aria-hidden />
             {label}
           </Link>
         ))}
-        <button type="button" className={cls(false)} onClick={() => window.dispatchEvent(new Event(OPEN_MENU_EVENT))}>
-          <Menu className="h-5 w-5" />
+        <button type="button" className={cls(false)} aria-haspopup="dialog" aria-label="Open menu with all sections" onClick={() => window.dispatchEvent(new Event(OPEN_MENU_EVENT))}>
+          <Menu className="h-5 w-5" aria-hidden />
           Menu
         </button>
       </nav>

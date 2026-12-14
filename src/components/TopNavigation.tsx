@@ -123,7 +123,7 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 bg-[hsl(var(--newsprint)/0.97)] backdrop-blur-sm border-b-[3px] border-double border-[hsl(var(--ink))] text-[hsl(var(--ink))]">
+      <header aria-label={t("Site header")} className="sticky top-0 z-50 bg-[hsl(var(--newsprint)/0.97)] backdrop-blur-sm border-b-[3px] border-double border-[hsl(var(--ink))] text-[hsl(var(--ink))]">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-14">
             <div className="flex items-center gap-1 sm:gap-3 shrink-0">
@@ -134,8 +134,10 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
               className="h-8 px-2 gap-1.5 text-xs font-semibold uppercase tracking-wider"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label={t("Open menu with all sections")}
+              aria-haspopup="dialog"
+              aria-expanded={isMobileMenuOpen}
             >
-              <Menu className="h-5 w-5" /><span className="hidden xl:inline">{t("Menu")}</span>
+              <Menu className="h-5 w-5" aria-hidden /><span className="hidden xl:inline">{t("Menu")}</span>
             </Button>
             {/* Logo — editorial masthead style; skipped where the page's own nameplate already carries the brand */}
             {!hideBrand && (
@@ -147,7 +149,7 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
             </div>
 
           {/* Desktop Navigation — clean horizontal links */}
-          <nav lang={lang} className="hidden lg:flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <nav lang={lang} aria-label={t("Main sections")} className="hidden lg:flex items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {visibleNav.map((item, i) => item.children ? (
               <DropdownMenu key={item.label}>
                 <DropdownMenuTrigger
@@ -191,15 +193,16 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-64 h-8 text-sm rounded-none border-foreground/20"
                   autoFocus
+                  aria-label={t("Search")}
                 />
-                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsSearchOpen(false)}>
-                  <X className="h-4 w-4" />
+                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsSearchOpen(false)} aria-label={t("Close search")}>
+                  <X className="h-4 w-4" aria-hidden />
                 </Button>
               </form>
             ) : (
               <>
-                <Button variant="ghost" size="icon" className="h-8 w-8 hidden sm:flex" onClick={() => setIsSearchOpen(true)}>
-                  <Search className="h-4 w-4" />
+                <Button variant="ghost" size="icon" className="h-8 w-8 hidden sm:flex" onClick={() => setIsSearchOpen(true)} aria-label={t("Search")} aria-expanded={false}>
+                  <Search className="h-4 w-4" aria-hidden />
                 </Button>
                 <div className="hidden sm:flex">
                   <NotificationDropdown />
@@ -207,17 +210,13 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
                 {user ? (
                   <>
                     {isAdmin && (
-                      <Link to="/editorial">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" title="Editorial Dashboard">
-                          <PenTool className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    )}
-                    <Link to="/dashboard" aria-label={t("My account")}>
-                      <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <User className="h-4 w-4" />
+                      <Button asChild variant="ghost" size="icon" className="h-8 w-8" title={t("Editorial dashboard")}>
+                        <Link to="/editorial" aria-label={t("Editorial dashboard")}><PenTool className="h-4 w-4" aria-hidden /></Link>
                       </Button>
-                    </Link>
+                    )}
+                    <Button asChild variant="ghost" size="icon" className="h-8 w-8">
+                      <Link to="/dashboard" aria-label={t("My account")}><User className="h-4 w-4" aria-hidden /></Link>
+                    </Button>
                   </>
                 ) : (
                   <Button

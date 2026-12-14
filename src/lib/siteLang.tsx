@@ -73,7 +73,7 @@ const EL: Record<string, string> = {
   "Markets": "Αγορές", "All markets": "Όλες οι αγορές", "Cyprus edition": "Έκδοση Κύπρου", "Greece edition": "Έκδοση Ελλάδας",
   "Greece–Cyprus comparison": "Σύγκριση Ελλάδας–Κύπρου", "Companies & Investment": "Εταιρείες & επενδύσεις", "Data": "Δεδομένα",
   "Menu": "Μενού", "Sign In": "Σύνδεση", "Sign out": "Αποσύνδεση", "My account": "Ο λογαριασμός μου",
-  "All sections": "Όλες οι ενότητες", "Search": "Αναζήτηση", "Editorial dashboard": "Πίνακας σύνταξης",
+  "All sections": "Όλες οι ενότητες", "Close search": "Κλείσιμο αναζήτησης", "Main sections": "Κύριες ενότητες", "Site header": "Κεφαλίδα ιστότοπου", "Search": "Αναζήτηση", "Editorial dashboard": "Πίνακας σύνταξης",
   "Search news, people, grants...": "Αναζήτηση ειδήσεων, προσώπων, επιχορηγήσεων...",
   "Search news, companies, grants…": "Αναζήτηση ειδήσεων, εταιρειών, επιχορηγήσεων…",
   "Open menu with all sections": "Άνοιγμα μενού με όλες τις ενότητες", "Latest news": "Τελευταία νέα",
