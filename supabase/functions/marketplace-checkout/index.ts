@@ -24,7 +24,12 @@ const Item = z.discriminatedUnion("kind", [CreditItem, BannerItem]);
 type Item = z.infer<typeof Item>;
 const Body = z.object({
   environment: z.enum(["sandbox", "live"]),
-  returnUrl: z.string().url().max(500),
+  returnUrl: z.string().url().max(500).refine((u) => {
+    try {
+      const { protocol, hostname } = new URL(u);
+      return protocol === "https:" && (["bhubnetwork.com", "www.bhubnetwork.com", "businesshub.cy", "www.businesshub.cy", "cyprus-biz-connect.lovable.app"].includes(hostname) || /^[a-z0-9-]+\.lovable(project)?\.(app|com)$/.test(hostname));
+    } catch { return false; }
+  }, "returnUrl must point to this site"),
   items: z.array(Item).min(1).max(12),
 });
 

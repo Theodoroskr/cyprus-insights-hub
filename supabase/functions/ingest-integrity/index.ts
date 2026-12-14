@@ -58,6 +58,10 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { /* scheduled */ }
   if (via === "schedule" && typeof body.local_hour === "number" && nicosiaHour(new Date()) !== body.local_hour) return json({ ok: true, status: "skipped" });
   const action = String(body.action ?? "check");
+  // Editor actions change admin-managed data: only a signed-in admin may run them, never the scheduler.
+  if (["publish-cpi", "stage-cpi", "approve-update", "dismiss-update", "set-source"].includes(action) && via !== "admin") {
+    return json({ error: "Admin sign-in required" }, 403);
+  }
 
   if (action === "publish-cpi") {
     const year = Number(body.year);
