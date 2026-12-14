@@ -29,12 +29,14 @@ export default function InternationalPage() {
     { id: "fintech", title: "Fintech & payments", rows: home.fintech, more: intlSectionPath("fintech") },
     { id: "compliance", title: "Compliance & risk", rows: home.compliance, more: intlSectionPath("compliance") },
   ].filter((b) => b.rows.length);
-  // Newspaper front page prints only the top stories; the topic blocks below hold the rest, so no story prints twice.
-  const paper = top;
+  // The paper holds top stories plus each block's stories (each once); the Front Page prints only the top stories,
+  // the section pages print their own topic, so no story repeats on the front page.
+  const paper = [...new Map([...top, ...home.brief, ...home.companies, ...home.fintech, ...home.compliance].map((r) => [r.id, r])).values()];
+  const topIds = new Set(top.map((r) => r.id));
   const ids = (rows: Row[]) => new Set(rows.map((r) => r.id));
   const markets = ids(home.brief), companies = ids(home.companies), fin = ids([...home.fintech, ...home.compliance]);
   const sections: BroadsheetSection[] = [
-    { key: "a", label: "Front Page", match: () => true },
+    { key: "a", label: "Front Page", match: (a) => topIds.has(a.id) },
     { key: "b", label: "Greece–Cyprus Brief", match: (a) => markets.has(a.id) },
     { key: "c", label: "Companies & Investment", match: (a) => companies.has(a.id) },
     { key: "d", label: "Fintech & Compliance", match: (a) => fin.has(a.id) },
