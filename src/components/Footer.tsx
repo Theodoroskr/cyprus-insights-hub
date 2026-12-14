@@ -61,7 +61,7 @@ export function Footer() {
 
         <div className="mt-6 text-center text-xs text-primary-foreground/55 space-y-2 font-serif">
           <p>Official figures from CYSTAT, Eurostat, the Cyprus Stock Exchange, the European Central Bank and Transparency International, each credited at source.</p>
-          <p>© {new Date().getFullYear()} BusinessHub.cy Group. All rights reserved. · <Link to="/privacy" className="hover:underline">Privacy Policy</Link> · <Link to="/terms" className="hover:underline">Terms of Service</Link> · <Link to="/cookies" className="hover:underline">Cookie Policy</Link></p>
+          <p>© {new Date().getFullYear()} BusinessHub.cy Group. All rights reserved. · <Link to="/privacy" className="hover:underline">Privacy Policy</Link> · <Link to="/terms" className="hover:underline">Terms of Service</Link> · <Link to="/cookies" className="hover:underline">Cookie Policy</Link> · <button type="button" onClick={() => window.dispatchEvent(new Event("bh:open-cookie-settings"))} className="hover:underline">Cookie settings</button></p>
           <p>Part of <NetworkHomeLink className="font-brand font-bold hover:underline" /> · Made with <span aria-label="love">♥</span> by <a href="https://blenddigital.com" target="_blank" rel="noopener noreferrer" className="hover:underline">Blend Digital</a></p>
         </div>
       </div>

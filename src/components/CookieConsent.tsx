@@ -1,63 +1,67 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Cookie } from "lucide-react";
 import { useSiteLang } from "@/lib/siteLang";
+import { CONSENT_KEY, DEFAULT_LEVEL, OPEN_CONSENT_EVENT, TIERS, parseConsent, type ConsentLevel } from "@/lib/consent";
 
 export function CookieConsent() {
   const el = useSiteLang() === "el";
   const [visible, setVisible] = useState(false);
+  const [level, setLevel] = useState<ConsentLevel>(DEFAULT_LEVEL);
 
   useEffect(() => {
-    const consent = localStorage.getItem("cookie_consent");
-    if (!consent) {
-      const timer = setTimeout(() => setVisible(true), 1500);
-      return () => clearTimeout(timer);
-    }
+    const open = () => {
+      setLevel(parseConsent(localStorage.getItem(CONSENT_KEY)) ?? DEFAULT_LEVEL);
+      setVisible(true);
+    };
+    window.addEventListener(OPEN_CONSENT_EVENT, open);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (!parseConsent(localStorage.getItem(CONSENT_KEY))) timer = setTimeout(() => setVisible(true), 1500);
+    return () => { window.removeEventListener(OPEN_CONSENT_EVENT, open); if (timer) clearTimeout(timer); };
   }, []);
 
-  const accept = (level: "all" | "essential") => {
-    localStorage.setItem("cookie_consent", level);
+  const save = () => {
+    localStorage.setItem(CONSENT_KEY, level);
     setVisible(false);
-    // Dispatch event so analytics scripts can react
     window.dispatchEvent(new CustomEvent("cookie_consent_change", { detail: { level } }));
   };
 
   if (!visible) return null;
+  const current = TIERS.find((t) => t.level === level)!;
 
   return (
-    <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 left-0 right-0 z-[60] p-4 md:p-6 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="container mx-auto max-w-4xl">
-        <div className="bg-card border border-border rounded-xl shadow-2xl p-5 md:p-6 flex flex-col md:flex-row items-start md:items-center gap-4">
-          <Cookie className="h-8 w-8 text-secondary shrink-0 hidden md:block" />
-          <div className="flex-1">
-            <p className="text-sm text-foreground font-medium mb-1">{el ? "Χρησιμοποιούμε cookies για να βελτιώσουμε την εμπειρία σας" : "We use cookies to enhance your experience"}</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {el ? "Χρησιμοποιούμε cookies και παρόμοιες τεχνολογίες για την προσαρμογή περιεχομένου, την ανάλυση της επισκεψιμότητας και τη βελτίωση των υπηρεσιών μας. Διαβάστε την " : "We use cookies and similar technologies to personalise content, analyse traffic, and improve our services. Read our "}
-              <Link to="/cookies" className="text-secondary hover:underline">{el ? "Πολιτική cookies" : "Cookie Policy"}</Link>
-              {el ? " και την " : " and "}
-              <Link to="/privacy" className="text-secondary hover:underline">{el ? "Πολιτική απορρήτου" : "Privacy Policy"}</Link>
-              {el ? " για περισσότερες λεπτομέρειες." : " for more details."}
-            </p>
-          </div>
-          <div className="flex gap-2 shrink-0 w-full md:w-auto">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => accept("essential")}
-              className="flex-1 md:flex-none text-xs"
-            >
-              {el ? "Μόνο τα απαραίτητα" : "Essential Only"}
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => accept("all")}
-              className="flex-1 md:flex-none text-xs bg-secondary text-secondary-foreground hover:bg-secondary/90"
-            >
-              {el ? "Αποδοχή όλων" : "Accept All"}
-            </Button>
-          </div>
+    <div className="fixed inset-0 z-[70] flex items-end md:items-center justify-center bg-black/40 p-3 md:p-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6">
+      <div role="dialog" aria-modal="true" aria-labelledby="consent-title" data-testid="cookie-consent"
+        className="w-full max-w-lg bg-[#fbf8f1] text-[#1a1a1a] border-2 border-[#1a1a1a] shadow-2xl p-5 md:p-7 text-center font-serif">
+        <div className="border-b-4 border-double border-[#1a1a1a] pb-3 mb-4">
+          <h2 id="consent-title" className="font-display text-xl md:text-2xl font-bold leading-tight">
+            {el ? "Τα δεδομένα σας σας ανήκουν" : "Your data belongs to you"}
+          </h2>
+          <p className="text-sm mt-2 text-[#444]">
+            {el ? "Επιλέξτε επίπεδο πρόσβασης για το πώς χρησιμοποιούμε τα δεδομένα σας. Μπορείτε να το αλλάξετε όποτε θέλετε." : "Choose a data access level for how we use your data. You can change it at any time."}
+          </p>
         </div>
+        <div role="radiogroup" aria-label={el ? "Επίπεδο πρόσβασης" : "Data access level"} className="flex flex-wrap justify-center gap-2">
+          {TIERS.map((t) => {
+            const on = t.level === level;
+            return (
+              <button key={t.level} type="button" role="radio" aria-checked={on} onClick={() => setLevel(t.level)}
+                className={`inline-flex items-center gap-2 min-w-[7.5rem] justify-center px-4 py-2 rounded-full border-2 text-sm font-semibold transition-colors ${on ? "border-[#1a1a1a] bg-[#1a1a1a] text-[#fbf8f1]" : "border-[#1a1a1a]/40 bg-transparent hover:border-[#1a1a1a]"}`}>
+                <span aria-hidden className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: t.dot }} />
+                {(el ? t.el : t.en)[0]}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-sm leading-relaxed my-4 min-h-[4.5rem]" aria-live="polite">{(el ? current.el : current.en)[1]}</p>
+        <button type="button" onClick={save}
+          className="w-full md:w-auto px-8 py-2.5 bg-[#1a1a1a] text-[#fbf8f1] font-semibold text-sm hover:bg-black">
+          {el ? "Αποθήκευση επιλογών" : "Save my preferences"}
+        </button>
+        <p className="text-xs mt-4 text-[#555]">
+          <Link to="/cookies" className="underline">{el ? "Πολιτική cookies" : "Cookie Policy"}</Link>
+          {" · "}
+          <Link to="/privacy" className="underline">{el ? "Πολιτική απορρήτου" : "Privacy Policy"}</Link>
+        </p>
       </div>
     </div>
   );
