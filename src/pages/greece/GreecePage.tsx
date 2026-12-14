@@ -63,7 +63,7 @@ function StoryList({ items, lang, compact }: { items: Story[]; lang: Lang; compa
   if (!rows.length) return <Empty lang={lang} />;
   return <ul className="divide-y divide-border">{rows.map((s, i) => (
     <li key={s.id} className="py-3 flex gap-3">
-      <Link to={grLangHref(articlePath(s.id, s.title), lang)} className="shrink-0"><img src={listImage(rows, i)} alt="" loading="lazy" data-vertical={s.vertical ?? undefined} data-seed={s.id} className="w-24 h-16 sm:w-28 sm:h-[72px] object-cover rounded bg-muted" /></Link>
+      <Link to={grLangHref(articlePath(s.id, s.title), lang)} className="shrink-0" tabIndex={-1} aria-hidden="true"><img src={listImage(rows, i)} alt="" loading="lazy" data-vertical={s.vertical ?? undefined} data-seed={s.id} className="w-24 h-16 sm:w-28 sm:h-[72px] object-cover rounded bg-muted" /></Link>
       <div className="min-w-0">
       {!s.gr_section && <span lang={lang} className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-0.5">{isInternationalStory(s) ? (lang === "el" ? "Διεθνή" : "International") : (lang === "el" ? "Κύπρος" : "Cyprus")}</span>}
       {s.tags?.includes("Press release") && <span lang={lang} className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-0.5">{lang === "el" ? "Δελτίο Τύπου" : "Press release"}</span>}

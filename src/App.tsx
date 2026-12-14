@@ -15,6 +15,7 @@ import { RouteSEODefaults } from "./components/RouteSEODefaults";
 import { NewsprintSite } from "./components/NewsprintSite";
 import { EditionSuggest } from "./components/EditionSuggest";
 import { SkipLink } from "./components/SkipLink";
+import ChartLabels from "./components/ChartLabels";
 import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
@@ -154,6 +155,7 @@ const App = () => (
             <Sonner />
             <BrowserRouter>
               <SkipLink />
+              <ChartLabels />
               <RouteSEODefaults />
               <NewsprintSite />
               <EditionSuggest />

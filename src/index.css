@@ -459,3 +459,10 @@ img[src*="/assets/regtech-"] {
   .print-footer ul a, .print-footer li a { font-family: "Source Serif 4", Georgia, serif; }
   @media (min-width: 768px) { .print-footer .footer-cols > * + * { border-left: 1px solid hsl(var(--newsprint) / 0.18); padding-left: 1.5rem; } }
 }
+
+/* Readable text colours (WCAG AA 4.5:1 on light backgrounds, also at 200% zoom).
+   The brand gold/red/green stay for borders and fills; only text uses the darker shade. */
+html:not(.dark) .text-secondary,
+html:not(.dark) .reader-body a { color: hsl(40 70% 27%); }
+html:not(.dark) .text-destructive { color: hsl(0 72% 40%); }
+html:not(.dark) .text-success { color: hsl(142 70% 25%); }

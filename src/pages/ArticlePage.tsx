@@ -473,7 +473,7 @@ export default function ArticlePage() {
                   <ol className="space-y-3">
                     {mostRead.filter((m) => m.article_id !== article.id).slice(0, 5).map((m, i) => (
                       <li key={m.article_id} className="flex gap-3">
-                        <span className="font-serif font-black text-xl text-muted-foreground/30 leading-none">{i + 1}</span>
+                        <span className="font-serif font-black text-xl text-muted-foreground leading-none">{i + 1}</span>
                         <Link to={articlePath(m.article_id, m.title)} className="text-sm font-serif leading-snug hover:text-secondary line-clamp-3">{m.title}</Link>
                       </li>
                     ))}

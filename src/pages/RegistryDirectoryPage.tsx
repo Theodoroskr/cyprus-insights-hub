@@ -395,14 +395,15 @@ export default function RegistryDirectoryPage() {
                       <h3 className="font-semibold text-foreground group-hover:text-secondary transition-colors">{c.company_name}</h3>
                       {c.activity_description && <p className="text-sm text-muted-foreground line-clamp-1">{c.activity_description}</p>}
                       {badges.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 mt-2">
+                        <ul aria-label="Licences and status" className="flex flex-wrap gap-1.5 mt-2">
                           {badges.map((b) => (
-                            <span key={b.key} className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border rounded ${BADGE_TONE[b.tone]}`}>
-                              {b.tone === "regulated" && <ShieldCheck className="h-3 w-3" />}
+                            <li key={b.key} className={`inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border rounded ${BADGE_TONE[b.tone]}`}>
+                              {b.tone === "regulated" && <ShieldCheck className="h-3 w-3" aria-hidden="true" />}
+                              {b.tone === "regulated" && <span className="sr-only">Licensed: </span>}
                               {b.label}
-                            </span>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       )}
                     </div>
                     <div className="hidden sm:flex flex-col items-end gap-1 text-xs text-muted-foreground flex-shrink-0">

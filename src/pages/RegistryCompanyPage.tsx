@@ -42,17 +42,18 @@ function RegulatoryBadge({ show, label, detail, status, href, icon }: Regulatory
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={`${label}${detail ? `, ${detail}` : ""}${status ? `, status: ${status}` : ""}. Opens the official register in a new tab`}
       className={`flex items-start gap-3 p-3 border hover:border-secondary/50 transition-colors group ${
         isActive ? "border-emerald-200 bg-emerald-50 dark:border-emerald-900/50 dark:bg-emerald-950/30" : "border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30"
       }`}
     >
-      <div className="w-8 h-8 rounded flex items-center justify-center bg-muted shrink-0">
+      <div aria-hidden="true" className="w-8 h-8 rounded flex items-center justify-center bg-muted shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-sm text-foreground">{label}</span>
-          <ExternalLink className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+          <ExternalLink aria-hidden="true" className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
         {detail && <p className="text-xs text-muted-foreground mt-0.5">{detail}</p>}
         {status && (
