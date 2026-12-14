@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Search, Save, Plus, Trash2, ExternalLink } from "lucide-react";
+import { PUBLIC_COMPANY_FIELDS } from "@/lib/directoryCompanyFields";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { TopNavigation } from "@/components/TopNavigation";
@@ -64,7 +65,13 @@ export default function DirectoryAdminPage() {
   const { data: company } = useQuery({
     queryKey: ["dir-admin-company", selectedId],
     enabled: !!selectedId,
-    queryFn: async () => (await supabase.from("directory_companies").select("*").eq("id", selectedId!).single()).data,
+    queryFn: async () => {
+      const [{ data: row }, { data: priv }] = await Promise.all([
+        supabase.from("directory_companies").select(PUBLIC_COMPANY_FIELDS).eq("id", selectedId!).single(),
+        supabase.rpc("get_company_private", { _id: selectedId! }),
+      ]);
+      return row ? { ...row, address: priv?.[0]?.address ?? null, registration_date: priv?.[0]?.registration_date ?? null } : null;
+    },
   });
   useEffect(() => { if (company) setForm(company); }, [company]);
 

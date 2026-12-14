@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import { Building2, MapPin, Calendar, FileText, Lock, ChevronRight, Hash, Briefcase, Tag, Crown, Eye, EyeOff, ShieldCheck, Scale, BookOpen, ExternalLink, ShoppingCart, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PUBLIC_COMPANY_FIELDS } from "@/lib/directoryCompanyFields";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist } from "@/hooks/useWatchlist";
@@ -81,7 +82,7 @@ export default function RegistryCompanyPage() {
     const col = slug ? "slug" : "id";
     supabase
       .from("directory_companies")
-      .select("*")
+      .select(PUBLIC_COMPANY_FIELDS)
       .eq(col, identifier)
       .single()
       .then(async ({ data }) => {
@@ -94,6 +95,15 @@ export default function RegistryCompanyPage() {
         }
       });
   }, [slug, companyId]);
+
+  // Address and registration date come only from the premium-checked function.
+  useEffect(() => {
+    if (!isPremium || !company?.id || company.address !== undefined) return;
+    supabase.rpc("get_company_private", { _id: company.id }).then(({ data }) => {
+      const row = data?.[0];
+      setCompany((c: any) => (c && c.id === company.id ? { ...c, address: row?.address ?? null, registration_date: row?.registration_date ?? null } : c));
+    });
+  }, [isPremium, company?.id, company?.address]);
 
   if (loading) {
     return (

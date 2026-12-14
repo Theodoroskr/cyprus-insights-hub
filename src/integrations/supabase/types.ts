@@ -8126,6 +8126,13 @@ export type Database = {
           title_en: string
         }[]
       }
+      get_company_private: {
+        Args: { _id: string }
+        Returns: {
+          address: string
+          registration_date: string
+        }[]
+      }
       get_country_risk_count: {
         Args: Record<PropertyKey, never>
         Returns: number
