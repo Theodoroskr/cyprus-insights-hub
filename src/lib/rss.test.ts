@@ -19,7 +19,7 @@ describe("rss", () => {
       selectItems([newsToItem(news("a1", "2026-11-09T10:00:00Z"))]),
     );
     const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]);
-    expect(links).toContain("https://bhubnetwork.com/article/a1");
+    expect(links).toContain("https://bhubnetwork.com/article/a1/story-a1");
     expect(links.every((l) => l.startsWith("https://bhubnetwork.com/"))).toBe(true);
   });
 
@@ -28,7 +28,7 @@ describe("rss", () => {
     const items = selectItems(rows);
     expect(RSS_ITEM_LIMIT).toBe(50);
     expect(items.length).toBe(50);
-    expect(items[0].path).toBe("/article/n59");
+    expect(items[0].path).toBe("/article/n59/story-n59");
   });
 
   it("leaves out stories with no publication date", () => {

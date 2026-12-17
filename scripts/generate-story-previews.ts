@@ -3,7 +3,7 @@
 // If the database can't be reached, it skips without failing the publish.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
-import { articlePath } from "../src/lib/articleUrl";
+import { articlePath, legacyHeadlineSlug } from "../src/lib/articleUrl";
 import { buildStoryHtml, type PreviewStory } from "../src/lib/storyPreview";
 
 function readEnv(): Record<string, string> {
@@ -42,6 +42,10 @@ async function main() {
     writeFileSync(resolve(dir, "index.html"), html);
     const full = resolve("dist" + articlePath(s.id, s.title));
     if (full !== dir) { mkdirSync(full, { recursive: true }); writeFileSync(resolve(full, "index.html"), html); }
+    // The address this story had before its label prefix was dropped keeps its preview (canonical = new address).
+    const old = legacyHeadlineSlug(s.title);
+    const prior = old ? resolve(dir, old) : dir;
+    if (prior !== dir && prior !== full) { mkdirSync(prior, { recursive: true }); writeFileSync(resolve(prior, "index.html"), html); }
   }
   console.log(`story previews: wrote ${stories.length} pages`);
 }

@@ -41,9 +41,10 @@ describe("new and archived search titles", () => {
     expect(searchTitle({ title: "Transcript:" })).toBe("Transcript:");
     expect(searchTitle({ title: "Transcript: Old title", seo_title: "IMF briefing: fintech and AI statistics" })).toBe(card.seo_title);
   });
-  it("uses the same archive fallback in publish-time HTML and retains the URL", () => {
+  it("uses the same archive fallback in publish-time HTML and a topic-first address", () => {
     const html = buildStoryHtml("<html><head><title>Old</title></head></html>", { id: "50faf1a8-e32d-443d-b39c-9fb6095a1d3e", title: "Press Release: Cyprus bank reports annual results", summary: "The bank published results.", image_url: null, vertical: "general" });
     expect(html).toContain("<title>Cyprus bank reports annual results | BusinessHub.cy</title>");
-    expect(html).toContain("/press-release-cyprus-bank-reports-annual-results");
+    expect(html).toContain("/article/50faf1a8-e32d-443d-b39c-9fb6095a1d3e/cyprus-bank-reports-annual-results");
+    expect(html).not.toContain("/press-release-cyprus-bank-reports-annual-results");
   });
 });

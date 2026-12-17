@@ -1,3 +1,4 @@
+import { articlePath, sponsoredPath } from "@/lib/articleUrl";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -80,8 +81,8 @@ export function Dashboard({ userId, categories, placements }: { userId: string; 
                 {a.editor_notes && ["changes_requested", "rejected"].includes(a.status) && <div className="text-xs">Editor: {a.editor_notes}</div>}
               </div>
               <div className="flex flex-wrap gap-2 items-start">
-                {a.sponsored_content_id && a.status === "published" && <Button asChild size="sm" variant="outline"><a href={`/sponsored/${a.sponsored_content_id}`}>View live</a></Button>}
-                {a.cna_article_id && ["published", "scheduled"].includes(a.status) && <Button asChild size="sm" variant="outline"><a href={`/article/${a.cna_article_id}`}>{a.status === "scheduled" ? "Preview" : "View live"}</a></Button>}
+                {a.sponsored_content_id && a.status === "published" && <Button asChild size="sm" variant="outline"><a href={sponsoredPath(a.sponsored_content_id, a.headline)}>View live</a></Button>}
+                {a.cna_article_id && ["published", "scheduled"].includes(a.status) && <Button asChild size="sm" variant="outline"><a href={articlePath(a.cna_article_id, a.headline)}>{a.status === "scheduled" ? "Preview" : "View live"}</a></Button>}
                 {["draft", "changes_requested"].includes(a.status) && <Button size="sm" onClick={() => setEditing(a as unknown as MpArticle)}>Edit</Button>}
                 {a.submission_type !== "press_release" && EDITIONS.filter((e) => e.id !== a.edition).map((e) => (
                   <Button key={e.id} size="sm" variant="ghost" onClick={() => duplicate.mutate({ a, edition: e.id })}>Copy for {e.label}</Button>

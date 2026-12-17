@@ -273,6 +273,7 @@ const App = () => (
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/industries/:slug" element={<IndustryPage />} />
                   <Route path="/sponsored/:id" element={<SponsoredArticlePage />} />
+                  <Route path="/sponsored/:id/:slug" element={<SponsoredArticlePage />} />
                   <Route path="/marketplace" element={<MarketplacePage />} />
                   <Route path="/kyb/success" element={<KYBSuccessPage />} />
                   <Route path="/kyb/cancelled" element={<KYBCancelledPage />} />

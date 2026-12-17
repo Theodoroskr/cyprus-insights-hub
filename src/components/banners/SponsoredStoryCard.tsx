@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { sponsoredPath } from "@/lib/articleUrl";
 
 type Item = { id: string; title: string; summary: string | null; image_url: string | null; category: string; sponsor_name: string; href: string };
 
@@ -21,7 +22,7 @@ export function SponsoredStoryCard() {
 
   if (!item) return null;
   const external = /^https?:/.test(item.href);
-  const to = external ? item.href : `/sponsored/${item.id}`;
+  const to = external ? item.href : sponsoredPath(item.id, item.title);
   const body = (
     <>
       {item.image_url && (

@@ -2,7 +2,8 @@ import { NoIndex } from "@/components/NoIndex";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
+import { sponsoredPath } from "@/lib/articleUrl";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,6 +31,15 @@ export default function SponsoredArticlePage() {
       });
   }, [id]);
 
+  // The id alone (or an out-of-date headline) still opens the page, then shows its full address.
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!item || item.id !== id) return;
+    const want = sponsoredPath(item.id, item.title);
+    if (location.pathname !== want) navigate(want + location.search + location.hash, { replace: true });
+  }, [item, id, location.pathname, location.search, location.hash, navigate]);
+
   if (loading) {
     return (
       <div className="min-h-screen bg-background">
@@ -52,7 +62,7 @@ export default function SponsoredArticlePage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={`${item.title} — Sponsored | Cyprus Intelligence`} description={item.summary || item.title} />
+      <SEOHead title={`${item.title} — Sponsored | Cyprus Intelligence`} description={item.summary || item.title} path={sponsoredPath(item.id, item.title)} />
       <TopNavigation onSearch={() => {}} />
 
       {/* Hero */}
