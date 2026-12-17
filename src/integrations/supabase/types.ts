@@ -879,6 +879,7 @@ export type Database = {
       }
       cna_articles: {
         Row: {
+          affected_parties: string | null
           body_el: string | null
           body_markdown: string | null
           canonical_url: string | null
@@ -893,6 +894,8 @@ export type Database = {
           greece_related: boolean
           id: string
           image_url: string | null
+          key_date: string | null
+          key_date_label: string | null
           organisation_slug: string | null
           original_language: string | null
           published_at: string | null
@@ -919,6 +922,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          affected_parties?: string | null
           body_el?: string | null
           body_markdown?: string | null
           canonical_url?: string | null
@@ -933,6 +937,8 @@ export type Database = {
           greece_related?: boolean
           id?: string
           image_url?: string | null
+          key_date?: string | null
+          key_date_label?: string | null
           organisation_slug?: string | null
           original_language?: string | null
           published_at?: string | null
@@ -958,6 +964,7 @@ export type Database = {
           why_it_matters_el?: string | null
         }
         Update: {
+          affected_parties?: string | null
           body_el?: string | null
           body_markdown?: string | null
           canonical_url?: string | null
@@ -972,6 +979,8 @@ export type Database = {
           greece_related?: boolean
           id?: string
           image_url?: string | null
+          key_date?: string | null
+          key_date_label?: string | null
           organisation_slug?: string | null
           original_language?: string | null
           published_at?: string | null

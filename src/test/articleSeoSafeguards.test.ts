@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stripPlayerArtifacts, cleanArticleMarkdown } from "@/lib/cleanArticleMarkdown";
 import { stripPlayerArtifacts as edgeStrip } from "../../supabase/functions/scrape-sources/cleanArticleMarkdown";
-import { intelligenceParameters, parseIntelligence } from "../../supabase/functions/scrape-sources/seoEnrichment";
+import { intelligenceParameters, parseIntelligence, dateStatedIn } from "../../supabase/functions/scrape-sources/seoEnrichment";
 import { searchTitle } from "@/lib/storySeo";
 import { buildStoryHtml } from "@/lib/storyPreview";
 
@@ -53,5 +53,26 @@ describe("new and archived search titles", () => {
     expect(html).toContain("<title>Cyprus bank reports annual results | BusinessHub.cy</title>");
     expect(html).toContain("/article/50faf1a8-e32d-443d-b39c-9fb6095a1d3e/cyprus-bank-reports-annual-results");
     expect(html).not.toContain("/press-release-cyprus-bank-reports-annual-results");
+  });
+});
+
+describe("who is affected and key date", () => {
+  const card = { what_happened: "ESMA opened a consultation.", why_it_matters: "Rules may change.", what_to_do: "Respond.", summary: "ESMA consults.", tags: ["ESMA"], seo_title: "ESMA consults on crypto rules" };
+  const body = "ESMA today launched a consultation for crypto-asset service providers. Responses are due by 14 March 2027.";
+  it("keeps a deadline only when the story text states that exact date", () => {
+    const stated = parseIntelligence({ ...card, who_is_affected: "Crypto-asset service providers", key_date: "2027-03-14", key_date_label: "Consultation closes" }, body, "2026-12-17");
+    expect(stated).toMatchObject({ affected_parties: "Crypto-asset service providers", key_date: "2027-03-14", key_date_label: "Consultation closes" });
+    const invented = parseIntelligence({ ...card, who_is_affected: "", key_date: "2027-06-30", key_date_label: "Rules apply from" }, body, "2026-12-17");
+    expect(invented).toMatchObject({ affected_parties: null, key_date: null, key_date_label: null });
+  });
+  it("drops a stated date that has already passed", () => {
+    expect(parseIntelligence({ ...card, who_is_affected: "", key_date: "2027-03-14", key_date_label: "Consultation closes" }, body, "2027-03-15").key_date).toBeNull();
+  });
+  it("drops a date without a label, an impossible date and 'not stated' answers", () => {
+    expect(parseIntelligence({ ...card, who_is_affected: "Not stated", key_date: "2027-03-14", key_date_label: "" }, body, "2026-12-17")).toMatchObject({ affected_parties: null, key_date: null });
+    expect(dateStatedIn("due 31 February 2027", "2027-02-31")).toBe(false);
+    expect(dateStatedIn("due March 14, 2027", "2027-03-14")).toBe(true);
+    expect(dateStatedIn("due 14/03/2027", "2027-03-14")).toBe(true);
+    expect(dateStatedIn("due 4 March 2027", "2027-03-14")).toBe(false);
   });
 });

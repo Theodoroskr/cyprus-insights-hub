@@ -79,6 +79,9 @@ async function enrichWithAI(
   summary: string;
   tags: string[];
   seo_title: string;
+  affected_parties: string | null;
+  key_date: string | null;
+  key_date_label: string | null;
 }> {
   const systemPrompt = `You are an intelligence analyst for BusinessHub.cy, a decision intelligence platform for Cyprus business professionals.
 Given a news article, produce a structured intelligence card with EXACTLY these fields:
@@ -88,6 +91,9 @@ Given a news article, produce a structured intelligence card with EXACTLY these 
 4. summary — A 1-sentence executive summary (max 30 words)
 5. tags — 3-5 keyword tags relevant to the article
 6. seo_title — a search headline of at most 65 characters stating the key fact or number (e.g. "Botswana economy to grow 3% in 2026, IMF says"), no clickbait
+7. who_is_affected — only the firms, sectors or bodies the article itself names as covered or affected, at most 20 words (e.g. "Crypto-asset service providers"); do not add advisers, officers, investors or professionals the article does not mention; empty string if the article names none
+8. key_date — one upcoming deadline, application closing date or date new rules start to apply that is written in the article, as YYYY-MM-DD; not the publication date, a meeting date already held or a reporting reference date; empty string if the article gives no such full date. Never estimate or infer a date.
+9. key_date_label — what that date is, at most 6 words (e.g. "Consultation closes", "Rules apply from", "Applications close"); empty string when key_date is empty
 
 IMPORTANT: Ignore any cookie banners, privacy notices, navigation menus, "you may also like" sections, language selectors, feedback widgets, or other website boilerplate in the input. Focus ONLY on the actual article content.
 Always write in English, even if the source is in Greek. Write in a professional, authoritative tone. Be specific about Cyprus implications.`;
@@ -114,7 +120,7 @@ Always write in English, even if the source is in Greek. Write in a professional
         }
       }
     }
-    return parseIntelligence(JSON.parse(argumentsText));
+    return parseIntelligence(JSON.parse(argumentsText), `${title}\n${body.slice(0, 3000)}`);
   } catch (e) {
     console.error("AI enrichment failed:", e instanceof GatewayError ? { code: e.code, ids: e.ids } : e);
     return fallbackEnrichment(title, vertical);
@@ -129,6 +135,7 @@ function fallbackEnrichment(title: string, vertical: string) {
     what_to_do: "Monitor developments and consult with relevant advisors.",
     summary: title.slice(0, 100),
     tags: [vertical],
+    affected_parties: null, key_date: null, key_date_label: null,
   };
 }
 
@@ -543,6 +550,9 @@ Deno.serve(async (req) => {
                 what_happened: intelligence.what_happened,
                 why_it_matters: intelligence.why_it_matters,
                 what_to_do: intelligence.what_to_do,
+                affected_parties: intelligence.affected_parties,
+                key_date: intelligence.key_date,
+                key_date_label: intelligence.key_date_label,
                 tags: [...intelligence.tags, ...(gr?.extraTags ?? []), source.slug, source.category].filter((t, i, a) => t && a.findIndex((x) => String(x).toLowerCase() === String(t).toLowerCase()) === i),
                 // Editors' label for stories to present on BusinessHub.gr later; does not change the edition.
                 greece_related: isGreeceRelated({ title: article.title, summary: intelligence.summary, body: fullBody, tags: intelligence.tags, edition: gr?.edition }),

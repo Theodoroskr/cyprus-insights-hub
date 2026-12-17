@@ -65,6 +65,9 @@ interface Article {
   why_it_matters_el?: string | null;
   what_to_do_el?: string | null;
   gr_section?: string | null;
+  affected_parties?: string | null;
+  key_date?: string | null;
+  key_date_label?: string | null;
 }
 
 const verticalLabel: Record<string, string> = {
@@ -293,6 +296,7 @@ export default function ArticlePage() {
           articleSection: verticalLabel[article.vertical] || article.vertical,
           keywords: publicTags(article.tags).join(", ") || undefined,
           abstract: tx.why_it_matters || undefined,
+          audience: !isEl && article.affected_parties ? { "@type": "Audience", audienceType: article.affected_parties } : undefined,
           mainEntityOfPage: canonicalUrl(articlePath(article.id, article.title)),
           isBasedOn: article.source_url || undefined,
           author: { "@type": "Organization", name: "BusinessHub.cy", url: `${SITE_URL}/` },
@@ -363,6 +367,22 @@ export default function ArticlePage() {
           <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-10">
             {/* Article column */}
             <article ref={articleRef} className="min-w-0">
+              {!isEl && (article.affected_parties || (article.key_date && article.key_date_label)) && (
+                <dl data-testid="key-facts" className="mb-8 grid gap-3 border-y border-border py-4 sm:grid-cols-2">
+                  {article.affected_parties && (
+                    <div>
+                      <dt className="section-label mb-1">Who is affected</dt>
+                      <dd className="text-sm text-foreground">{article.affected_parties}</dd>
+                    </div>
+                  )}
+                  {article.key_date && article.key_date_label && (
+                    <div>
+                      <dt className="section-label mb-1">{article.key_date_label}</dt>
+                      <dd className="text-sm text-foreground"><time dateTime={article.key_date}>{new Date(`${article.key_date}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></dd>
+                    </div>
+                  )}
+                </dl>
+              )}
               {cards.length > 0 && (
                 <h2 className="section-label mb-4">{isEl ? "Ανάλυση BusinessHub" : "BusinessHub analysis"}</h2>
               )}
