@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
+import { DIRECTORY_CITIES, cityPath } from "@/lib/directoryCities";
 import { CompanySearchGuide } from "@/components/directory/CompanySearchGuide";
 import {
   DIRECTORY_PAGE_SIZE,
@@ -221,7 +222,7 @@ export default function RegistryDirectoryPage() {
             <Building2 className="h-3.5 w-3.5 mr-1.5" />
             {totalCompanies > 0 ? `${(Math.floor(totalCompanies / 1000) * 1000).toLocaleString()}+` : "54,000+"} Registered Companies
           </Badge>
-          <h1 className="text-3xl md:text-5xl font-serif font-bold mb-4">Cyprus Company Directory</h1>
+          <h1 className="text-3xl md:text-5xl font-serif font-bold mb-4">Cyprus Company Search &amp; Business Directory</h1>
           <p className="text-white/70 max-w-xl mx-auto mb-8">
             Find Cyprus businesses by name, registration number, sector or district. Check available CySEC licences and Central Bank of Cyprus authorisations on company profiles.
           </p>
@@ -296,6 +297,13 @@ export default function RegistryDirectoryPage() {
               ))}
             </div>
           </div>
+
+          <nav aria-label="Company district pages" className="border-t border-border pt-4">
+            <h2 className="font-serif text-lg font-bold mb-3">Cyprus Companies by District</h2>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {DIRECTORY_CITIES.map((c) => <Link key={c.slug} to={cityPath(c)} className="text-sm text-secondary hover:underline">Companies in {c.label}</Link>)}
+            </div>
+          </nav>
 
           <nav aria-label="Company sector pages" className="border-y border-border py-4">
             <h2 className="font-serif text-lg font-bold mb-3">Cyprus Business Directory by Sector</h2>

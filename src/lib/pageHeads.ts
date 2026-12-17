@@ -2,6 +2,7 @@
 // time so search robots (which read the HTML before the site's code runs) see a distinct
 // page with a self-referencing canonical, not a copy of the homepage.
 import { DIRECTORY_SECTORS, DIRECTORY_SEO, directorySector, sectorPath, sectorSeo } from "./directorySectors";
+import { DIRECTORY_CITIES, cityPath, citySeo, directoryCity } from "./directoryCities";
 import { escapeAttr, plainText } from "./storyPreview";
 import { SITE_HOST } from "./edition";
 
@@ -115,10 +116,20 @@ export function sectionHead(path: string): PageHead | null {
     return { path, title: seo.title, description: seo.description,
       bodyHtml: `<main><h1>${esc(sector.label)} Companies in Cyprus</h1><p>${esc(seo.intro)}</p><p>Sector classification is not a licence. Check available CySEC and Central Bank of Cyprus authorisations on company profiles and confirm current status with the official regulator.</p><p><a href="/directory">Cyprus Business Directory</a> · <a href="/directory/cysec-licensed-firms">CySEC-licensed firms</a></p><nav aria-label="Company sectors">${DIRECTORY_SECTORS.map((s) => `<a href="${sectorPath(s)}">${esc(s.label)}</a>`).join(" · ")}</nav></main>` };
   }
+  const sectorLinks = `<nav aria-label="Company sectors">${DIRECTORY_SECTORS.map((s) => `<a href="${sectorPath(s)}">${esc(s.label)} companies</a>`).join(" · ")}</nav>`;
+  const cityLinks = (skip?: string) => `<nav aria-label="Districts">${DIRECTORY_CITIES.filter((c) => c.slug !== skip).map((c) => `<a href="${cityPath(c)}">Companies in ${esc(c.label)}</a>`).join(" · ")}</nav>`;
   const h = SECTION_HEADS[path];
+  if (path === "/directory") return { path, ...h,
+    bodyHtml: `<main><h1>Cyprus Company Search &amp; Business Directory</h1><p>${esc(h.description)}</p><h2>Companies by district</h2>${cityLinks()}<h2>Companies by sector</h2>${sectorLinks}<p><a href="/directory/cysec-licensed-firms">CySEC-licensed firms</a></p></main>` };
   if (h) return { path, ...h };
   let m = /^\/directory\/city\/([a-z-]+)$/.exec(path);
-  if (m) return { path, title: `Companies in ${titleCase(m[1])}, Cyprus — Business Directory`, description: `Registered companies in ${titleCase(m[1])}, Cyprus, by activity, with registration details.` };
+  if (m) {
+    const city = directoryCity(m[1]);
+    if (!city) return null;
+    const seo = citySeo(city);
+    return { path, title: seo.title, description: seo.description,
+      bodyHtml: `<main><h1>${esc(seo.heading)}</h1><p>${esc(seo.intro)}</p><p><a href="/directory">Cyprus company search</a> · <a href="/directory/cysec-licensed-firms">CySEC-licensed firms</a></p><h2>Other districts</h2>${cityLinks(city.slug)}<h2>Companies by sector</h2>${sectorLinks}</main>` };
+  }
   m = /^\/real-estate\/([a-z-]+)$/.exec(path);
   if (m) return { path, title: `${titleCase(m[1])} Property Sales & Transfers — Cyprus Real Estate`, description: `Official property sale contracts and transfers in ${titleCase(m[1])} district, by month.` };
   return null;

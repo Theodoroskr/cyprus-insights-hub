@@ -18,8 +18,8 @@ export const DIRECTORY_SECTORS = [
 ] as const;
 export type DirectorySector = typeof DIRECTORY_SECTORS[number];
 export const DIRECTORY_SEO = {
-  title: "Cyprus Business Directory: Companies, CySEC & Central Bank",
-  description: "Search Cyprus companies by name, registration number, sector and district. Check available CySEC licences and Central Bank of Cyprus authorisations on company profiles.",
+  title: "Cyprus Company Search & Business Directory — CySEC, Central Bank",
+  description: "Search Cyprus companies by name, registration number, sector and district. Company profiles show status, activity and available CySEC and Central Bank of Cyprus licences.",
 };
 export function directorySector(slug: string | undefined): DirectorySector | undefined {
   return DIRECTORY_SECTORS.find((s) => s.slug === slug);

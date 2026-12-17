@@ -11,13 +11,10 @@ import { TopNavigation } from "@/components/TopNavigation";
 import { Footer } from "@/components/Footer";
 import { SEOHead } from "@/components/SEOHead";
 
-const CITY_LABELS: Record<string, string> = {
-  nicosia: "Nicosia",
-  limassol: "Limassol",
-  larnaca: "Larnaca",
-  paphos: "Paphos",
-  famagusta: "Famagusta",
-};
+import { Helmet } from "react-helmet-async";
+import NotFound from "./NotFound";
+import { DIRECTORY_CITIES, cityPath, citySeo, directoryCity } from "@/lib/directoryCities";
+import { DIRECTORY_SECTORS, sectorPath } from "@/lib/directorySectors";
 
 const PAGE_SIZE = 25;
 
@@ -31,12 +28,13 @@ export default function RegistryCityPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
-  const cityLabel = CITY_LABELS[citySlug || ""] || citySlug;
+  const city = directoryCity(citySlug);
+  const cityLabel = city?.label ?? "";
 
   // Fetch featured
   useEffect(() => {
     if (!citySlug) return;
-    const cityEnglish = CITY_LABELS[citySlug];
+    const cityEnglish = city?.label;
     if (cityEnglish) {
       supabase
         .from("featured_companies")
@@ -77,19 +75,23 @@ export default function RegistryCityPage() {
   useEffect(() => { setPage(0); }, [search, statusFilter]);
 
   const totalPages = Math.ceil(total / PAGE_SIZE);
+  if (!city) return <NotFound />;
+  const unfiltered = !search && statusFilter === "all";
+  const seo = citySeo(city, unfiltered ? total : undefined);
 
   return (
     <div className="min-h-screen bg-background select-none" onCopy={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()}>
       <SEOHead
-        title={`Companies in ${cityLabel}, Cyprus`}
-        description={`Browse ${total.toLocaleString()} registered companies in ${cityLabel}, Cyprus. Filter by industry and status.`}
-        path={`/directory/city/${citySlug}`}
+        title={seo.title}
+        description={seo.description}
+        path={cityPath(city)}
         breadcrumbs={[
           { name: "Home", href: "/" },
           { name: "Directory", href: "/directory" },
           { name: cityLabel, href: `/directory/city/${citySlug}` },
         ]}
       />
+      {(!unfiltered || page > 0) && <Helmet><meta name="robots" content="noindex, follow" /></Helmet>}
       <TopNavigation onSearch={() => {}} />
 
       <div className="bg-card border-b border-border">
@@ -99,8 +101,9 @@ export default function RegistryCityPage() {
             <ChevronRight className="h-3 w-3" />
             <span className="text-foreground font-medium">{cityLabel}</span>
           </div>
-          <h1 className="text-3xl font-serif font-bold text-foreground">{cityLabel}</h1>
-          <p className="text-muted-foreground mt-1">{total.toLocaleString()} registered companies</p>
+          <h1 className="text-3xl font-serif font-bold text-foreground">{seo.heading}</h1>
+          <p className="text-muted-foreground mt-1">{total.toLocaleString()} {unfiltered ? "companies listed" : "companies match"}</p>
+          <p className="text-muted-foreground mt-3 max-w-3xl">{seo.intro}</p>
         </div>
       </div>
 
@@ -204,6 +207,22 @@ export default function RegistryCityPage() {
             )}
           </main>
         </div>
+      </div>
+
+      <div className="container mx-auto px-4 pb-10 space-y-6">
+        <nav aria-label="Other districts" className="border-t border-border pt-6">
+          <h2 className="font-serif text-xl mb-3">Companies in other Cyprus districts</h2>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {DIRECTORY_CITIES.filter((c) => c.slug !== city.slug).map((c) => <Link key={c.slug} to={cityPath(c)} className="text-sm text-secondary underline">Companies in {c.label}</Link>)}
+          </div>
+        </nav>
+        <nav aria-label="Company sectors">
+          <h2 className="font-serif text-xl mb-3">Cyprus companies by sector</h2>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {DIRECTORY_SECTORS.map((s) => <Link key={s.slug} to={sectorPath(s)} className="text-sm text-secondary underline">{s.label}</Link>)}
+            <Link to="/directory/cysec-licensed-firms" className="text-sm text-secondary underline">CySEC-licensed firms</Link>
+          </div>
+        </nav>
       </div>
 
       <Footer />
