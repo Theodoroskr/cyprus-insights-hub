@@ -1,4 +1,9 @@
 # Roadmap
+## Current SEO review (Dec 17)
+- [x] Clarify Cyprus and International homepage headings.
+- [x] Align the OECD forum's visible headline and opening summary while preserving its URL and source facts.
+- [x] Verify the pages and record the two completed SEO corrections (25 tests; desktop English/Greek headings and English article checked).
+
 - [x] Regulatory Frameworks cards: update facts from official sources + colour refresh (waiting on research)
 - [x] Explore Cyprus: add Google map view (list/map toggle, verified pins only)
 - [x] Nicosia City & Countryside: bilingual landing page, synced map+list, 5 filters, Directory menu entry

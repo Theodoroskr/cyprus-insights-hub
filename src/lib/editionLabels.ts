@@ -15,13 +15,13 @@ export const CY_HOME_SEO = {
   en: {
     title: "Cyprus Business News Today: Companies, CySEC & Central Bank",
     description: "Today's Cyprus business news: companies, CySEC and Central Bank of Cyprus decisions, banking, property and official economic data, in English and Greek.",
-    h1: "Cyprus business news today: companies, CySEC, Central Bank of Cyprus and the economy",
+    h1: "BusinessHub.cy — Cyprus business news, companies, regulation and the economy",
     mostRead: "Most Read Cyprus Business News",
   },
   el: {
     title: "Επιχειρηματικές Ειδήσεις Κύπρου: Εταιρείες, ΕΚΚ & Κεντρική Τράπεζα",
     description: "Οι σημερινές επιχειρηματικές ειδήσεις της Κύπρου: εταιρείες, αποφάσεις ΕΚΚ (CySEC) και Κεντρικής Τράπεζας Κύπρου, τράπεζες, ακίνητα και επίσημα οικονομικά στοιχεία.",
-    h1: "Επιχειρηματικές ειδήσεις Κύπρου σήμερα: εταιρείες, ΕΚΚ, Κεντρική Τράπεζα Κύπρου και οικονομία",
+    h1: "BusinessHub.cy — Επιχειρηματικές ειδήσεις Κύπρου, εταιρείες, ρυθμιστικές εξελίξεις και οικονομία",
     mostRead: "Οι Πιο Δημοφιλείς Ειδήσεις Κύπρου",
   },
 } as const;

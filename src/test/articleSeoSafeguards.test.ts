@@ -41,6 +41,13 @@ describe("new and archived search titles", () => {
     expect(searchTitle({ title: "Transcript:" })).toBe("Transcript:");
     expect(searchTitle({ title: "Transcript: Old title", seo_title: "IMF briefing: fintech and AI statistics" })).toBe(card.seo_title);
   });
+  it("keeps the OECD forum address when its editorial headline is used", () => {
+    const forum = { id: "631b29f0-d316-4114-bc2c-298ee9495383", title: "OECD to host the 4P Annual Forum", seo_title: "OECD 4P Annual Forum 2026: debt, climate and development finance", summary: "The first 4P Annual Forum is scheduled for 2 December 2026 in Paris.", image_url: null, vertical: "general" };
+    expect(searchTitle(forum)).toBe(forum.seo_title);
+    const html = buildStoryHtml("<html><head><title>Old</title></head></html>", forum);
+    expect(html).toContain("<title>OECD 4P Annual Forum 2026: debt, climate and development finance | BusinessHub.cy</title>");
+    expect(html).toContain('rel="canonical" href="https://bhubnetwork.com/article/631b29f0-d316-4114-bc2c-298ee9495383/oecd-to-host-the-4p-annual-forum"');
+  });
   it("uses the same archive fallback in publish-time HTML and a topic-first address", () => {
     const html = buildStoryHtml("<html><head><title>Old</title></head></html>", { id: "50faf1a8-e32d-443d-b39c-9fb6095a1d3e", title: "Press Release: Cyprus bank reports annual results", summary: "The bank published results.", image_url: null, vertical: "general" });
     expect(html).toContain("<title>Cyprus bank reports annual results | BusinessHub.cy</title>");

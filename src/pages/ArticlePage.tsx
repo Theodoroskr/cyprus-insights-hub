@@ -41,6 +41,7 @@ import { hasGreekText, storyLanguage, storyText, type StoryLang } from "@/lib/st
 interface Article {
   id: string;
   title: string;
+  seo_title?: string | null;
   summary: string | null;
   what_happened: string | null;
   why_it_matters: string | null;
@@ -230,7 +231,8 @@ export default function ArticlePage() {
   const isEl = lang === "el";
   const greekOnly = !(article.edition ?? ["cy"]).includes("cy");
   const canSwitch = hasGreekText(article);
-  const headline = tx.title || (tx.what_happened || "").split(/(?<=\.)\s/)[0];
+  // Use the editor's English search headline on the page too; the source title still owns the URL.
+  const headline = (isEl ? tx.title : searchTitle({ title: tx.title, seo_title: article.seo_title })) || (tx.what_happened || "").split(/(?<=\.)\s/)[0];
   const source = article.source_url ? new URL(article.source_url).hostname.replace(/^www\./, "") : null;
   const cleanBody = cleanArticleMarkdown(tx.body_markdown);
   const heroSrc = storyImage(article.image_url, article.vertical, article.id, article.body_markdown, article.title, article.summary);
