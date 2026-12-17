@@ -8183,6 +8183,15 @@ export type Database = {
           view_count: number
         }[]
       }
+      get_oldest_companies: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          city: string
+          name: string
+          registration_date: string
+          slug: string
+        }[]
+      }
       get_programme_quiz: {
         Args: { _programme_id: string }
         Returns: {
