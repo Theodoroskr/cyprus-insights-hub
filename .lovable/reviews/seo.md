@@ -1,14 +1,14 @@
 # SEO review
 
-1 finding is failing; 14 are passing.
+2 findings are failing; 13 are passing. The three metadata_basics results are from a stale scan and are not current verification.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Improve the high-visibility annual forum article | low | failing |
-| Public pages explain their purpose | mid | passing |
-| Metadata clearly describes the site | low | passing |
-| Social previews match the page content | low | passing |
-| Structured data is valid and relevant | low | passing |
+| Homepage heading undersells its business coverage | mid | failing |
+| Improve the OECD 4P forum search result | low | failing |
+| Search metadata describes the site | low | passing |
+| Shared-link previews are well described | low | passing |
+| Structured data is appropriate | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
