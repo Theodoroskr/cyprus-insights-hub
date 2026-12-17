@@ -27,12 +27,22 @@ export function grBankingTags(title: string, body = ""): string[] {
 
 type GrSource = { slug: string; country?: string | null; target_section?: string | null };
 
-/** Edition columns for a new story, or null when the source is not Greek. */
-export function grEditionFields(source: GrSource, title: string, body = "") {
+const CORRIDOR = /\b(?:cyprus|cypriots?|hellenic bank|bank of cyprus|nicosia|limassol|larnaca|paphos|cyta)\b|κύπρ|κυπρι|λευκωσ|λεμεσ/i;
+
+/**
+ * Greece–Cyprus corridor story: Cyprus, a Cypriot bank or a Cypriot city named in the headline (English or Greek).
+ * Summaries are not read: the analysis text mentions Cyprus readers on every story.
+ */
+export function isCorridorStory(title: string, greekTitle?: string | null): boolean {
+  return CORRIDOR.test(`${title} ${greekTitle ?? ""}`);
+}
+
+/** Edition columns for a new story, or null when the source is not Greek. Corridor stories also join the Cyprus edition. */
+export function grEditionFields(source: GrSource, title: string, body = "", greekTitle?: string | null) {
   if ((source.country || "").toUpperCase() !== "GR") return null;
   const section = source.target_section || "business";
   return {
-    edition: ["gr"],
+    edition: isCorridorStory(title, greekTitle) ? ["cy", "gr"] : ["gr"],
     gr_section: section,
     organisation_slug: GR_SOURCE_ORG[source.slug] ?? null,
     extraTags: section === "banking" ? grBankingTags(title, body) : [],

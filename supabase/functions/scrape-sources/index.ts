@@ -512,7 +512,7 @@ Deno.serve(async (req) => {
             }
 
             // Greek sources file into the Greece edition only, with Greek headline and summary.
-            const gr = grEditionFields(source, article.title, fullBody);
+            const gr = grEditionFields(source, article.title, fullBody, originalLanguage === "el" ? originalTitle : null);
             // Every reader-facing field gets a Greek twin, so the story page never reads half in each language.
             let greek: Record<string, string | null> = {};
             if (gr) {

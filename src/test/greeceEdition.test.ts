@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grBankingTags, grEditionFields } from "../../supabase/functions/_shared/greeceEdition";
+import { grBankingTags, grEditionFields, isCorridorStory } from "../../supabase/functions/_shared/greeceEdition";
 
 describe("Greece edition filing", () => {
   it("Cyprus sources stay out of the Greece edition", () =>
@@ -8,6 +8,15 @@ describe("Greece edition filing", () => {
     const f = grEditionFields({ slug: "gr-athex-announcements", country: "GR", target_section: "announcements" }, "Share buyback");
     expect(f?.edition).toEqual(["gr"]);
     expect(f?.gr_section).toBe("announcements");
+  });
+  it("Greece–Cyprus corridor headlines also join the Cyprus edition", () => {
+    const src = { slug: "gr-alpha-press", country: "GR", target_section: "banking" };
+    expect(grEditionFields(src, "Alpha Bank is consolidating its strategic presence in Cyprus")?.edition).toEqual(["cy", "gr"]);
+    expect(grEditionFields(src, "Eurobank completes Hellenic Bank integration")?.edition).toEqual(["cy", "gr"]);
+    expect(grEditionFields(src, "Results", "", "Η Τράπεζα επεκτείνεται στην Κύπρο")?.edition).toEqual(["cy", "gr"]);
+    expect(grEditionFields(src, "Alpha Bank named Best Private Bank in Greece")?.edition).toEqual(["gr"]);
+    expect(isCorridorStory("Hellenic Development Bank launches SME guarantee")).toBe(false);
+    expect(grEditionFields({ slug: "cse", country: "CY" }, "Bank of Cyprus results")).toBeNull();
   });
   it("bank releases link to that bank's page", () =>
     expect(grEditionFields({ slug: "gr-eurobank-press", country: "GR", target_section: "banking" }, "x")?.organisation_slug).toBe("eurobank"));
