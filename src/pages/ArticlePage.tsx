@@ -27,7 +27,9 @@ import { StoryCallouts } from "@/components/article/StoryCallouts";
 import { ArrowLeft, Calendar, Zap, Target, Lightbulb, ExternalLink, Bookmark, Twitter, Linkedin, Facebook, Mail, MessageCircle, Flame, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cleanArticleMarkdown, cleanedWordCount } from "@/lib/cleanArticleMarkdown";
+import { BLOG_TAG } from "../../supabase/functions/_shared/blogRules";
+import { readerArticleMarkdown } from "@/lib/readerArticleMarkdown";
+import { cleanedWordCount } from "@/lib/cleanArticleMarkdown";
 import { estimateReadingTime } from "@/lib/readingTime";
 import { supabase } from "@/integrations/supabase/client";
 import { TopNavigation } from "@/components/TopNavigation";
@@ -232,9 +234,9 @@ export default function ArticlePage() {
   const greekOnly = !(article.edition ?? ["cy"]).includes("cy");
   const canSwitch = hasGreekText(article);
   // Use the editor's English search headline on the page too; the source title still owns the URL.
-  const headline = (isEl ? tx.title : searchTitle({ title: tx.title, seo_title: article.seo_title })) || (tx.what_happened || "").split(/(?<=\.)\s/)[0];
+  const headline = (isEl || article.tags?.includes(BLOG_TAG) ? tx.title : searchTitle({ title: tx.title, seo_title: article.seo_title })) || (tx.what_happened || "").split(/(?<=\.)\s/)[0];
   const source = article.source_url ? new URL(article.source_url).hostname.replace(/^www\./, "") : null;
-  const cleanBody = cleanArticleMarkdown(tx.body_markdown);
+  const cleanBody = readerArticleMarkdown(tx.body_markdown, article.tags);
   const heroSrc = storyImage(article.image_url, article.vertical, article.id, article.body_markdown, article.title, article.summary);
   const hasBody = cleanedWordCount(cleanBody) >= 60;
   const readTime = estimateReadingTime(tx.what_happened, tx.why_it_matters, tx.what_to_do, hasBody ? cleanBody : tx.summary);
@@ -276,7 +278,7 @@ export default function ArticlePage() {
         type="article"
         breadcrumbs={[
           { name: "Home", href: "/" },
-          { name: verticalLabel[article.vertical] || "News", href: SECTION_HREF[article.vertical] || "/news" },
+          { name: article.tags?.includes(BLOG_TAG) ? "Cyprus Business Blog" : verticalLabel[article.vertical] || "News", href: article.tags?.includes(BLOG_TAG) ? "/blog" : SECTION_HREF[article.vertical] || "/news" },
           { name: headline.slice(0, 110), href: articlePath(article.id, article.title) },
         ]}
         jsonLd={{
@@ -308,7 +310,7 @@ export default function ArticlePage() {
       <main lang={isEl ? "el" : "en"} className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-            <Link to={greekOnly || onGrHost() ? grHref("/greece") : "/"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+            <Link to={article.tags?.includes(BLOG_TAG) ? "/blog" : greekOnly || onGrHost() ? grHref("/greece") : "/"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <ArrowLeft className="h-4 w-4" /> {isEl ? "Πίσω" : "Back"}
             </Link>
             {canSwitch && (

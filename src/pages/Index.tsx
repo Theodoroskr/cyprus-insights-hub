@@ -24,6 +24,7 @@ import { SectionHeadlines } from "@/components/home/SectionHeadlines";
 import { useSectionStories } from "@/hooks/useSectionStories";
 import { useMostRead } from "@/components/broadsheet/BroadsheetExtras";
 import { CpiHomeCard } from "@/components/home/CpiHomeCard";
+import { BusinessBlogPreview } from "@/components/home/BusinessBlogPreview";
 import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 
 const HUB_KEYS = [{ id: "/fintech", vertical: "fintech" }, { id: "/sme", vertical: "sme" }, { id: "/compliance", vertical: "compliance" }];
@@ -168,6 +169,7 @@ const Index = () => {
         {/* Featured Companies by City */}
         <DirectoryCtaBanner />
         <CpiHomeCard />
+        <BusinessBlogPreview />
 
         <LeaderboardAdSlot slotId="homepage-mid" />
 

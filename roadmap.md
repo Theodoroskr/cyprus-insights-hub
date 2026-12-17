@@ -1,4 +1,10 @@
 # Roadmap
+## Cyprus business blog
+- [x] Blog page, topic filters, homepage links and search metadata.
+- [x] Weekly sourced AI drafts, editor review and secure duplicate prevention (Monday 07:00 UTC).
+- [x] Exercise public browsing, editor review, real draft generation and tests; published reader tested with mocked data, no unreviewed article published.
+- [ ] First scheduled Monday delivery — waits for the next scheduled run; first draft awaits editor approval.
+
 ## Current SEO review (Dec 17)
 - [x] Clarify Cyprus and International homepage headings.
 - [x] Align the OECD forum's visible headline and opening summary while preserving its URL and source facts.

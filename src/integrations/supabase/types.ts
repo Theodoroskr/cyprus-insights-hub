@@ -816,6 +816,67 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_draft_runs: {
+        Row: {
+          article_id: string | null
+          created_at: string
+          error: string | null
+          status: string
+          topic: string
+          week: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id?: string | null
+          created_at?: string
+          error?: string | null
+          status?: string
+          topic: string
+          week: string
+        }
+        Update: {
+          article_id?: string | null
+          created_at?: string
+          error?: string | null
+          status?: string
+          topic?: string
+          week?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_draft_runs_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "cna_articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_draft_state: {
+        Row: {
+          id: boolean
+          lease_token: string | null
+          lease_until: string | null
+          pause_reason: string | null
+          paused: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          lease_token?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+        }
+        Update: {
+          id?: boolean
+          lease_token?: string | null
+          lease_until?: string | null
+          pause_reason?: string | null
+          paused?: boolean
+        }
+        Relationships: []
+      }
       cna_articles: {
         Row: {
           body_el: string | null
@@ -8083,6 +8144,21 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_blog_draft: {
+        Args: { p_topic: string; p_week: string }
+        Returns: string
+      }
+      finish_blog_draft: {
+        Args: {
+          p_body: string
+          p_summary: string
+          p_title: string
+          p_token: string
+          p_topic: string
+          p_week: string
+        }
+        Returns: string
+      }
       generate_company_slug: {
         Args: { city: string; company_name: string }
         Returns: string

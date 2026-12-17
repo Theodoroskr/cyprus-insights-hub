@@ -32,7 +32,7 @@ export function Footer() {
         </div>
 
         <div className="footer-cols grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8 pt-6">
-          {col("News & Analysis", [["/news", "Latest News"], ["/interviews", "Interviews"], ["/economy", "Economic Indicators"], ["/rankings", "Cyprus Rankings"], ["/resources", "Resources"], ...(WHOISWHO_PUBLIC ? [["/whoiswho", "Who's Who"] as [string, string]] : [])])}
+          {col("News & Analysis", [["/news", "Latest News"], ["/blog", "Cyprus Business Blog"], ["/interviews", "Interviews"], ["/economy", "Economic Indicators"], ["/rankings", "Cyprus Rankings"], ["/resources", "Resources"], ...(WHOISWHO_PUBLIC ? [["/whoiswho", "Who's Who"] as [string, string]] : [])])}
           {col("Markets & Data", [["/directory", "Business Directory"], ["/trade", "Trade Intelligence"], ["/real-estate", "Real Estate"], ["/tourism", "Tourism Intelligence"], ["/intelligence/mastercard", "Consumer Spending"], ["/open-data", "Official Data Sources"]])}
           {col("Regulation & Hubs", [["/compliance", "ComplianceHub.cy"], ["/fintech", "FinTechHub.cy"], ["/regtech", "RegTechHub.cy"], ["/energy", "EnergyHub.cy"], ["/explore", "TourismHub.cy"], ["/funding", "EU Funding"]])}
           {col("Editions & Learning", [["/", "Cyprus Edition"], ["/greece", "Greece Edition"], ["/intl", "International Edition"], ["/financial-literacy/academy", "Academy"], ["/financial-literacy", "Financial Literacy"]])}

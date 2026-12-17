@@ -23,6 +23,7 @@ export const STATIC_ENTRIES: SitemapEntry[] = [
   { path: "/directory", changefreq: "daily", priority: "0.9" },
   ...DIRECTORY_SECTORS.map((s) => ({ path: sectorPath(s), changefreq: "weekly" as const, priority: "0.7" })),
   { path: "/directory/cysec-licensed-firms", changefreq: "weekly", priority: "0.8" },
+  { path: "/blog", changefreq: "weekly", priority: "0.8" },
   { path: "/news", changefreq: "daily", priority: "0.8" },
   { path: "/fintech", changefreq: "weekly", priority: "0.8" },
   { path: "/compliance", changefreq: "daily", priority: "0.8" },

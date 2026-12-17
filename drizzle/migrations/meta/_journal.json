@@ -617,6 +617,13 @@
       "when": 1797495725558,
       "tag": "0087_rankings_oldest_companies_helper",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1797535557317,
+      "tag": "0088_cyprus_blog_draft_jobs",
+      "breakpoints": true
     }
   ]
 }

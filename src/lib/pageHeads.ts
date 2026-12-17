@@ -4,6 +4,7 @@
 import { DIRECTORY_SECTORS, DIRECTORY_SEO, directorySector, sectorPath, sectorSeo } from "./directorySectors";
 import { DIRECTORY_CITIES, cityPath, citySeo, directoryCity } from "./directoryCities";
 import { escapeAttr, plainText } from "./storyPreview";
+import { BLOG_SEO, BLOG_TOPICS } from "../../supabase/functions/_shared/blogRules";
 import { SITE_HOST } from "./edition";
 
 const SITE = SITE_HOST;
@@ -50,6 +51,7 @@ const D = (path: string, title: string, description: string): [string, { title: 
 export const SECTION_HEADS: Record<string, { title: string; description: string }> = Object.fromEntries([
   D("/directory", DIRECTORY_SEO.title, DIRECTORY_SEO.description),
   D("/directory/cysec-licensed-firms", "CySEC-Licensed Firms in Cyprus", "Investment firms and fund managers licensed by the Cyprus Securities and Exchange Commission, from the official register."),
+  D("/blog", BLOG_SEO.title, BLOG_SEO.description),
   D("/news", "Cyprus Business News & Insights", "The latest Cyprus business, finance, compliance, fintech and regtech news from official and trusted sources, in English."),
   D("/fintech", "FinTechHub — Cyprus Digital Finance News", "MiCA, DORA, AML and licensing news for Cyprus fintech and payments firms."),
   D("/compliance", "ComplianceHub — Cyprus AML, Sanctions & Regulatory Compliance", "Cyprus compliance news, AML and sanctions alerts, a regulatory calendar and practical guidance for compliance officers."),
@@ -121,6 +123,7 @@ export function sectionHead(path: string): PageHead | null {
   const h = SECTION_HEADS[path];
   if (path === "/directory") return { path, ...h,
     bodyHtml: `<main><h1>Cyprus Company Search &amp; Business Directory</h1><p>${esc(h.description)}</p><h2>Companies by district</h2>${cityLinks()}<h2>Companies by sector</h2>${sectorLinks}<p><a href="/directory/cysec-licensed-firms">CySEC-licensed firms</a></p></main>` };
+  if (path === "/blog") return { path, ...h, bodyHtml: `<main><h1>Cyprus Business Blog</h1><p>${esc(h.description)}</p>${BLOG_TOPICS.map(t => `<section><h2>${esc(t.label)}</h2><p>${esc(t.description)}</p><a href="${t.href}">${esc(t.resource)}</a></section>`).join("")}</main>` };
   if (h) return { path, ...h };
   let m = /^\/directory\/city\/([a-z-]+)$/.exec(path);
   if (m) {
