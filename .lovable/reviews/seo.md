@@ -4,11 +4,11 @@
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Homepage heading undersells its business coverage | mid | failing |
-| Improve the OECD 4P forum search result | low | failing |
-| Search metadata describes the site | low | passing |
-| Shared-link previews are well described | low | passing |
-| Structured data is appropriate | low | passing |
+| Homepage heading is too small to explain the site | mid | failing |
+| Improve the high-impression 4P forum story snippet | low | failing |
+| Page metadata describes the site clearly | low | passing |
+| Shared links have relevant preview details | low | passing |
+| Structured data matches the page content | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
