@@ -180,5 +180,6 @@
 ## Content traffic test (19 December 2026)
 - [x] Write and publish four owner-approved source-backed guides, with directory and funding links.
 - [x] Record pre-publication section visits and new article identifiers in .lovable/content-tests/2026-12-19/baseline.json.
-- [ ] Verify all four signed-out reader pages, resource links, blog discovery and published search previews.
+- [x] Verify all four signed-out reader pages, resource links and blog discovery on bhubnetwork.com; 21 article/search safeguard tests passed.
+- [ ] Confirm publish-time search previews and sitemap contain all four articles — publishing requested; the checked live HTML still served the previous snapshot.
 - [ ] Compare a full seven days of article visits and onward directory/funding journeys — waits until after 26 December 2026 19:06 UTC; no automatic task is scheduled.
