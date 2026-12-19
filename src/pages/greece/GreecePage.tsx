@@ -232,7 +232,7 @@ function Home({ lang }: { lang: Lang }) {
   const heading = (title: string, to?: string, id?: string) => <h2 id={id} className="font-serif text-xl font-bold border-b border-foreground pb-1 mb-2">{to ? <Link to={to} className="hover:underline">{title}</Link> : title}</h2>;
   return <>
     <GreecePulseBanner lang={lang} />
-    <h1 className="container mx-auto px-4 pt-3 text-center font-serif text-sm md:text-base italic text-muted-foreground">{lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece"}</h1>
+    <h1 className="container mx-auto px-4 py-5 text-center font-serif text-2xl md:text-3xl font-bold leading-tight text-foreground">{lang === "el" ? "Επιχειρηματική ενημέρωση για την Ελλάδα" : "Business intelligence for Greece"}</h1>
     <div className="mt-6 -mx-4">
       <BroadsheetEdition compact edition="gr" stories={paper} loading={loadingStories} sections={grSections(lang)}
         labels={lang === "el" ? EL_LABELS : undefined} href={(a) => grLangHref(articlePath(a.id, a.title), lang)}

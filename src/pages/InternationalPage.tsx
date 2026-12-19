@@ -48,7 +48,7 @@ export default function InternationalPage() {
       path="/intl" />
     <TopNavigation onSearch={() => {}} hideBrand />
     <main className="container mx-auto px-4 pb-6">
-      <h1 className="container mx-auto px-4 pt-3 text-center font-serif text-sm md:text-base italic text-muted-foreground">BHub Network — Greece–Cyprus business news, investment, fintech and compliance</h1>
+      <h1 className="container mx-auto px-4 py-5 text-center font-serif text-2xl md:text-3xl font-bold leading-tight text-foreground">BHub Network — Greece–Cyprus business news, investment, fintech and compliance</h1>
       <section aria-labelledby="top">
         <h2 id="top" className="sr-only scroll-mt-24">Top stories</h2>
         <BroadsheetEdition compact edition="intl" stories={paper} loading={isLoading} sections={sections} href={storyHref}

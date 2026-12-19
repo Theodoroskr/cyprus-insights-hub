@@ -1,4 +1,9 @@
 # Roadmap
+## Approved SEO corrections (19 December 2026)
+- [x] Make edition homepage headings prominent; verify one main heading in Cyprus EN/EL, Greece EN/EL and International.
+- [x] Improve the OECD 4P forum search title and description without changing facts or its address; verify reader metadata and 23 related tests.
+- [ ] Public homepage styling and regenerated story previews — waits on the next publish; corrections are marked fixed pending rescan.
+
 ## Cyprus business blog
 - [x] Blog page, topic filters, homepage links and search metadata.
 - [x] Weekly sourced AI drafts, editor review and secure duplicate prevention (Monday 07:00 UTC).

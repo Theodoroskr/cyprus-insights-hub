@@ -1,11 +1,11 @@
 # SEO review
 
-2 findings are failing; 13 are passing. The three metadata_basics results are from a stale scan and are not current verification.
+The two approved corrections are marked fixed, awaiting scanner verification. The 13 stored passing results are from stale scans, not current verification. Homepage styling and publish-time story previews reach the public site on the next publish.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Homepage heading is too small to explain the site | mid | failing |
-| Improve the high-impression 4P forum story snippet | low | failing |
+| Homepage heading is too small to explain the site | mid | fixed |
+| Improve the high-impression 4P forum story snippet | low | fixed |
 | Page metadata describes the site clearly | low | passing |
 | Shared links have relevant preview details | low | passing |
 | Structured data matches the page content | low | passing |
