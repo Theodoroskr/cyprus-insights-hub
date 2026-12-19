@@ -1,4 +1,10 @@
 # Roadmap
+## Company search snippets (19 December 2026)
+- [x] Share name-first company titles and factual descriptions across reader, publish-time HTML and crawler renderer; keep addresses unchanged.
+- [x] Use legal names and registration identifiers in public structured data, without premium fields.
+- [x] Ten tests passed; signed-out MEXEM, Marsh and Chrysostomides profiles matched deployed crawler titles, descriptions, canonicals and public structured data.
+- [ ] Updated static search snippets — waits on the next publish; Google changes follow its recrawl.
+
 ## Approved SEO corrections (19 December 2026)
 - [x] Make edition homepage headings prominent; verify one main heading in Cyprus EN/EL, Greece EN/EL and International.
 - [x] Improve the OECD 4P forum search title and description without changing facts or its address; verify reader metadata and 23 related tests.

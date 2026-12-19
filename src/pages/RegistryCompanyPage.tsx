@@ -1,4 +1,5 @@
 import { companySeoText } from "@/lib/pageHeads";
+import { companyStructuredData } from "../../supabase/functions/_shared/companySeo";
 import { NoIndex } from "@/components/NoIndex";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -149,21 +150,7 @@ export default function RegistryCompanyPage() {
           ...(citySlug && CITY_LABELS[citySlug] ? [{ name: CITY_LABELS[citySlug], href: `/directory/city/${citySlug}` }] : []),
           { name: company.company_name, href: `/directory/company/${company.slug || companyId}` },
         ]}
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: company.company_name,
-          url: `${SITE_URL}/directory/company/${company.slug || companyId}`,
-          ...(company.address && { address: {
-            "@type": "PostalAddress",
-            streetAddress: company.address,
-            ...(company.city && { addressLocality: company.city }),
-            addressCountry: "CY",
-          }}),
-          ...(company.registration_no && { taxID: company.registration_no }),
-          ...(company.activity_description && { description: company.activity_description }),
-          ...(company.registration_date && { foundingDate: company.registration_date }),
-        }}
+        jsonLd={companyStructuredData(company, `${SITE_URL}/directory/company/${company.slug || companyId}`)}
       />
       <TopNavigation onSearch={() => {}} />
 

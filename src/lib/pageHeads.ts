@@ -6,10 +6,12 @@ import { DIRECTORY_CITIES, cityPath, citySeo, directoryCity } from "./directoryC
 import { escapeAttr, plainText } from "./storyPreview";
 import { BLOG_SEO, BLOG_TOPICS } from "../../supabase/functions/_shared/blogRules";
 import { SITE_HOST } from "./edition";
+import { companySeoText, companyStructuredData, type CompanySeo } from "../../supabase/functions/_shared/companySeo";
+export { companySeoText } from "../../supabase/functions/_shared/companySeo";
 
 const SITE = SITE_HOST;
 
-export interface PageHead { path: string; title: string; description: string; image?: string; type?: string; /** Public page text placed in the initial HTML (replaced when the app starts). */ bodyHtml?: string }
+export interface PageHead { path: string; title: string; description: string; image?: string; type?: string; jsonLd?: Record<string, unknown>; /** Public page text placed in the initial HTML (replaced when the app starts). */ bodyHtml?: string }
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const inline = (t: string) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -138,23 +140,9 @@ export function sectionHead(path: string): PageHead | null {
   return null;
 }
 
-type CompanySeo = { company_name: string; city?: string | null; activity_description?: string | null; registration_no?: string | null; organisation_status?: string | null };
-
-/** Google title/description for a company page: name, registration number, city and register status. Shared by the page and its pre-rendered head. */
-export function companySeoText(c: CompanySeo): { title: string; description: string } {
-  const name = plainText(c.company_name, 80);
-  const reg = (c.registration_no || "").trim();
-  const city = (c.city || "").trim();
-  const status = (c.organisation_status || "").trim();
-  const title = `${name}${reg ? ` (${reg})` : ""} — ${city ? `${city}, ` : ""}Cyprus Company`;
-  const facts = [reg && `registration ${reg}`, city && `based in ${city}`, status && `status: ${status}`].filter(Boolean).join(", ");
-  const activity = (c.activity_description || "").trim();
-  const description = plainText(`${name}${facts ? ` — ${facts}` : ""}. ${activity ? `${activity}. ` : ""}Registry details, activity, licences and news on BusinessHub.cy.`, 200);
-  return { title, description };
-}
-
 export function companyHead(c: CompanySeo & { slug: string }): PageHead {
-  return { path: `/directory/company/${c.slug}`, ...companySeoText(c) };
+  const path = `/directory/company/${c.slug}`;
+  return { path, ...companySeoText(c), jsonLd: companyStructuredData(c, `${SITE}${path}`) };
 }
 
 /** Copy of the built index.html with this page's own title, description, canonical and share tags. */
@@ -178,6 +166,10 @@ export function buildPageHtml(template: string, p: PageHead): string {
     `<meta data-rh="true" name="twitter:title" content="${title}" />`,
     `<meta data-rh="true" name="twitter:description" content="${desc}" />`,
   ].join("\n    ");
+  if (p.jsonLd) {
+    const json = JSON.stringify(p.jsonLd).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+    html = html.replace("</head>", `<script data-rh="true" type="application/ld+json">${json}</script>\n</head>`);
+  }
   if (p.bodyHtml) html = html.replace('<div id="root"></div>', `<div id="root">${p.bodyHtml}</div>`);
   return html.replace("</head>", `    ${tags}\n  </head>`);
 }

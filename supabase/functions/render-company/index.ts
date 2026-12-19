@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { companySeoText, companyStructuredData } from "../_shared/companySeo.ts";
 
 const BASE_URL = "https://bhubnetwork.com";
 
@@ -12,10 +13,9 @@ function escapeHtml(s: string): string {
 }
 
 function renderCompanyHtml(c: any): string {
-  const title = `${escapeHtml(c.company_name)} — Cyprus Company Profile | BusinessHub.cy`;
-  const description = escapeHtml(
-    `${c.company_name}${c.city ? ` in ${c.city}` : ""} — ${c.activity_description || "Registered company in Cyprus"}. Registration, NACE code, and business details.`
-  );
+  const seo = companySeoText(c);
+  const title = escapeHtml(seo.title);
+  const description = escapeHtml(seo.description);
   const url = `${BASE_URL}/directory/company/${c.slug}`;
   const ogImage = `${BASE_URL}/images/og-businesshub.png`;
 
@@ -43,23 +43,7 @@ function renderCompanyHtml(c: any): string {
     })),
   });
 
-  const orgLd = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: c.company_name,
-    url,
-    ...(c.address && {
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: c.address,
-        ...(c.city && { addressLocality: c.city }),
-        addressCountry: "CY",
-      },
-    }),
-    ...(c.registration_no && { taxID: c.registration_no }),
-    ...(c.activity_description && { description: c.activity_description }),
-    ...(c.registration_date && { foundingDate: c.registration_date }),
-  });
+  const orgLd = JSON.stringify(companyStructuredData(c, url));
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -198,7 +182,7 @@ Deno.serve(async (req) => {
   if (slug) {
     const { data: company, error } = await supabase
       .from("directory_companies")
-      .select("*")
+      .select("slug,company_name,registration_no,city,city_slug,organisation_status,organisation_type,organisation_sub_type,nace_code,activity_description")
       .eq("slug", slug)
       .single();
 

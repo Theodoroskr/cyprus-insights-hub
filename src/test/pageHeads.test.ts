@@ -33,11 +33,11 @@ describe("publish-time page heads", () => {
     expect(sectionHead("/directory/sector/not-a-sector")).toBeNull();
   });
   it("names the company in its page title", () => {
-    expect(companyHead({ slug: "acme-nicosia", company_name: "ACME LTD", city: "Nicosia" }).title).toBe("ACME LTD — Nicosia, Cyprus Company");
+    expect(companyHead({ slug: "acme-nicosia", company_name: "ACME LTD", city: "Nicosia" }).title).toBe("ACME LTD — Cyprus Company Profile | BusinessHub.cy");
   });
   it("puts registration number, city and status in the company title and description", () => {
     const h = companyHead({ slug: "a", company_name: "ACME LTD", city: "Limassol", registration_no: "HE12345", organisation_status: "Active" });
-    expect(h.title).toBe("ACME LTD (HE12345) — Limassol, Cyprus Company");
-    expect(h.description).toContain("registration HE12345, based in Limassol, status: Active");
+    expect(h.title).toBe("ACME LTD (HE12345) — Cyprus Company Profile | BusinessHub.cy");
+    expect(h.description).toContain("Registration: HE12345. Status: Active. Limassol, Cyprus.");
   });
 });
