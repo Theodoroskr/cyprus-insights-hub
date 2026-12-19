@@ -1,4 +1,5 @@
-import * as FLAGS from "country-flag-icons/string/3x2";
+// Named imports only: the whole flag set is ~180 kB that every page would download before it can show anything.
+import { GR, TR, GB, US, IL, LB, EG, JO, AE, SA, QA, IN, CN, JP, RU, UA, AM, GE, DE, FR, IT, ES, PT, NL, BE, AT, CH, IE, PL, RO, BG, MT, HU, CZ, SE, NO, DK, FI, HR, RS, AL, TL, CA, AU, BR, MX, ZA, NG, KR, SG, IR, IQ, SY, LY, KZ } from "country-flag-icons/string/3x2";
 import { CYPRUS_FLAG_SVG } from "@/lib/cyprusFlag";
 
 /** Country names (English + Greek), demonyms and capitals → ISO code. Only headline/summary are read, never the body. */
@@ -26,6 +27,9 @@ const NAMES: Record<string, string[]> = {
   MX: ["Mexico", "Μεξικό"], ZA: ["South Africa"], NG: ["Nigeria"], KR: ["South Korea", "Korea"], SG: ["Singapore", "Σιγκαπούρη"],
   IR: ["Iran", "Ιράν"], IQ: ["Iraq", "Ιράκ"], SY: ["Syria", "Συρία"], LY: ["Libya", "Λιβύη"], KZ: ["Kazakhstan"],
 };
+/** One flag per country in NAMES (Cyprus uses its own artwork below); a country added there needs its flag imported above. */
+const FLAGS: Record<string, string> = { GR, TR, GB, US, IL, LB, EG, JO, AE, SA, QA, IN, CN, JP, RU, UA, AM, GE, DE, FR, IT, ES, PT, NL, BE, AT, CH, IE, PL, RO, BG, MT, HU, CZ, SE, NO, DK, FI, HR, RS, AL, TL, CA, AU, BR, MX, ZA, NG, KR, SG, IR, IQ, SY, LY, KZ };
+export const FLAG_COUNTRIES = Object.keys(NAMES);
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const RULES = Object.entries(NAMES).map(([code, names]) => ({
   code,
@@ -52,7 +56,7 @@ export function storyCountries(title?: string | null, summary?: string | null): 
 }
 
 // The icon set draws Cyprus with a crude island and no olive branches, so use the official artwork.
-const flagSvg = (code: string) => (code === "CY" ? CYPRUS_FLAG_SVG : (FLAGS as Record<string, string>)[code]);
+const flagSvg = (code: string) => (code === "CY" ? CYPRUS_FLAG_SVG : FLAGS[code]);
 const uri = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 const cache = new Map<string, string>();
 

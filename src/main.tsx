@@ -5,6 +5,7 @@ import "./index.css";
 import { installImageFallback } from "./lib/fallbackImage";
 import { hostRedirect } from "./lib/edition";
 import { applyReferrerLang } from "./lib/siteLang";
+import { warmStoryPage } from "./lib/earlyStory";
 
 applyReferrerLang();
 
@@ -15,6 +16,7 @@ if (moveTo) {
   window.location.replace(moveTo);
 } else {
   installImageFallback();
+  warmStoryPage(window.location.pathname);
   createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
       <App />

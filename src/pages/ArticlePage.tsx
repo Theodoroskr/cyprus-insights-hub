@@ -16,6 +16,7 @@ import { AdSlot } from "@/components/banners/AdSlot";
 import { groupArticleImages } from "@/lib/groupArticleImages";
 import { StoryVideo } from "@/components/StoryVideo";
 import { storyImage, listImage } from "@/lib/fallbackImage";
+import { earlyStory, clearEarlyStory } from "@/lib/earlyStory";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { articlePath } from "@/lib/articleUrl";
 import { articleShareHref } from "@/lib/socialShare";
@@ -140,13 +141,13 @@ export default function ArticlePage() {
     viewTracked.current = false;
     setLangChoiceState(null);
     setLoading(true);
-    supabase
-      .from("cna_articles")
-      .select("*")
-      .eq("id", id)
-      .single()
-      .then(({ data, error }) => {
+    const query = () => supabase.from("cna_articles").select("*").eq("id", id).single().then(({ data }) => data);
+    // A story opened directly was already requested by index.html while the app downloaded; drafts fall back to the signed-in query.
+    const early = earlyStory(id);
+    (early ? early.then((row) => row ?? query()) : query())
+      .then((data) => {
         if (stale) return;
+        clearEarlyStory();
         if (data) {
           setArticle(data as Article);
           // Track view via IntersectionObserver (fires once when article is visible)
@@ -359,7 +360,7 @@ export default function ArticlePage() {
 
           {(
             <figure className="mb-10">
-              <img src={heroSrc} alt={headline} data-vertical={article.vertical} data-seed={article.id} onLoad={(e) => { const im = e.currentTarget; const r = im.naturalWidth / (im.naturalHeight || 1); if (im.naturalWidth < 480 || r > 2.4) im.classList.add("img-contain"); else if (r < 0.9) im.classList.add("img-portrait"); else if (r < 1.1) im.classList.add("img-square"); }} className="w-full max-w-3xl mx-auto aspect-[16/9] object-cover rounded-lg bg-muted [&.img-contain]:object-contain [&.img-contain]:max-h-[240px] [&.img-contain]:p-6 [&.img-portrait]:object-[50%_55%] [&.img-square]:object-contain" />
+              <img src={heroSrc} alt={headline} {...{ fetchpriority: "high" }} decoding="async" data-vertical={article.vertical} data-seed={article.id} onLoad={(e) => { const im = e.currentTarget; const r = im.naturalWidth / (im.naturalHeight || 1); if (im.naturalWidth < 480 || r > 2.4) im.classList.add("img-contain"); else if (r < 0.9) im.classList.add("img-portrait"); else if (r < 1.1) im.classList.add("img-square"); }} className="w-full max-w-3xl mx-auto aspect-[16/9] object-cover rounded-lg bg-muted [&.img-contain]:object-contain [&.img-contain]:max-h-[240px] [&.img-contain]:p-6 [&.img-portrait]:object-[50%_55%] [&.img-square]:object-contain" />
               {article.image_url && source && <figcaption className="text-xs text-muted-foreground mt-2">{isEl ? "Εικόνα" : "Image"}: {source}</figcaption>}
             </figure>
           )}

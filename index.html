@@ -29,6 +29,23 @@
     <meta data-rh="true" name="twitter:image" content="https://bhubnetwork.com/images/og-businesshub.png" />
     <meta data-rh="true" name="twitter:site" content="@businesshubcy" />
 
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
+    <!-- Story pages: ask for the story while the app itself is still downloading (used by src/lib/earlyStory.ts). -->
+    <script>
+      (function () {
+        var m = /^\/article\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/i.exec(location.pathname);
+        if (!m || !window.fetch) return;
+        var k = "%VITE_SUPABASE_PUBLISHABLE_KEY%";
+        window.__earlyStory = {
+          id: m[1].toLowerCase(),
+          row: fetch("%VITE_SUPABASE_URL%/rest/v1/cna_articles?select=*&id=eq." + m[1], { headers: { apikey: k, Authorization: "Bearer " + k } })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (a) { return (a && a[0]) || null; })
+            .catch(function () { return null; }),
+        };
+      })();
+    </script>
+
     <link rel="alternate" type="application/rss+xml" title="BusinessHub.cy — Cyprus Edition" href="https://bhubnetwork.com/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="BHub Network — Cyprus" href="https://bhubnetwork.com/rss/cyprus.xml" />
     <link rel="alternate" type="application/rss+xml" title="BHub Network — Greece" href="https://bhubnetwork.com/rss/greece.xml" />
