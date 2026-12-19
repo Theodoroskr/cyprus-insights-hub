@@ -176,3 +176,9 @@
 ## Archive and future article SEO (Dec 13)
 - [x] Strip player controls from old English/Greek articles and improve the IMF briefing search title
 - [x] Shared archive title fallback, required future search headlines, deploy and verify tests + reader (28 tests, live AI enrichment, English/Greek desktop article checks)
+
+## Content traffic test (19 December 2026)
+- [x] Write and publish four owner-approved source-backed guides, with directory and funding links.
+- [x] Record pre-publication section visits and new article identifiers in .lovable/content-tests/2026-12-19/baseline.json.
+- [ ] Verify all four signed-out reader pages, resource links, blog discovery and published search previews.
+- [ ] Compare a full seven days of article visits and onward directory/funding journeys — waits until after 26 December 2026 19:06 UTC; no automatic task is scheduled.

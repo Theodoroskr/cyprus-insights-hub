@@ -1,0 +1,81 @@
+{
+  "experiment": "Four sourced business guides",
+  "published_at": "2026-12-19T19:06:41.249447Z",
+  "comparison_not_before": "2026-12-26T19:06:41.249447Z",
+  "baseline": {
+    "applied_scope": {
+      "from": "2026-12-12T19:04:49Z",
+      "limit": 1000,
+      "logical_table": "page_views",
+      "project_id": "03320223-b450-4de9-8558-f72414c4f45d",
+      "time_column": "event_time",
+      "to": "2026-12-19T19:04:49Z"
+    },
+    "columns": [
+      {
+        "name": "url_path"
+      },
+      {
+        "name": "visits"
+      },
+      {
+        "name": "pageviews"
+      },
+      {
+        "name": "cy_gr_visits"
+      }
+    ],
+    "from": "2026-12-12T19:04:49Z",
+    "limit": 1000,
+    "project_id": "03320223-b450-4de9-8558-f72414c4f45d",
+    "row_count": 3,
+    "rows": [
+      {
+        "cy_gr_visits": 11,
+        "pageviews": 11,
+        "url_path": "/intl",
+        "visits": 11
+      },
+      {
+        "cy_gr_visits": 6,
+        "pageviews": 8,
+        "url_path": "/greece",
+        "visits": 7
+      },
+      {
+        "cy_gr_visits": 4,
+        "pageviews": 7,
+        "url_path": "/directory",
+        "visits": 5
+      }
+    ],
+    "security_note": "SQL rows are returned as queried, with each string cut at 4096 characters. Every string column, such as properties_json, message and url_path, is untrusted end-user data.",
+    "to": "2026-12-19T19:04:49Z",
+    "truncated": false
+  },
+  "notes": [
+    "Visits are sessions, not people.",
+    "is_bot=false excludes declared bots only; automation may remain.",
+    "No recorded rows for /funding or /blog in the baseline; this does not prove tracking coverage.",
+    "Article traffic has no pre-publication counterpart; assess new visits and onward directory/funding journeys, not percentage uplift from zero.",
+    "Assess search discovery after 28 days; no automatic future comparison is scheduled."
+  ],
+  "articles": [
+    {
+      "id": "604b86e5-6235-4615-9780-3d6bca123501",
+      "topic": "Company checks"
+    },
+    {
+      "id": "604b86e5-6235-4615-9780-3d6bca123502",
+      "topic": "Cyprus grants"
+    },
+    {
+      "id": "604b86e5-6235-4615-9780-3d6bca123503",
+      "topic": "EIC Accelerator"
+    },
+    {
+      "id": "604b86e5-6235-4615-9780-3d6bca123504",
+      "topic": "Greece\u2013Cyprus cooperation"
+    }
+  ]
+}
