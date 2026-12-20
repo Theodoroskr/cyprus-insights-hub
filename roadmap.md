@@ -198,5 +198,7 @@
 ## Full company register (20 December 2026)
 - [x] Import the Registrar's open register: 140,615 active companies added with district, 5,353 statuses refreshed, 6,398 missing districts filled (201,820 companies in total); weekly check on Sundays.
 - [x] Verify new company pages, a Greek-named company, the Larnaca page and site search in the running site; 10 rule tests pass.
-- [ ] 18 licensed firms now have two profiles (the older licence profile and the new register one) — merge them keeping the existing address; waits on your go-ahead.
+- [x] Merge the 18 licensed-firm duplicate profiles, preserving existing page addresses, licences and official details.
+- [x] Merge XTB, Revolut Digital Assets Europe, both MegaEquity copies and Global Capital; repeat the duplicate pass and consolidate seven ICPAC copies into its oldest page. Preserve all related records with transaction checks; verify surviving pages in the browser.
+- [ ] A person-name pair remains untouched: requires identity evidence, not a name-only merge. Similar registered names with different registration numbers remain separate.
 - [ ] Give all 200,000 company pages their own search title for Google — needs the Cloudflare page-preview worker switched on for bhubnetwork.com (your Cloudflare account).
