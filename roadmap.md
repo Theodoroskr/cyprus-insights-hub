@@ -206,3 +206,7 @@
 ## Monthly company register update
 - [x] Replace the weekly schedule with a monthly check on the 5th at 03:36 UTC, preserving existing import rules.
 - [x] 22 rule/health tests passed; deployed importer returned unchanged-files skip (HTTP 200), monthly monitoring retains the 60-day threshold; monthly schedule enabled and weekly schedule removed.
+
+## Executive Desk
+- [x] Five role streams, clickable story badges, market filters and public search metadata.
+- [x] Verify role rules, market classification, pagination and desktop/phone browsing; independent review finding corrected.

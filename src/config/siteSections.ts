@@ -9,6 +9,7 @@ export type NavItem = NavLink & { children?: NavLink[] };
 
 export const PRIMARY_NAV: NavItem[] = [
   { label: "All news", href: "/news" },
+  { label: "Executive Desk", href: "/executive" },
   { label: "Directory", href: "/directory", children: [
     { label: "Business Directory", href: "/directory" },
     { label: "Tourism: Nicosia City & Countryside", href: "/explore/nicosia-countryside" },
@@ -57,6 +58,7 @@ export const MENU_SECTIONS: { title: string; links: NavLink[] }[] = [
     { label: "EnergyHub.cy", href: "/energy" },
   ] },
   { title: "Guides & tools", links: [
+    { label: "Executive Desk", href: "/executive" },
     { label: "Cyprus Business Blog", href: "/blog" },
     { label: "Academy", href: "/financial-literacy/academy" },
     { label: "Financial Literacy", href: "/financial-literacy" },

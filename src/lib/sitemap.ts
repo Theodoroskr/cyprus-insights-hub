@@ -2,6 +2,7 @@
 // served from the site's own domain.
 
 import { DIRECTORY_SECTORS, sectorPath } from "./directorySectors";
+import { EXECUTIVE_ROLES, executivePath } from "./executive";
 import { SITE_HOST } from "./edition";
 
 export const SITE_URL = SITE_HOST;
@@ -19,6 +20,8 @@ export interface SitemapEntry {
 const DISTRICTS = ["nicosia", "limassol", "larnaca", "paphos", "famagusta"];
 
 export const STATIC_ENTRIES: SitemapEntry[] = [
+  { path: "/executive", changefreq: "daily", priority: "0.8" },
+  ...EXECUTIVE_ROLES.map(r => ({ path: executivePath(r.slug), changefreq: "daily" as const, priority: "0.7" })),
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/directory", changefreq: "daily", priority: "0.9" },
   ...DIRECTORY_SECTORS.map((s) => ({ path: sectorPath(s), changefreq: "weekly" as const, priority: "0.7" })),

@@ -10,7 +10,7 @@ import { articlePath } from "@/lib/articleUrl";
 import { AdSlot } from "@/components/banners/AdSlot";
 import { BroadsheetMasthead } from "@/components/broadsheet/BroadsheetMasthead";
 import { WhatsNews, MostRead, whatsNewsPicks, greeceLocal, type ExtrasLabels } from "@/components/broadsheet/BroadsheetExtras";
-import { StoryFollowRow } from "@/components/stories/StoryHooks";
+import { StoryFollowRow, StoryExecutiveBadges } from "@/components/stories/StoryHooks";
 
 type Href = (a: any) => string;
 const prototypeHref: Href = (a) => `/broadsheet/story/${a.id}`;
@@ -49,6 +49,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
       </p>
       {metric && <p className="mt-2 inline-block border border-[hsl(var(--ink))] px-2 py-0.5 font-sans text-[11px] font-bold uppercase tracking-wider">{metric}</p>}
       </Link>
+      <div className="flex flex-wrap gap-1.5 mt-2"><StoryExecutiveBadges story={a} /></div>
       {follow && <div className="mt-2"><StoryFollowRow story={a} /></div>}
     </article>
   );
