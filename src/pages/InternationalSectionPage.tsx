@@ -33,7 +33,7 @@ type RelLink = { to: string; label: string; note: string };
 const RELATED: Record<StorySection, RelLink[]> = {
   companies: [
     { to: "/company-announcements", label: "Company announcements", note: "Cyprus disclosures, each linked to its filing" },
-    { to: "/directory", label: "Business directory", note: "61,000+ registered Cyprus companies" },
+    { to: "/directory", label: "Business directory", note: "200,000+ registered Cyprus companies" },
     { to: "/rankings", label: "Cyprus rankings", note: "Companies and markets from official data" },
     { to: grEnHref("/greece/announcements"), label: "Greek company announcements", note: "Results, deals and disclosures in Greece" },
   ],

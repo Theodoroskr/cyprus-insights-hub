@@ -5550,6 +5550,135 @@ export type Database = {
           },
         ]
       }
+      registrar_addresses: {
+        Row: {
+          address_seq_no: string
+          city: string | null
+          seen_run: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_seq_no: string
+          city?: string | null
+          seen_run: string
+        }
+        Update: {
+          address_seq_no?: string
+          city?: string | null
+          seen_run?: string
+        }
+        Relationships: []
+      }
+      registrar_companies: {
+        Row: {
+          address_seq_no: string | null
+          company_name: string
+          reg_num: number
+          registration_date: string | null
+          registration_no: string
+          seen_run: string
+          status: string
+          status_date: string | null
+          status_source: string
+          sub_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address_seq_no?: string | null
+          company_name: string
+          reg_num: number
+          registration_date?: string | null
+          registration_no: string
+          seen_run: string
+          status: string
+          status_date?: string | null
+          status_source: string
+          sub_type?: string | null
+        }
+        Update: {
+          address_seq_no?: string | null
+          company_name?: string
+          reg_num?: number
+          registration_date?: string | null
+          registration_no?: string
+          seen_run?: string
+          status?: string
+          status_date?: string | null
+          status_source?: string
+          sub_type?: string | null
+        }
+        Relationships: []
+      }
+      registrar_import_runs: {
+        Row: {
+          added: number
+          addresses_modified: string | null
+          addresses_size: number | null
+          apply_cursor: number
+          byte_offset: number
+          cities_filled: number
+          companies_modified: string | null
+          companies_size: number | null
+          error: string | null
+          finished_at: string | null
+          id: string
+          phase: string
+          skipped_rows: number
+          staged_addresses: number
+          staged_companies: number
+          started_at: string
+          status: string
+          status_changed: number
+          unknown_statuses: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          added?: number
+          addresses_modified?: string | null
+          addresses_size?: number | null
+          apply_cursor?: number
+          byte_offset?: number
+          cities_filled?: number
+          companies_modified?: string | null
+          companies_size?: number | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          phase?: string
+          skipped_rows?: number
+          staged_addresses?: number
+          staged_companies?: number
+          started_at?: string
+          status?: string
+          status_changed?: number
+          unknown_statuses?: number
+          updated_at?: string
+        }
+        Update: {
+          added?: number
+          addresses_modified?: string | null
+          addresses_size?: number | null
+          apply_cursor?: number
+          byte_offset?: number
+          cities_filled?: number
+          companies_modified?: string | null
+          companies_size?: number | null
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          phase?: string
+          skipped_rows?: number
+          staged_addresses?: number
+          staged_companies?: number
+          started_at?: string
+          status?: string
+          status_changed?: number
+          unknown_statuses?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       regulated_entities: {
         Row: {
           address: string | null
@@ -8153,6 +8282,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_company_register: {
+        Args: { _after: number; _limit: number; _run: string }
+        Returns: Json
+      }
       claim_blog_draft: {
         Args: { p_topic: string; p_week: string }
         Returns: string

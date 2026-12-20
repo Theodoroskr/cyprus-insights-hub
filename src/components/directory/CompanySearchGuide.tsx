@@ -7,7 +7,7 @@ const CY_LOGIN_URL = "https://cge.cyprus.gov.cy/cyloginregistration/register";
 
 /** "How to search Cyprus companies" guide shown on the directory landing page. */
 export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number }) {
-  const total = totalCompanies > 0 ? `${(Math.floor(totalCompanies / 1000) * 1000).toLocaleString()}+` : "54,000+";
+  const total = totalCompanies > 0 ? `${(Math.floor(totalCompanies / 1000) * 1000).toLocaleString()}+` : "200,000+";
   const steps = [
     {
       Icon: Search,

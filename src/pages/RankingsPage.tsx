@@ -276,7 +276,7 @@ export default function RankingsPage() {
 
         <div className="border border-border p-5 bg-muted/30">
           <p className="font-serif font-bold text-foreground mb-1">Looking for a specific firm?</p>
-          <p className="text-sm text-muted-foreground mb-3">Search more than 55,000 Cyprus companies, with their registration details and licences.</p>
+          <p className="text-sm text-muted-foreground mb-3">Search more than 200,000 Cyprus companies, with their registration details and licences.</p>
           <Link to="/directory" className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-secondary hover:gap-2 transition-all">
             Open the Business Directory <ArrowRight className="h-3.5 w-3.5" />
           </Link>

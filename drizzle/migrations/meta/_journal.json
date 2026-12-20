@@ -631,6 +631,20 @@
       "when": 1797541533283,
       "tag": "0089_article_key_facts",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1797751201390,
+      "tag": "0090_company_register_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "7",
+      "when": 1797752140558,
+      "tag": "0091_company_slug_greek_names",
+      "breakpoints": true
     }
   ]
 }

@@ -247,7 +247,7 @@ const App = () => (
                   <Route path="/open-data" element={<OpenDataPage />} />
                   <Route path="/real-estate/:district" element={<RealEstatePage />} />
 
-                  {/* Company Directory (55K+ companies) */}
+                  {/* Company Directory (200K+ companies) */}
                   <Route path="/directory" element={<RegistryDirectoryPage />} />
                   <Route path="/directory/admin" element={<DirectoryAdminPage />} />
                   <Route path="/directory/sector/:sectorSlug" element={<RegistrySectorPage />} />

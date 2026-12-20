@@ -1,0 +1,2 @@
+# ingest-real-estate
+- Real Estate Intelligence (`/real-estate`) reads only `published` rows of `re_sale_contracts`/`re_transfers`, filled by `ingest-real-estate` from the data.gov.cy 1007/1005 CSVs (parsed in `_shared/realEstateParse.ts`); new months publish automatically, changed historical figures go to `re_revisions` for admin approval, and blank cells are never stored as zero. Why: official statistics must never be silently overwritten or invented.
