@@ -1,11 +1,26 @@
 import { describe, it, expect } from "vitest";
 import {
-  ADDABLE_STATUSES, COMPANY_HEADER, addressRow, companyRow, districtOf, headerMatches, parseCsvLine, registerDate, wholeLines,
+  ADDABLE_STATUSES, COMPANY_HEADER, addressRow, companyRow, districtOf, headerMatches, parseCsvLine, registerDate, registerFilesUnchanged, wholeLines,
 } from "../../supabase/functions/_shared/companyRegister";
 
 const line = (f: string[]) => parseCsvLine(f.join(","));
 
 describe("Registrar register import rules", () => {
+  const fileDates = { companies_modified: "Wed, 02 Dec 2026 07:56:07 GMT", addresses_modified: "Wed, 02 Dec 2026 07:54:22 GMT" };
+  it("skips unchanged official files after a completed import", () => {
+    expect(registerFilesUnchanged(fileDates, { ...fileDates })).toBe(true);
+  });
+  it.each(["companies_modified", "addresses_modified"] as const)("imports when %s changes", (file) => {
+    expect(registerFilesUnchanged(fileDates, { ...fileDates, [file]: "new date" })).toBe(false);
+  });
+  it("imports on first run or when explicitly forced", () => {
+    expect(registerFilesUnchanged(null, fileDates)).toBe(false);
+    expect(registerFilesUnchanged(fileDates, fileDates, true)).toBe(false);
+  });
+  it("does not treat missing file dates as proof of unchanged files", () => {
+    const missing = { companies_modified: "", addresses_modified: "" };
+    expect(registerFilesUnchanged(missing, missing)).toBe(false);
+  });
   it("reads the district from the end of the registered-office text, and never guesses", () => {
     expect(districtOf("1905, Λευκωσία, Κύπρος")).toBe("Nicosia");
     expect(districtOf("Μέσα Γειτονιά, Λεμεσός, Κύπρος")).toBe("Limassol");

@@ -3,6 +3,14 @@
  * the organisations file and the registered-office addresses file. Pure, shared with the site tests.
  */
 export const REGISTER_SOURCE_SLUG = "drcor-company-register";
+type RegisterFileDates = { companies_modified: string; addresses_modified: string };
+
+/** Only skip when both official file dates match the last completed import. */
+export function registerFilesUnchanged(previous: RegisterFileDates | null | undefined, current: RegisterFileDates, force = false): boolean {
+  return !force && !!previous && !!current.companies_modified && !!current.addresses_modified
+    && previous.companies_modified === current.companies_modified
+    && previous.addresses_modified === current.addresses_modified;
+}
 export const REGISTER_FILES = {
   companies: "https://www.data.gov.cy/index.php/el/resource/2498/download/file",
   addresses: "https://www.data.gov.cy/index.php/el/resource/2435/download/file",

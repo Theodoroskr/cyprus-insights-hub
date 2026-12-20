@@ -4,7 +4,7 @@ import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
 import {
   ADDRESS_HEADER, COMPANY_HEADER, REGISTER_FILES, REGISTER_SOURCE_SLUG,
-  addressRow, companyRow, headerMatches, parseCsvLine, wholeLines, type RegisterCompany,
+  addressRow, companyRow, headerMatches, parseCsvLine, registerFilesUnchanged, wholeLines, type RegisterCompany,
 } from "../_shared/companyRegister.ts";
 
 /**
@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
       } else {
         const [companies, addresses] = await Promise.all([fileInfo(REGISTER_FILES.companies), fileInfo(REGISTER_FILES.addresses)]);
         const { data: lastOk } = await sb.from("registrar_import_runs").select("companies_modified, addresses_modified").eq("status", "completed").order("started_at", { ascending: false }).limit(1);
-        if (!force && lastOk?.[0]?.companies_modified === companies.modified && lastOk?.[0]?.addresses_modified === addresses.modified) {
+        if (registerFilesUnchanged(lastOk?.[0], { companies_modified: companies.modified, addresses_modified: addresses.modified }, force)) {
           await sb.from("open_data_sources").update({ last_checked_at: stamp, status: "ok", last_error: null }).eq("slug", REGISTER_SOURCE_SLUG);
           return json({ ok: true, skipped: "official files unchanged" });
         }
