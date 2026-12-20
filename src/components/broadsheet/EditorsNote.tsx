@@ -1,5 +1,6 @@
+import { useSiteLang } from "@/lib/siteLang";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { currentHost, cyprusHome } from "@/lib/networkEditions";
 
@@ -56,7 +57,13 @@ function DeskLink({ title, text, href, external = false }: { title: string; text
 
 /** Full-page newsroom: the daily automated note, unnamed editorial board and reader services. */
 export function EditorsNote({ edition }: { edition: Edition }) {
-  const t = edition === "gr" ? T.el : T.en;
+  const lang = useSiteLang();
+  const location = useLocation();
+  const englishParams = new URLSearchParams(location.search);
+  englishParams.set("lang", "en");
+  const englishNoteHref = `${location.pathname}?${englishParams.toString()}#newsroom`;
+  const t = lang === "el" ? T.el : T.en;
+  const noteUnavailableInGreek = lang === "el" && edition !== "gr";
   const { data: note } = useQuery({
     queryKey: ["editorial-note", edition],
     staleTime: 10 * 60_000,
@@ -66,7 +73,7 @@ export function EditorsNote({ edition }: { edition: Edition }) {
       return data;
     },
   });
-  const date = note ? new Date(note.note_date + "T12:00:00Z").toLocaleDateString(edition === "gr" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const date = note ? new Date(note.note_date + "T12:00:00Z").toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
   const home = cyprusHome(currentHost());
   const sources = `${home.href === "/" ? "" : home.href.replace(/\/$/, "")}/open-data`;
 
@@ -80,7 +87,7 @@ export function EditorsNote({ edition }: { edition: Edition }) {
       <div className="grid lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] border-b border-[hsl(var(--ink))]">
         <article data-testid="editors-note" className="py-5 lg:pr-8 lg:border-r border-[hsl(var(--ink)/0.35)]">
           <h3 className={heading}>{t.desk}</h3>
-          {note ? (
+          {note && noteUnavailableInGreek ? <p className="font-source-serif text-sm">Το σημείωμα αυτής της έκδοσης είναι διαθέσιμο στα αγγλικά. <Link to={englishNoteHref} className="underline">Διαβάστε το στα αγγλικά →</Link></p> : note ? (
             <>
               <h4 className="font-serif text-2xl md:text-3xl font-bold leading-tight mb-3">{note.title}</h4>
               <div className="font-source-serif text-[15px] leading-relaxed space-y-3 md:columns-2 md:gap-8">

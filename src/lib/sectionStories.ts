@@ -1,4 +1,4 @@
-export type SectionStory = { id: string; title: string; vertical: string | null; published_at: string | null };
+export type SectionStory = { id: string; title: string; title_el?: string | null; title_en?: string; _lang?: "en" | "el"; vertical: string | null; published_at: string | null };
 
 /** Newest `n` stories per section key, each story used once across all sections (in key order). */
 export function pickPerSection(rows: SectionStory[], keys: { id: string; vertical: string }[], n = 2, exclude: Iterable<string> = []) {

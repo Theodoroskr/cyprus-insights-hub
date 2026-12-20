@@ -1,3 +1,4 @@
+import { useUiText } from "@/lib/siteLang";
 import { Link } from "react-router-dom";
 import { SectionHeadlines } from "@/components/home/SectionHeadlines";
 import { useSectionStories } from "@/hooks/useSectionStories";
@@ -41,27 +42,28 @@ function SectionBannerItem({ icon, title, description, href, ctaText, stories }:
 export const SECTION_KEYS = [{ id: "compliance", vertical: "compliance" }, { id: "fintech", vertical: "fintech" }, { id: "regtech", vertical: "regtech" }, { id: "risk", vertical: "compliance" }];
 
 export function SectionBanners({ exclude = [] }: { exclude?: string[] }) {
+  const t = useUiText();
   const { data } = useSectionStories(SECTION_KEYS, 2, exclude);
   return (
     <section className="section-rule">
       <div className="container mx-auto px-4">
-        <p className="gazette-head">Sections</p>
+        <p className="gazette-head">{t("Sections")}</p>
         <div className="grid md:grid-cols-4 gap-0 divide-y md:divide-y-0 md:divide-x divide-border">
           <div className="md:pr-6">
             <SectionBannerItem
               icon={<Shield className="h-4 w-4 text-compliance" />}
-              title="Compliance Intelligence"
-              description="AML, KYC, and EU regulatory frameworks for Cyprus-based firms. Stay informed on obligations."
+              title={t("Compliance Intelligence")}
+              description={t("AML, KYC, and EU regulatory frameworks for Cyprus-based firms. Stay informed on obligations.")}
               href="/compliance"
               stories={data?.compliance}
-              ctaText="Compliance"
+              ctaText={t("Compliance")}
             />
           </div>
           <div className="md:px-6">
             <SectionBannerItem
               icon={<Landmark className="h-4 w-4 text-fintech" />}
-              title="FinTech &amp; Licensing"
-              description="EU licensing, MiCA, and DORA requirements for fintech firms operating from Cyprus."
+              title={t("FinTech & Licensing")}
+              description={t("EU licensing, MiCA, and DORA requirements for fintech firms operating from Cyprus.")}
               href="/fintech"
               stories={data?.fintech}
               ctaText="FinTech"
@@ -70,8 +72,8 @@ export function SectionBanners({ exclude = [] }: { exclude?: string[] }) {
           <div className="md:px-6">
             <SectionBannerItem
               icon={<Cpu className="h-4 w-4 text-primary" />}
-              title="RegTech &amp; ICT Risk"
-              description="DORA readiness, NIS2 compliance, and cyber risk frameworks for regulated entities."
+              title={t("RegTech & ICT Risk")}
+              description={t("DORA readiness, NIS2 compliance, and cyber risk frameworks for regulated entities.")}
               href="/regtech"
               stories={data?.regtech}
               ctaText="RegTech"
@@ -80,11 +82,11 @@ export function SectionBanners({ exclude = [] }: { exclude?: string[] }) {
           <div className="md:pl-6">
             <SectionBannerItem
               icon={<AlertTriangle className="h-4 w-4 text-warning" />}
-              title="Risk &amp; Due Diligence"
-              description="Country risk scores, FATF evaluations, and cross-border due diligence requirements."
+              title={t("Risk & Due Diligence")}
+              description={t("Country risk scores, FATF evaluations, and cross-border due diligence requirements.")}
               href="/compliance#alerts"
               stories={data?.risk}
-              ctaText="Risk"
+              ctaText={t("Risk")}
             />
           </div>
         </div>

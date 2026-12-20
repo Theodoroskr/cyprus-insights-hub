@@ -1,3 +1,4 @@
+import { useUiText } from "@/lib/siteLang";
 import { useSiteLang } from "@/lib/siteLang";
 import { CY_HOME_SEO, mostReadJsonLd } from "@/lib/editionLabels";
 import { useState } from "react";
@@ -30,6 +31,7 @@ import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 const HUB_KEYS = [{ id: "/fintech", vertical: "fintech" }, { id: "/sme", vertical: "sme" }, { id: "/compliance", vertical: "compliance" }];
 
 function HubTripleRow({ exclude }: { exclude: string[] }) {
+  const t = useUiText();
   // Same pick as the Sections row, so the Hubs never repeat its headlines.
   const { data } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS], 2, exclude);
   const hubs = [
@@ -65,7 +67,7 @@ function HubTripleRow({ exclude }: { exclude: string[] }) {
   return (
     <section className="py-8">
       <div className="container mx-auto px-4">
-        <p className="gazette-head">The Hubs</p>
+        <p className="gazette-head">{t("The Hubs")}</p>
         <div className="grid md:grid-cols-3 gap-0 divide-y md:divide-y-0 md:divide-x divide-[hsl(var(--ink)/0.3)]">
           {hubs.map((hub) => (
             <div key={hub.href} className="flex flex-col py-5 md:px-6 first:md:pl-0 last:md:pr-0">
@@ -77,13 +79,13 @@ function HubTripleRow({ exclude }: { exclude: string[] }) {
                 {hub.icon}
               </div>
               <h3 className="font-serif font-bold text-xl text-foreground mb-2 group-hover:underline">
-                {hub.title}
+                {t(hub.title)}
               </h3>
               <p className="font-source-serif text-sm text-muted-foreground leading-relaxed mb-4 flex-1">
-                {hub.description}
+                {t(hub.description)}
               </p>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:gap-2.5 transition-all">
-                {hub.cta}
+                {t(hub.cta)}
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </Link>
@@ -99,6 +101,7 @@ function HubTripleRow({ exclude }: { exclude: string[] }) {
 
 
 const Index = () => {
+  const t = useUiText();
   const [searchQuery, setSearchQuery] = useState("");
   // Stories the newspaper and Most Read already show; Sections and The Hubs skip them.
   const [paperIds, setPaperIds] = useState<string[]>([]);
@@ -135,10 +138,10 @@ const Index = () => {
       {/* Free Beta Banner */}
       {showBeta && (
         <div className="bg-secondary/10 border-b border-secondary/20 py-1 text-center text-xs relative">
-          <span className="text-foreground">Free during beta — full access, no credit card required.{" "}</span>
-          <Link to="/dashboard" className="text-secondary font-semibold hover:underline">Create free account →</Link>
+          <span className="text-foreground">{t("Free during beta — full access, no credit card required.")}{" "}</span>
+          <Link to="/dashboard" className="text-secondary font-semibold hover:underline">{t("Create free account →")}</Link>
           <button
-            aria-label="Dismiss"
+            aria-label={t("Dismiss")}
             onClick={() => { localStorage.setItem("bh_beta_dismissed", "1"); setShowBeta(false); }}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >

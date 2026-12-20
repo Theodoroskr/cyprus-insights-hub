@@ -1,4 +1,4 @@
-import { useSiteLang } from "@/lib/siteLang";
+import { uiText, useSiteLang } from "@/lib/siteLang";
 import { editionExtras } from "@/lib/editionLabels";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -26,6 +26,7 @@ const SECTIONS = [
 const fmtTime = (d?: string, locale = "en-GB") => (d ? new Date(d).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Nicosia" }) : "");
 
 function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?: boolean; img?: PageImage; href: Href; follow?: boolean; locale?: string }) {
+  const lang = useSiteLang();
   const metric = keyMetric(a);
   const kicker = storyKicker(a);
   const mins = storyMinutes(a);
@@ -33,7 +34,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
   return (
     <article className="border-b border-[hsl(var(--ink)/0.25)] pb-3 mb-3 last:border-0">
       <p data-testid="story-kicker" className="flex justify-between gap-2 font-sans text-[10px] font-bold uppercase tracking-widest text-[hsl(var(--ink)/0.7)] mb-1">
-        <span className="truncate">{kicker}</span>
+        <span className="truncate">{uiText(kicker, lang)}</span>
         <span className="shrink-0">{fmtTime(a.published_at, locale)}{a.published_at ? " · " : ""}{mins ? `${mins} ${locale.startsWith("el") ? "λεπτά ανάγνωσης" : "min read"}` : ""}</span>
       </p>
       <Link to={href(a)} className="group block">
@@ -41,7 +42,7 @@ function Story({ a, lead, img, href, follow, locale = "en-GB" }: { a: any; lead?
       {img && (
         <figure className={`mt-3 ${img.flags ? "border-2 border-[hsl(var(--ink))]" : ""}`}>
           <img src={img.src} alt="" width={1280} height={720} className="w-full aspect-[16/9] object-cover" loading={lead ? "eager" : "lazy"} {...(lead ? { fetchpriority: "high" } : {})} decoding={lead ? "sync" : "async"} />
-          {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">{img.flags ? "Flags" : "Illustration"}</figcaption>}
+          {img.illustration && <figcaption className="font-sans text-[10px] italic mt-1 opacity-70">{uiText(img.flags ? "Flags" : "Illustration", lang)}</figcaption>}
         </figure>
       )}
       <p className={`mt-2 font-source-serif text-[hsl(var(--ink)/0.85)] leading-relaxed ${lead ? "text-lg broadsheet-dropcap" : "text-[15px] line-clamp-4"}`}>
@@ -79,13 +80,14 @@ export function editionShownIds(data: any[], sections: BroadsheetSection[], edit
  * Newspaper front page block. Cyprus homepage and /broadsheet use the blended Cyprus pool;
  * other editions (Greece) pass their own stories, sections and labels, and skip the Cyprus-only extras.
  */
-export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels = EN, edition = "cy", topics, topBanner, onShown }:
+export function BroadsheetEdition({ href = prototypeHref, compact, stories: own, loading, sections = SECTIONS, labels: suppliedLabels, edition = "cy", topics, topBanner, onShown }:
   { onShown?: (ids: string[]) => void; topics?: React.ReactNode; topBanner?: React.ReactNode; href?: Href; compact?: boolean; stories?: any[]; loading?: boolean; sections?: BroadsheetSection[]; labels?: Labels; edition?: "cy" | "gr" | "intl" }) {
   const blended = useBlendedNews(undefined, { cyprusMix: true, enabled: !own });
   const data = own ?? blended.data ?? [];
   const isLoading = own ? !!loading : blended.isLoading;
-  const SECTIONS_ = sections;
   const siteLang = useSiteLang();
+  const labels = suppliedLabels ?? (siteLang === "el" ? EL_LABELS : EN);
+  const SECTIONS_ = sections.map(s => ({ ...s, label: uiText(s.label, siteLang) }));
   const shownKey = isLoading ? "" : editionShownIds(data, SECTIONS_, edition).join(",");
   useEffect(() => { if (onShown && shownKey) onShown(shownKey.split(",")); }, [shownKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Same front-page banners on every edition, each edition with its own bookable slots.
@@ -100,7 +102,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
     if (i === current || i < 0 || i >= SECTIONS_.length || turning) return;
     setTurning(i > current ? "next" : "prev");
     window.setTimeout(() => {
-      setParams({ section: SECTIONS_[i].key }, { replace: true });
+      setParams(previous => { const next = new URLSearchParams(previous); next.set("section", SECTIONS_[i].key); return next; }, { replace: true });
       setTurning(null);
       if (!compact) window.scrollTo({ top: 0 });
     }, 320);
@@ -165,7 +167,7 @@ export function BroadsheetEdition({ href = prototypeHref, compact, stories: own,
 
         {compact && <div className="mt-4"><AdSlot size="leaderboard" slotId={slots.lead} /></div>}
         {compact && <WhatsNews stories={leftover} href={href} labels={extras} local={edition === "gr" ? greeceLocal : undefined} />}
-        {compact && <MostRead title={extras.mostRead} href={(id, t) => href({ id, title: t })}
+        {compact && <MostRead title={extras.mostRead} href={(id, t, lang) => href({ id, title: t, _lang: lang })}
           exclude={new Set([...shown, ...Object.values(whatsNewsPicks(leftover, edition === "gr" ? greeceLocal : undefined)).flat().map((a: any) => a.id)])} />}
         <div className="flex items-center justify-center gap-6 mt-8 font-sans text-xs uppercase tracking-widest">
           <button onClick={() => go(current - 1)} disabled={current === 0} className="disabled:opacity-30">{labels.prev}</button>

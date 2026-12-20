@@ -1,3 +1,4 @@
+import { useUiText } from "@/lib/siteLang";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ const VERTICALS = [
 ];
 
 export function NewsletterSignup() {
+  const t = useUiText();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
@@ -42,7 +44,7 @@ export function NewsletterSignup() {
     );
     setSubmitting(false);
     if (briefingSignupResult(error) === "error") {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("Something went wrong. Please try again."));
       return;
     }
 
@@ -57,9 +59,9 @@ export function NewsletterSignup() {
             <div className="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
               <Check className="h-6 w-6 text-secondary" />
             </div>
-            <h3 className="text-xl font-serif font-bold text-foreground mb-2">You're signed up</h3>
+            <h3 className="text-xl font-serif font-bold text-foreground mb-2">{t("You're signed up")}</h3>
             <p className="text-sm text-muted-foreground">
-              The free weekly Cyprus business briefing will arrive in your inbox.
+              {t("The free weekly Cyprus business briefing will arrive in your inbox.")}
             </p>
           </div>
         </div>
@@ -76,15 +78,14 @@ export function NewsletterSignup() {
             <div className="flex items-center gap-3 mb-2">
               <Mail className="h-5 w-5 text-secondary" />
               <span className="text-[10px] uppercase tracking-[0.15em] font-semibold text-secondary">
-                Free weekly briefing
+                {t("Free weekly briefing")}
               </span>
             </div>
             <h2 className="text-xl md:text-2xl font-serif font-bold mb-2">
-              The week in Cyprus business, in one email
+              {t("The week in Cyprus business, in one email")}
             </h2>
             <p className="text-primary-foreground/70 text-sm mb-6 max-w-lg">
-              Curated for business professionals — compliance updates, fintech developments,
-              trade data, and SME opportunities. Free, once a week.
+              {t("Curated for business professionals — compliance updates, fintech developments, trade data, and SME opportunities. Free, once a week.")}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -104,7 +105,7 @@ export function NewsletterSignup() {
                     onClick={() => setExpanded(true)}
                     className="bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-none text-xs uppercase tracking-wider font-semibold gap-1 shrink-0"
                   >
-                    Subscribe
+                    {t("Subscribe")}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 )}
@@ -115,19 +116,19 @@ export function NewsletterSignup() {
                 <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
                   <div className="grid md:grid-cols-3 gap-3">
                     <Input
-                      placeholder="Full name"
+                      placeholder={t("Full name")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-none"
                     />
                     <Input
-                      placeholder="Company"
+                      placeholder={t("Company")}
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
                       className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-none"
                     />
                     <Input
-                      placeholder="Job title"
+                      placeholder={t("Job title")}
                       value={jobTitle}
                       onChange={(e) => setJobTitle(e.target.value)}
                       className="bg-primary-foreground/10 border-primary-foreground/20 text-primary-foreground placeholder:text-primary-foreground/40 rounded-none"
@@ -137,7 +138,7 @@ export function NewsletterSignup() {
                   {/* Vertical selection */}
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.15em] font-semibold text-secondary mb-3">
-                      Select your interests
+                      {t("Select your interests")}
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       {VERTICALS.map((v) => (
@@ -154,7 +155,7 @@ export function NewsletterSignup() {
                             onCheckedChange={() => toggleVertical(v.id)}
                             className="border-primary-foreground/40 data-[state=checked]:bg-secondary data-[state=checked]:border-secondary"
                           />
-                          {v.label}
+                          {t(v.label)}
                         </label>
                       ))}
                     </div>
@@ -165,12 +166,12 @@ export function NewsletterSignup() {
                     disabled={submitting}
                     className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-none text-xs uppercase tracking-wider font-semibold gap-2"
                   >
-                    {submitting ? "Joining…" : "Join the Briefing List"}
+                    {t(submitting ? "Joining…" : "Join the Briefing List")}
                     {!submitting && <ArrowRight className="h-3.5 w-3.5" />}
                   </Button>
 
                   <p className="text-[10px] text-primary-foreground/40 text-center">
-                    Free · Unsubscribe anytime · No spam, ever
+                    {t("Free · Unsubscribe anytime · No spam, ever")}
                   </p>
                 </div>
               )}

@@ -1,3 +1,4 @@
+import { HOMEPAGE_GREEK } from "./homepageGreek";
 import { useEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -59,6 +60,7 @@ export function useSiteLang(): SiteLang {
 }
 
 const EL: Record<string, string> = {
+  ...HOMEPAGE_GREEK,
   "All news": "Όλες οι ειδήσεις", "Directory": "Κατάλογος", "Business Directory": "Επιχειρηματικός κατάλογος",
   "Tourism: Nicosia City & Countryside": "Τουρισμός: Λευκωσία & ύπαιθρος", "Nicosia City & Countryside": "Λευκωσία & ύπαιθρος",
   "Conference Venues": "Χώροι συνεδρίων", "Funding": "Χρηματοδότηση", "Economy": "Οικονομία", "Trade": "Εμπόριο",
@@ -81,7 +83,7 @@ const EL: Record<string, string> = {
 
 /** Greek wording of a fixed interface label; unknown labels (brand names) stay as they are. */
 export function uiText(label: string, lang: SiteLang): string {
-  return lang === "el" ? EL[label] ?? label : label;
+  return lang === "el" ? EL[label] ?? label.split(" · ").map(part => EL[part] ?? part).join(" · ") : label;
 }
 
 /** Rendered by a page that knows its own reading language, so the menu, tickers and cookie notice follow it. */
@@ -89,4 +91,10 @@ export function PinSiteLang({ lang }: { lang: SiteLang }) {
   const { pathname } = useLocation();
   useEffect(() => { pinSiteLang(pathname, lang); }, [pathname, lang]);
   return null;
+}
+
+/** Translate fixed interface copy using the current reading language. */
+export function useUiText() {
+  const lang = useSiteLang();
+  return (label: string) => uiText(label, lang);
 }

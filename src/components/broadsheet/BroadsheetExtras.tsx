@@ -1,3 +1,5 @@
+import { useSiteLang } from "@/lib/siteLang";
+import { localizeStory } from "@/lib/localizeStory";
 import { currentHost, editionLinks } from "@/lib/networkEditions";
 import { StoryMeta } from "@/components/StoryMeta";
 import { Link } from "react-router-dom";
@@ -53,26 +55,28 @@ export function WhatsNews({ stories, href = (a: any) => articlePath(a.id, a.titl
 }
 
 /** "Most Read": numbered list from get_most_read_articles, skipping stories already on the page. */
-export const useMostRead = () => useQuery({
+export const useMostRead = () => {
+  const lang = useSiteLang();
+  return useQuery({
     queryKey: ["broadsheet-most-read"],
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_most_read_articles", { _limit: 15 });
       if (error) throw error;
-      return (data || []) as any[];
+      const rows = data || [];
+      if (!rows.length) return [];
+      const { data: stories, error: storyError } = await supabase.from("cna_articles")
+        .select("id,title,title_el").eq("status", "published").in("id", rows.map(r => r.article_id));
+      if (storyError) throw storyError;
+      const byId = new Map((stories || []).map(s => [s.id, s]));
+      return rows.map(r => ({ ...r, title_el: byId.get(r.article_id)?.title_el ?? null }));
     },
+    select: rows => rows.map(r => localizeStory(r, lang)),
     staleTime: 5 * 60_000,
   });
+};
 
-export function MostRead({ exclude, title = "Most Read", href = (id: string, t: string) => articlePath(id, t) }: { exclude: Set<string>; title?: string; href?: (id: string, title: string) => string }) {
-  const { data = [] } = useQuery({
-    queryKey: ["broadsheet-most-read"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_most_read_articles", { _limit: 15 });
-      if (error) throw error;
-      return (data || []) as any[];
-    },
-    staleTime: 5 * 60_000,
-  });
+export function MostRead({ exclude, title = "Most Read", href = (id, t, lang) => articlePath(id, t) + (lang === "el" ? "?lang=el" : "") }: { exclude: Set<string>; title?: string; href?: (id: string, title: string, lang?: "en" | "el") => string }) {
+  const { data = [] } = useMostRead();
   const list = data.filter((d) => !exclude.has(d.article_id)).slice(0, 5);
   if (!list.length) return null;
   return (
@@ -82,7 +86,7 @@ export function MostRead({ exclude, title = "Most Read", href = (id: string, t: 
         {list.map((d, i) => (
           <li key={d.article_id} className="flex gap-2">
             <span className="font-serif text-3xl font-black leading-none opacity-60">{i + 1}</span>
-            <Link to={href(d.article_id, d.title)} className="font-source-serif text-sm leading-snug hover:underline">{d.title}</Link>
+            <Link to={href(d.article_id, d.title_en, d._lang)} className="font-source-serif text-sm leading-snug hover:underline">{d.title}</Link>
           </li>
         ))}
       </ol>
@@ -92,7 +96,7 @@ export function MostRead({ exclude, title = "Most Read", href = (id: string, t: 
 
 /** Edition switch in the dateline: International, Cyprus and Greece, each at the address that serves it. */
 export function EditionLinks({ current = "cy" }: { current?: "cy" | "gr" | "intl" }) {
-  const el = current === "gr" && !/lang=en/.test(typeof window !== "undefined" ? window.location.search : "");
+  const el = useSiteLang() === "el";
   const links = editionLinks(el ? "el" : "en", currentHost(), undefined, current);
   const word = el ? "Έκδοση" : "Edition";
   return (

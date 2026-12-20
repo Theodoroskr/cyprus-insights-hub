@@ -1,3 +1,4 @@
+import { useUiText } from "@/lib/siteLang";
 import { useNavigate } from "react-router-dom";
 import { useActiveBanner } from "@/hooks/useActiveBanner";
 import { isModifiedClick, trackBanner, useBannerImpression } from "@/lib/bannerTracking";
@@ -48,6 +49,7 @@ export const AD_DIMENSIONS: Record<AdSize, string> = {
 export const PLACEHOLDER_SLOTS = new Set(["custom-studio", "homepage-stories", "homepage-footer", "homepage-top", "homepage-feed-top", "homepage-mid", "fintech-top", "compliance-top", "regtech-top", "tourism-top", "homepage-lead", "fintech-mid", "compliance-mid", "regtech-mid", "tourism-mid", "energy-top", "energy-mid", "greece-top", "greece-mid", "greece-footer", "intl-top", "intl-mid", "intl-footer", "greece-stories", "greece-lead", "intl-stories", "intl-lead", "fintech-feed-top", "compliance-feed-top", "regtech-feed-top", "tourism-feed-top", "energy-feed-top", "fintech-footer", "compliance-footer", "regtech-footer", "tourism-footer", "energy-footer"]);
 
 export function BannerPlaceholder({ size, label }: { size: AdSize; label?: string }) {
+  const t = useUiText();
   const compact = size === "leaderboard" || size === "banner" || size === "wide-banner";
   return (
     <div className="flex justify-center">
@@ -55,9 +57,9 @@ export function BannerPlaceholder({ size, label }: { size: AdSize; label?: strin
         href="/marketplace?tab=banners"
         className={`w-full ${AD_SIZES[size]} border border-dashed border-[hsl(var(--ink)/0.4)] bg-transparent flex ${compact ? "flex-row gap-3" : "flex-col gap-1"} items-center justify-center text-center text-muted-foreground hover:border-primary hover:text-foreground transition-colors`}
       >
-        <span className="text-[10px] uppercase tracking-widest">{label ?? "Advertise here"}</span>
+        <span className="text-[10px] uppercase tracking-widest">{t(label ?? "Advertise here")}</span>
         <span className="text-xs">{AD_DIMENSIONS[size]}</span>
-        <span className="text-xs font-semibold text-primary">Partner with us →</span>
+        <span className="text-xs font-semibold text-primary">{t("Partner with us →")}</span>
       </a>
     </div>
   );
@@ -65,6 +67,7 @@ export function BannerPlaceholder({ size, label }: { size: AdSize; label?: strin
 
 /** Renders a live banner; homepage slots show a placeholder, others render nothing. */
 export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
+  const t = useUiText();
   const banner = useActiveBanner(slotId ?? size);
   const bannerId = banner?.image_url ? banner.id : null;
   const ref = useBannerImpression<HTMLDivElement>(bannerId, slotId ?? size);
@@ -89,7 +92,7 @@ export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
       >
         <img src={banner.image_url} alt={banner.name} className={`block w-auto h-auto max-w-full ${AD_MAX_HEIGHT[size]}`} loading="lazy" />
         <span className="absolute top-1 right-1 text-[8px] uppercase tracking-widest bg-[hsl(var(--newsprint)/0.9)] text-[hsl(var(--ink)/0.7)] px-1.5">
-          Advertisement
+          {t("Advertisement")}
         </span>
       </a>
     </div>

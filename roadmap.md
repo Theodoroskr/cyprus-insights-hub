@@ -210,3 +210,7 @@
 ## Executive Desk
 - [x] Five role streams, clickable story badges, market filters and public search metadata.
 - [x] Verify role rules, market classification, pagination and desktop/phone browsing; independent review finding corrected.
+
+## Greek homepage
+- [x] Localize newspaper labels, lower sections and available story headlines without changing story selection.
+- [x] Check Greek/English switching, page turns and story links on desktop and phone; 32 tests passed and the review correction preserves the selected section.
