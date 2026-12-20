@@ -150,6 +150,8 @@ Deno.serve(async (req) => {
           companies_modified: companies.modified, companies_size: companies.size,
           addresses_modified: addresses.modified, addresses_size: addresses.size,
         }).select("*").single();
+        // The database allows one live run: a second start that slipped in at the same moment stops here.
+        if (error?.code === "23505") return json({ ok: true, skipped: "import already running" });
         if (error) throw new Error(error.message);
         run = created;
       }

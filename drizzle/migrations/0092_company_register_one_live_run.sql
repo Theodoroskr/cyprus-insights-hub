@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX registrar_import_runs_one_running ON public.registrar_import_runs ((true)) WHERE status = 'running';
