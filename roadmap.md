@@ -1,4 +1,8 @@
 # Roadmap
+## Tailored financial confidence demo
+- [x] Add direct signed-out access at /mastercard and the existing address, using public-safe bilingual text; keep private content and the logo admin-only.
+- [x] Verify both signed-out addresses, Greek switching, confidence tools and phone layout; access regression test passed.
+- [ ] Deploy direct access on the live site — waits on publish.
 ## Company search snippets (19 December 2026)
 - [x] Share name-first company titles and factual descriptions across reader, publish-time HTML and crawler renderer; keep addresses unchanged.
 - [x] Use legal names and registration identifiers in public structured data, without premium fields.

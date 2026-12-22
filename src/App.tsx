@@ -231,6 +231,7 @@ const App = () => (
                   <Route path="/broadsheet" element={<Navigate to="/" replace />} />
                   <Route path="/broadsheet/story/:id" element={<BroadsheetStoryPage />} />
                   <Route path="/demo/mastercard-financial-confidence" element={<MastercardDemoPage />} />
+                  <Route path="/mastercard" element={<MastercardDemoPage />} />
                   <Route path="/financial-literacy" element={<FinancialLiteracyPage />} />
                   <Route path="/financial-literacy/observatory" element={<FLObservatoryPage />} />
                   <Route path="/financial-literacy/household" element={<FLHouseholdPage />} />

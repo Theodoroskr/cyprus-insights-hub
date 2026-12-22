@@ -1,0 +1,22 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { HelmetProvider } from "react-helmet-async";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import MastercardDemoPage from "@/pages/demo/MastercardDemoPage";
+const { from, role } = vi.hoisted(() => ({ from: vi.fn(), role: { isAdmin: false, loading: false } }));
+vi.mock("@/hooks/useIsAdmin", () => ({ useIsAdmin: () => role }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { from } }));
+vi.mock("@/components/finlit/useFinLitStats", () => ({ useFinLitStats: () => ({ isLoading: false, pick: () => [], obs: [] }), useFinLitFindings: () => ({ data: [], isLoading: false }), StatCard: () => null }));
+vi.mock("@/components/finlit/ScoreSnapshot", () => ({ ScoreSnapshot: () => null }));
+vi.mock("@/components/finlit/SnapshotCharts", () => ({ TrendChart: () => null, CompareBars: () => null }));
+vi.mock("@/components/finlit/Calculators", () => ({ Calculators: () => null }));
+vi.mock("@/components/demo/ConfidenceTools", () => ({ ConfidenceTools: () => null }));
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("lets signed-out visitors open the demo without querying private content or showing the logo", () => {
+  render(<HelmetProvider><QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={["/mastercard"]}><MastercardDemoPage /></MemoryRouter></QueryClientProvider></HelmetProvider>);
+  expect(screen.getByRole("heading", { name: /^Cyprus Financial Confidence$/ })).toBeVisible();
+  expect(from).not.toHaveBeenCalled();
+  expect(screen.queryByRole("img", { name: /^Mastercard$/ })).not.toBeInTheDocument();
+  expect(screen.getByText("Proposed Partnership Demonstration – Not an Official Mastercard Programme", { exact: true })).toBeVisible();
+});

@@ -2,6 +2,7 @@ import { Navigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { MASTERCARD_DEMO } from "@/lib/mastercardDemo";
+import { PUBLIC_DEMO_COPY } from "@/lib/mastercardDemoCopy";
 import { useAcademyLang } from "@/lib/academy";
 import { LangSwitch } from "@/components/academy/AcademyChrome";
 import { ScoreSnapshot } from "@/components/finlit/ScoreSnapshot";
@@ -16,7 +17,6 @@ import { ConfidenceTools } from "@/components/demo/ConfidenceTools";
 import { StatCard, useFinLitFindings, useFinLitStats } from "@/components/finlit/useFinLitStats";
 
 type Copy = Record<string, string>;
-const EMPTY: Copy = new Proxy({}, { get: () => "" }) as Copy;
 
 export default function MastercardDemoPage() {
   const { isAdmin, loading } = useIsAdmin();
@@ -30,22 +30,21 @@ export default function MastercardDemoPage() {
     queryFn: async () => (await supabase.from("private_demo_content").select("content").eq("slug", "mastercard").maybeSingle()).data?.content as Record<"en" | "el", Copy> | undefined,
   });
   if (loading || (isAdmin && copy.isLoading)) return null;
-  if (!isAdmin || !MASTERCARD_DEMO.enabled) return <Navigate to="/" replace />;
-  const t = copy.data?.[lang] ?? EMPTY;
+  if (!MASTERCARD_DEMO.enabled) return <Navigate to="/" replace />;
+  const t = (isAdmin ? copy.data?.[lang] : undefined) ?? PUBLIC_DEMO_COPY[lang];
   const headline = headlineFindings(f.data ?? []);
   const fig = headlineFigures(f.data ?? []);
   const compound = fig.compound;
   const srcLine = [fig.surveyYear && `${t.surveyed} ${fig.surveyYear}`, fig.publishedYear && `${t.published} ${fig.publishedYear}`].filter(Boolean).join(", ");
-  const showLogo = MASTERCARD_DEMO.logoApproved && !!MASTERCARD_DEMO.logoUrl;
+  const showLogo = isAdmin && MASTERCARD_DEMO.logoApproved && !!MASTERCARD_DEMO.logoUrl;
   return (
     <div className="mc-demo min-h-screen bg-background">
-      <Helmet><title>Private demo</title><meta name="robots" content="noindex, nofollow" /></Helmet>
+      <Helmet><title>Cyprus Financial Confidence — Partnership Demonstration</title><meta name="robots" content="noindex, nofollow" /></Helmet>
       <header className="sticky top-0 z-40 bg-[hsl(var(--mc-white))] border-b">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="font-serif text-lg md:text-xl font-bold">BusinessHub.cy</span>
-            <span aria-hidden className="text-muted-foreground">×</span>
-            {showLogo ? <img src={MASTERCARD_DEMO.logoUrl!} alt="Mastercard" className="h-9 md:h-10 w-auto" /> : <span className="text-xl font-semibold">Mastercard</span>}
+            {showLogo ? <><span aria-hidden className="text-muted-foreground">×</span><img src={MASTERCARD_DEMO.logoUrl!} alt="Mastercard" className="h-9 md:h-10 w-auto" /></> : <span className="text-sm text-muted-foreground">{lang === "el" ? "Πρόταση επίδειξης" : "Demonstration proposal"}</span>}
           </div>
           <div className="text-sm"><LangSwitch lang={lang} setLang={setLang} /></div>
         </div>
