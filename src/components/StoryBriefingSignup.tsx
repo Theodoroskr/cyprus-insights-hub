@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Mail, Check } from "lucide-react";
 import { toast } from "sonner";
 import { briefingSignupRow, briefingSignupResult } from "@/lib/briefingSignup";
+import { markBriefingSubscribed } from "@/lib/briefingPopup";
 
 /** One-step sign-up box for the free weekly Cyprus business briefing, shown on every story page. */
 export function StoryBriefingSignup({ greek = false }: { greek?: boolean }) {
@@ -23,6 +24,7 @@ export function StoryBriefingSignup({ greek = false }: { greek?: boolean }) {
       toast.error(greek ? "Κάτι πήγε στραβά. Δοκιμάστε ξανά." : "Something went wrong. Please try again.");
       return;
     }
+    markBriefingSubscribed();
     setDone(true);
   };
 

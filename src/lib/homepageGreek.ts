@@ -151,4 +151,10 @@ export const HOMEPAGE_GREEK: Record<string, string> = {
   "Free Newsletter": "Δωρεάν Ενημερωτικό Δελτίο",
   "Home": "Αρχική",
   "App navigation": "Πλοήγηση εφαρμογής",
+  "The week's most-read stories, regulatory changes and figures. Free, once a week.": "Οι σημαντικότερες ειδήσεις, οι ρυθμιστικές αλλαγές και τα στοιχεία της εβδομάδας. Δωρεάν, κάθε εβδομάδα.",
+  "Sign up free": "Δωρεάν εγγραφή",
+  "Signing up…": "Εγγραφή…",
+  "Your email": "Το email σας",
+  "No thanks": "Όχι, ευχαριστώ",
+  "Free · Unsubscribe anytime": "Δωρεάν · Διαγραφή οποιαδήποτε στιγμή",
 };

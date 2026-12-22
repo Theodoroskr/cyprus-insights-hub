@@ -4,6 +4,7 @@ import { CY_HOME_SEO, mostReadJsonLd } from "@/lib/editionLabels";
 import { useState } from "react";
 import { SEOHead } from "@/components/SEOHead";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { BriefingPopup } from "@/components/home/BriefingPopup";
 import { Link } from "react-router-dom";
 import { Landmark, Euro, Shield, ArrowRight, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -185,6 +186,7 @@ const Index = () => {
 
       {/* Newsletter Signup */}
       <NewsletterSignup />
+      <BriefingPopup />
 
       
       {/* Partner Strip */}

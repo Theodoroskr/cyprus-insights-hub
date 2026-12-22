@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Mail, Check, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { briefingSignupRow, briefingSignupResult } from "@/lib/briefingSignup";
+import { markBriefingSubscribed } from "@/lib/briefingPopup";
 
 const VERTICALS = [
   { id: "compliance", label: "Compliance & AML" },
@@ -48,6 +49,7 @@ export function NewsletterSignup() {
       return;
     }
 
+    markBriefingSubscribed();
     setSubmitted(true);
   };
 
