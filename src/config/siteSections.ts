@@ -58,6 +58,7 @@ export const MENU_SECTIONS: { title: string; links: NavLink[] }[] = [
     { label: "EnergyHub.cy", href: "/energy" },
   ] },
   { title: "Guides & tools", links: [
+    { label: "News Clipping", href: "/clippings" },
     { label: "Executive Desk", href: "/executive" },
     { label: "Cyprus Business Blog", href: "/blog" },
     { label: "Academy", href: "/financial-literacy/academy" },

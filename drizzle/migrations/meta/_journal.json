@@ -652,6 +652,27 @@
       "when": 1797752420400,
       "tag": "0092_company_register_one_live_run",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798010003493,
+      "tag": "0093_client_news_clipping",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798010265056,
+      "tag": "0094_preserve_clipping_assessments",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798010369414,
+      "tag": "0095_clipping_matching_normalized_cache",
+      "breakpoints": true
     }
   ]
 }

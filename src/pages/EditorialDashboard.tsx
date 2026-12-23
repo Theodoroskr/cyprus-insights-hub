@@ -476,7 +476,7 @@ const EditorialDashboard = () => {
   // Edit mutation
   const editMutation = useMutation({
     mutationFn: async (updates: Partial<Article> & { id: string }) => {
-      const { id, reading_minutes: _rm, ...rest } = updates as typeof updates & { reading_minutes?: number }; // generated column, never written
+      const { id, reading_minutes: _rm, clipping_search_text: _cs, clipping_headline_text: _ch, ...rest } = updates as typeof updates & { reading_minutes?: number }; // generated columns, never written
       const { error } = await supabase.from("cna_articles").update(rest).eq("id", id);
       if (error) throw error;
     },

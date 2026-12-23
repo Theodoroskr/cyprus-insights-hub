@@ -37,6 +37,7 @@ const CountryRiskPage = lazy(() => import("./pages/CountryRiskPage"));
 const ComplianceDeadlinesPage = lazy(() => import("./pages/ComplianceDeadlinesPage"));
 const ComplianceGuidancePage = lazy(() => import("./pages/ComplianceGuidancePage"));
 const ExecutivePage = lazy(() => import("./pages/ExecutivePage"));
+const ClippingPage = lazy(() => import("./pages/ClippingPage"));
 const BusinessBlogPage = lazy(() => import("./pages/BusinessBlogPage"));
 const ResourcesPage = lazy(() => import("./pages/ResourcesPage"));
 const ResourceDetailPage = lazy(() => import("./pages/ResourceDetailPage"));
@@ -194,6 +195,7 @@ const App = () => (
                   <Route path="/compliance/deadlines" element={<ComplianceDeadlinesPage />} />
                   <Route path="/compliance/guidance" element={<ComplianceGuidancePage />} />
                   <Route path="/executive" element={<ExecutivePage />} />
+                  <Route path="/clippings" element={<ClippingPage />} />
                   <Route path="/executive/:role" element={<ExecutivePage />} />
                   <Route path="/blog" element={<BusinessBlogPage />} />
                   <Route path="/resources" element={<ResourcesPage />} />

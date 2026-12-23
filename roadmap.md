@@ -218,3 +218,13 @@
 ## Greek homepage
 - [x] Localize newspaper labels, lower sections and available story headlines without changing story selection.
 - [x] Check Greek/English switching, page turns and story links on desktop and phone; 32 tests passed and the review correction preserves the selected section.
+
+## Client news clipping
+- [x] Private premium keyword lists, Cyprus/Greece/source-language/date filters and historical/new-story matching.
+- [x] Automated tone/prominence assessments with corrections and secure daily snapshots; hourly :17 processing and daily 05:37 UTC snapshot.
+- [x] Client archive, daily report, custom-date report and Print / Save PDF.
+- [x] Test account: real AI assessment, correction, snapshot, date reload, Greek controls, PDF and phone flow; 13 unit rules and live matching checks passed.
+- [ ] Prices and separate clipping-plan limits — waits on owner decision.
+- [ ] Email delivery — deferred; daily reports available inside the site.
+
+- [ ] Publish clipping workspace — waits on owner publication.

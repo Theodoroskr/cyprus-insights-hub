@@ -43,3 +43,4 @@
 - Registrar register: monthly `ingest-company-register` on the 5th at 03:36 UTC (rules in its `AGENTS.md`) adds active companies by registration number; sitemaps stay limited to `INDEXABLE_COMPANY_FILTER`. Why: full coverage without thin pages in Google.
 
 - Executive reading uses `src/lib/executive.ts` for role rules and search metadata; published stories remain single records. Why: badges and role streams must agree without duplicate content.
+- Clipping rules: `supabase/functions/process-news-clippings/AGENTS.md`. Why: private paid-client monitoring.

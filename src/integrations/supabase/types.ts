@@ -877,12 +877,117 @@ export type Database = {
         }
         Relationships: []
       }
+      clipping_job_state: {
+        Row: {
+          id: boolean
+          message: string | null
+          paused: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          message?: string | null
+          paused?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          message?: string | null
+          paused?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      clipping_lists: {
+        Row: {
+          active: boolean
+          created_at: string
+          excluded_keywords: string[]
+          id: string
+          keywords: string[]
+          market: string
+          name: string
+          reading_language: string
+          source_language: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          excluded_keywords?: string[]
+          id?: string
+          keywords: string[]
+          market?: string
+          name: string
+          reading_language?: string
+          source_language?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          excluded_keywords?: string[]
+          id?: string
+          keywords?: string[]
+          market?: string
+          name?: string
+          reading_language?: string
+          source_language?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clipping_lists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      clipping_reports: {
+        Row: {
+          created_at: string
+          id: string
+          list_id: string
+          report: NonNullable<Json>
+          report_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          list_id: string
+          report: NonNullable<Json>
+          report_date: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          list_id?: string
+          report?: NonNullable<Json>
+          report_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clipping_reports_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "clipping_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cna_articles: {
         Row: {
           affected_parties: string | null
           body_el: string | null
           body_markdown: string | null
           canonical_url: string | null
+          clipping_headline_text: string | null
+          clipping_search_text: string | null
           content_hash: string | null
           created_at: string
           cross_border_note: string | null
@@ -926,6 +1031,8 @@ export type Database = {
           body_el?: string | null
           body_markdown?: string | null
           canonical_url?: string | null
+          clipping_headline_text?: never
+          clipping_search_text?: never
           content_hash?: string | null
           created_at?: string
           cross_border_note?: string | null
@@ -968,6 +1075,8 @@ export type Database = {
           body_el?: string | null
           body_markdown?: string | null
           canonical_url?: string | null
+          clipping_headline_text?: never
+          clipping_search_text?: never
           content_hash?: string | null
           created_at?: string
           cross_border_note?: string | null
@@ -4713,6 +4822,76 @@ export type Database = {
         }
         Relationships: []
       }
+      news_clippings: {
+        Row: {
+          article_id: string
+          assessed_at: string | null
+          assessment_error: string | null
+          assessment_status: string
+          corrected_at: string | null
+          created_at: string
+          id: string
+          list_id: string
+          matched_keywords: string[]
+          override_reason: string | null
+          override_tone: string | null
+          prominence: string
+          reason_el: string | null
+          reason_en: string | null
+          tone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          assessed_at?: string | null
+          assessment_error?: string | null
+          assessment_status?: string
+          corrected_at?: string | null
+          created_at?: string
+          id?: string
+          list_id: string
+          matched_keywords: string[]
+          override_reason?: string | null
+          override_tone?: string | null
+          prominence: string
+          reason_el?: string | null
+          reason_en?: string | null
+          tone?: string | null
+        }
+        Update: {
+          article_id?: string
+          assessed_at?: string | null
+          assessment_error?: string | null
+          assessment_status?: string
+          corrected_at?: string | null
+          created_at?: string
+          id?: string
+          list_id?: string
+          matched_keywords?: string[]
+          override_reason?: string | null
+          override_tone?: string | null
+          prominence?: string
+          reason_el?: string | null
+          reason_en?: string | null
+          tone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "news_clippings_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "cna_articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "news_clippings_list_id_fkey"
+            columns: ["list_id"]
+            isOneToOne: false
+            referencedRelation: "clipping_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       news_entity_links: {
         Row: {
           article_id: string
@@ -8289,6 +8468,44 @@ export type Database = {
       claim_blog_draft: {
         Args: { p_topic: string; p_week: string }
         Returns: string
+      }
+      clipping_claim: {
+        Args: { p_limit?: number }
+        Returns: {
+          article_id: string
+          assessed_at: string | null
+          assessment_error: string | null
+          assessment_status: string
+          corrected_at: string | null
+          created_at: string
+          id: string
+          list_id: string
+          matched_keywords: string[]
+          override_reason: string | null
+          override_tone: string | null
+          prominence: string
+          reason_el: string | null
+          reason_en: string | null
+          tone: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "news_clippings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      clipping_daily_reports: { Args: { p_day: string }; Returns: number }
+      clipping_match_list: { Args: { p_list: string }; Returns: undefined }
+      clipping_normalize: { Args: { t: string }; Returns: string }
+      clipping_phrase: { Args: { k: string; t: string }; Returns: boolean }
+      clipping_report: {
+        Args: { p_from: string; p_list: string; p_to: string }
+        Returns: Json
+      }
+      clipping_sync: {
+        Args: { p_article?: string; p_list?: string }
+        Returns: undefined
       }
       finish_blog_draft: {
         Args: {
