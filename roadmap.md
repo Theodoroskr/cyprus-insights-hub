@@ -220,11 +220,12 @@
 - [x] Check Greek/English switching, page turns and story links on desktop and phone; 32 tests passed and the review correction preserves the selected section.
 
 ## Client news clipping
+- [x] Combined Alpha Bank view across its lists, all-archive and custom dates; verified as owner: 87 clippings / 69 unique stories, date preservation, individual lists, desktop/phone layout; 16 tests passed.
 - [x] Set up six Alpha Bank Cyprus lists under theodoros@infocreditgroup.com; confirmed Cyprus-only archived matches and created 22 December daily snapshots.
 - [x] First weekly Alpha Bank report (14–20 Dec 2026) saved to Files; assessments now run newest stories first.
 - [ ] Tighten Alpha Bank keywords that catch international noise (AML, κυρώσεις, πληθωρισμός, "Bank of Cyprus" inside "Central Bank of Cyprus") — owner's decision.
 - [ ] Repair collection for Alpha Bank Cyprus, Eurobank Cyprus and CBC press pages; StockWatch and Cyprus Mail need reuse rights confirmed before they can be collected.
-- [ ] Verify the Alpha Bank lists while signed in as the owner — owner sign-in is unavailable to the checking tool; account data verified directly.
+- [x] Verify the Alpha Bank lists while signed in as the owner — authorised account session checked combined archive, individual list and custom dates.
 - [x] Private premium keyword lists, Cyprus/Greece/source-language/date filters and historical/new-story matching.
 - [x] Automated tone/prominence assessments with corrections and secure daily snapshots; hourly :17 processing and daily 05:37 UTC snapshot.
 - [x] Client archive, daily report, custom-date report and Print / Save PDF.
