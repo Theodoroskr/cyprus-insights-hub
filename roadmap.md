@@ -220,6 +220,8 @@
 - [x] Check Greek/English switching, page turns and story links on desktop and phone; 32 tests passed and the review correction preserves the selected section.
 
 ## Client news clipping
+- [x] Set up six Alpha Bank Cyprus lists under theodoros@infocreditgroup.com; confirmed Cyprus-only archived matches and created 22 December daily snapshots.
+- [ ] Verify the Alpha Bank lists while signed in as the owner — owner sign-in is unavailable to the checking tool; account data verified directly.
 - [x] Private premium keyword lists, Cyprus/Greece/source-language/date filters and historical/new-story matching.
 - [x] Automated tone/prominence assessments with corrections and secure daily snapshots; hourly :17 processing and daily 05:37 UTC snapshot.
 - [x] Client archive, daily report, custom-date report and Print / Save PDF.
