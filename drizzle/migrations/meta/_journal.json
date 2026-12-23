@@ -673,6 +673,13 @@
       "when": 1798010369414,
       "tag": "0095_clipping_matching_normalized_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798011194765,
+      "tag": "0096_clipping_claim_newest_first",
+      "breakpoints": true
     }
   ]
 }
