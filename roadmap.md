@@ -234,3 +234,8 @@
 - [ ] Email delivery — deferred; daily reports available inside the site.
 
 - [ ] Publish clipping workspace — waits on owner publication.
+
+## Article onward reading (25 December 2026)
+- [x] Add bilingual topic-specific next steps for funding, compliance and Greece–Cyprus articles; preserve language in related-story links.
+- [x] Verify topic matching tests and signed-out desktop/phone journeys; 21 tests pass, three next-step destinations opened, Greek related links preserve language, phone cards fit.
+- [ ] Publish article reading improvements — waits on owner publication.

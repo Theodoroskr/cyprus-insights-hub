@@ -22,7 +22,9 @@ import { articlePath } from "@/lib/articleUrl";
 import { articleShareHref } from "@/lib/socialShare";
 import { RelatedFunding } from "@/components/funding/RelatedFunding";
 import { StoryBriefingSignup } from "@/components/StoryBriefingSignup";
-import { pickReadNext } from "@/lib/readNext";
+import { useQuery } from "@tanstack/react-query";
+import { articleTopics, relatedTopicFilter, pickJourneyStories, journeyStoryHref } from "@/lib/articleJourney";
+import { ArticleNextSteps } from "@/components/article/ArticleNextSteps";
 import { FeaturedCompaniesShare } from "@/components/article/FeaturedCompaniesShare";
 import { StoryCallouts } from "@/components/article/StoryCallouts";
 import { ArrowLeft, Calendar, Zap, Target, Lightbulb, ExternalLink, Bookmark, Twitter, Linkedin, Facebook, Mail, MessageCircle, Flame, ChevronDown } from "lucide-react";
@@ -52,7 +54,7 @@ interface Article {
   body_markdown: string | null;
   image_url: string | null;
   video_url?: string | null;
-  vertical: string;
+  vertical: "compliance" | "fintech" | "regtech" | "sme" | "general" | "tourism" | "energy";
   published_at: string | null;
   source_url: string | null;
   tags: string[] | null;
@@ -93,7 +95,25 @@ export default function ArticlePage() {
   const { id } = useParams<{ id: string }>();
   const [article, setArticle] = useState<Article | null>(null);
   const [loading, setLoading] = useState(true);
-  const [related, setRelated] = useState<Article[]>([]);
+  const topicKey = article ? articleTopics(article).join(",") : "";
+  const relatedQuery = useQuery({
+    queryKey: ["article-read-next", id, article?.id, topicKey, article?.vertical, article?.edition],
+    enabled: !!article && article.id === id,
+    queryFn: async () => {
+      if (!article) return [];
+      let query = supabase.from("cna_articles")
+        .select("id,title,title_el,summary,summary_el,what_happened,what_happened_el,image_url,vertical,published_at,tags,source_id,reading_minutes,edition")
+        .eq("status", "published").lte("published_at", new Date().toISOString())
+        .neq("id", article.id);
+      const topics = articleTopics(article);
+      if (topics.length) query = query.or(relatedTopicFilter(topics));
+      else query = query.eq("vertical", article.vertical).overlaps("edition", article.edition ?? ["cy"]);
+      const { data, error } = await query.order("published_at", { ascending: false }).order("id").limit(topics.length ? 80 : 24);
+      if (error) throw error;
+      return pickJourneyStories(article, data ?? [], 8);
+    },
+  });
+  const related = relatedQuery.data ?? [];
   const { user } = useAuth();
   const [bookmarked, setBookmarked] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -150,19 +170,6 @@ export default function ArticlePage() {
         clearEarlyStory();
         if (data) {
           setArticle(data as Article);
-          // Track view via IntersectionObserver (fires once when article is visible)
-          // Fetch related
-          supabase
-            .from("cna_articles")
-            .select("id, title, what_happened, image_url, vertical, published_at, summary, tags, source_id, reading_minutes")
-            .eq("status", "published").contains("edition", ["cy"])
-            .eq("vertical", data.vertical)
-            .neq("id", data.id)
-            .order("published_at", { ascending: false })
-            .limit(24)
-            .then(({ data: rel }) => {
-              if (!stale && rel) setRelated(pickReadNext(data as any, rel as any[], 8) as Article[]);
-            });
         }
         setLoading(false);
       });
@@ -440,18 +447,20 @@ export default function ArticlePage() {
               )}
               <StoryCallouts story={{ title: `${article.title ?? ""} ${headline}`, tags: article.tags, body: cleanBody }} greek={isEl} />
               <FeaturedCompaniesShare articleId={article.id} storyUrl={ownUrl} title={headline} greek={isEl} />
+              <ArticleNextSteps story={article} lang={lang} />
+              {relatedQuery.isError && <p className="mb-6 text-sm text-muted-foreground">{isEl ? "Οι σχετικές ειδήσεις δεν είναι διαθέσιμες αυτή τη στιγμή." : "Related stories are unavailable right now."}</p>}
               {related.length > 0 && (
                 <section aria-labelledby="read-next" className="mb-10 rounded-xl border border-border bg-card p-5">
-                  <h2 id="read-next" className="section-label mb-4">{isEl ? "Διαβάστε επίσης" : "Read next"}</h2>
-                  <Link to={articlePath(related[0].id, related[0].title)} className="group flex gap-4 mb-4">
+                  <h2 id="read-next" className="section-label mb-4">{isEl ? "Σχετικές ειδήσεις · Διαβάστε επίσης" : "Related stories · Read next"}</h2>
+                  <Link to={journeyStoryHref(related[0], lang)} className="group flex gap-4 mb-4">
                     <img src={listImage(related, 0)} alt="" className="w-28 h-20 sm:w-40 sm:h-24 rounded-md object-cover shrink-0" />
-                    <span className="min-w-0"><StoryMeta story={related[0]} locale={isEl ? "el-GR" : "en-GB"} /><span className="font-serif font-bold text-lg leading-snug group-hover:text-secondary transition-colors line-clamp-3">{related[0].title || related[0].what_happened}</span></span>
+                    <span className="min-w-0"><StoryMeta story={related[0]} locale={isEl ? "el-GR" : "en-GB"} /><span className="font-serif font-bold text-lg leading-snug group-hover:text-secondary transition-colors line-clamp-3">{(isEl ? related[0].title_el || related[0].title : related[0].title) || related[0].what_happened}</span></span>
                   </Link>
                   <ul className="divide-y divide-border border-t border-border">
                     {related.slice(1, 4).map((r) => (
                       <li key={r.id}>
-                        <Link to={articlePath(r.id, r.title)} className="block py-3 font-serif text-base leading-snug hover:text-secondary transition-colors">
-                          <StoryMeta story={r} locale={isEl ? "el-GR" : "en-GB"} />{r.title || r.what_happened}
+                        <Link to={journeyStoryHref(r, lang)} className="block py-3 font-serif text-base leading-snug hover:text-secondary transition-colors">
+                          <StoryMeta story={r} locale={isEl ? "el-GR" : "en-GB"} />{(isEl ? r.title_el || r.title : r.title) || r.what_happened}
                         </Link>
                       </li>
                     ))}
@@ -516,7 +525,7 @@ export default function ArticlePage() {
               <h3 className="section-label mb-6">{isEl ? "Σχετικά άρθρα" : "Related Intelligence"}</h3>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {related.slice(4).map((r, i) => { const ri = i + 4; return (
-                  <Link key={r.id} to={articlePath(r.id, r.title)} className="group">
+                  <Link key={r.id} to={journeyStoryHref(r, lang)} className="group">
                     <div className="rounded-lg overflow-hidden border border-border bg-card hover:shadow-md transition-shadow h-full">
                       {(
                         <img src={listImage(related, ri)} alt="" className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -524,7 +533,7 @@ export default function ArticlePage() {
                       <div className="p-3">
                         <Badge variant="outline" className="text-[9px] mb-2">{verticalLabel[r.vertical] || r.vertical}</Badge>
                         <h4 className="font-serif font-bold text-sm leading-snug line-clamp-3 group-hover:text-secondary transition-colors">
-                          {r.title || r.what_happened}
+                          {(isEl ? r.title_el || r.title : r.title) || r.what_happened}
                         </h4>
                       </div>
                     </div>
