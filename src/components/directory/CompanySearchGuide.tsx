@@ -3,6 +3,7 @@ import { ExternalLink, Search, ShieldCheck, FileText, HelpCircle } from "lucide-
 
 const REGISTRAR_SEARCH_URL = "https://efiling.drcor.mcit.gov.cy/DrcorPublic/SearchForm.aspx";
 const REGISTRAR_SITE_URL = "https://www.companies.gov.cy/en/";
+const REGISTRAR_GUIDANCE_URL = "https://www.companies.gov.cy/en/21-eservices/esearch-in-business-entity-s-registry";
 const CY_LOGIN_URL = "https://cge.cyprus.gov.cy/cyloginregistration/register";
 
 /** "How to search Cyprus companies" guide shown on the directory landing page. */
@@ -15,8 +16,8 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
       body: (
         <>
           Type a company name, a trading or former name, or a registration number (for example <strong>HE 6771</strong>) in
-          the search box above. We list {total} Cyprus companies. Each profile shows the registration number and date, company
-          type, current status, main activity and city.
+          the search box above. We list {total} Cyprus companies. Compare the legal name and registration number to distinguish
+          similar company or trading names. Review the available organisation status, activity and city on the profile.
         </>
       ),
     },
@@ -29,6 +30,7 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
           every firm with a current CySEC licence in one place, open the{" "}
           <Link to="/directory/cysec-licensed-firms" className="text-secondary font-medium hover:underline">CySEC-licensed firms list</Link>.
           To narrow the directory to banks, e-money and payment institutions, use the "CBC Supervised" filter.
+          Company registration and regulatory authorisation are separate checks; neither is a credit assessment.
         </>
       ),
     },
@@ -73,8 +75,12 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
         How to search for a company in Cyprus
       </h2>
       <p className="text-muted-foreground max-w-3xl mb-8 leading-relaxed">
-        You can do a quick check here for free in seconds. For an official extract, go to the Registrar of Companies. Here's how
-        each works.
+        Start with a Cyprus company search by name or registration number, compare the legal identity and review any
+        available licences. Confirm the current record with the Registrar before making a business decision.
+      </p>
+      <p className="text-sm text-muted-foreground mb-8 max-w-3xl">
+        The Registrar’s official guidance confirms that its eSearch accepts a business name or registration number and provides basic entity information free of charge. {" "}
+        <a href={REGISTRAR_GUIDANCE_URL} target="_blank" rel="noopener noreferrer" className="text-secondary underline underline-offset-4">Read the official company-search guidance</a>.
       </p>
 
       <div className="grid md:grid-cols-3 gap-6 mb-12">
