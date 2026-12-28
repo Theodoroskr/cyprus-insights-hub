@@ -65,7 +65,15 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
     },
     {
       q: "Can I find who owns a Cyprus company?",
-      a: "Shareholders and directors are part of a company's official file at the Registrar of Companies. Beneficial owners are recorded in a separate register run by the Registrar, and access to it is restricted.",
+      a: (
+        <>
+          Shareholders and directors are part of a company's official file at the Registrar of Companies. Beneficial owners are recorded in a{" "}
+          <Link to="/article/b1f1e2e0-34f6-4b21-a4ec-07393f2e369a/cyprus-ubo-register-access-filing-and-beneficial-owner-checks" className="text-secondary font-medium hover:underline">
+            separate Cyprus UBO register
+          </Link>{" "}
+          run by the Registrar, and access to it is restricted to obliged entities and competent authorities.
+        </>
+      ),
     },
   ];
 
@@ -125,6 +133,24 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
         <a href={REGISTRAR_SEARCH_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-secondary font-medium hover:underline">
           Registrar online search <ExternalLink className="h-3.5 w-3.5" />
         </a>
+      </div>
+
+      <div className="mt-8 border-t border-border pt-6">
+        <h2 className="text-lg font-serif font-bold text-foreground mb-3">Related Cyprus business &amp; compliance guides</h2>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          <Link to="/article/b1f1e2e0-34f6-4b21-a4ec-07393f2e369a/cyprus-ubo-register-access-filing-and-beneficial-owner-checks" className="text-secondary font-medium hover:underline">
+            Cyprus UBO Register: access &amp; filing rules
+          </Link>
+          <Link to="/resources/cyprus-vat-registration" className="text-secondary font-medium hover:underline">
+            Cyprus VAT registration guide
+          </Link>
+          <Link to="/resources/register-company-cyprus" className="text-secondary font-medium hover:underline">
+            How to register a company in Cyprus
+          </Link>
+          <Link to="/resources/aml-compliance-checklist-small-business" className="text-secondary font-medium hover:underline">
+            AML compliance checklist
+          </Link>
+        </div>
       </div>
     </section>
   );

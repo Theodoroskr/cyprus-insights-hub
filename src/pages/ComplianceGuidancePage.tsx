@@ -48,6 +48,16 @@ export default function ComplianceGuidancePage() {
                 ))}
               </div>
               <Link to="/resources" className="inline-block mt-6"><Button variant="outline" className="rounded-none gap-2 text-xs uppercase tracking-wider"><BookOpen className="h-3.5 w-3.5" />Browse Full Resource Hub<ArrowRight className="h-3 w-3" /></Button></Link>
+
+              <div className="mt-8 border-t border-border pt-6">
+                <h2 className="section-label text-foreground text-sm mb-3">Essential Cyprus Compliance Guides</h2>
+                <ul className="grid sm:grid-cols-2 gap-2 text-sm">
+                  <li><Link to="/article/b1f1e2e0-34f6-4b21-a4ec-07393f2e369a/cyprus-ubo-register-access-filing-and-beneficial-owner-checks" className="text-secondary font-medium hover:underline">Cyprus UBO Register: Access, Filing &amp; Beneficial Owner Checks</Link></li>
+                  <li><Link to="/resources/cyprus-vat-registration" className="text-secondary font-medium hover:underline">Cyprus VAT Registration Guide (Rates, Thresholds &amp; TFA)</Link></li>
+                  <li><Link to="/resources/aml-compliance-checklist-small-business" className="text-secondary font-medium hover:underline">AML Compliance Checklist for Small Businesses</Link></li>
+                  <li><Link to="/directory" className="text-secondary font-medium hover:underline">Cyprus Company Search &amp; Licence Verification Directory</Link></li>
+                </ul>
+              </div>
             </div>
             <aside className="space-y-8">
               <div>

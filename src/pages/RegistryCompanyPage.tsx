@@ -1,8 +1,8 @@
 import { companySeoText } from "@/lib/pageHeads";
-import { companyStructuredData } from "../../supabase/functions/_shared/companySeo";
+import { canonicalCompanySlug, companyStructuredData } from "../../supabase/functions/_shared/companySeo";
 import { NoIndex } from "@/components/NoIndex";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { Building2, MapPin, Calendar, FileText, Lock, ChevronRight, Hash, Briefcase, Tag, Crown, Eye, EyeOff, ShieldCheck, Scale, BookOpen, ExternalLink, ShoppingCart, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +69,7 @@ function RegulatoryBadge({ show, label, detail, status, href, icon }: Regulatory
 
 export default function RegistryCompanyPage() {
   const { slug, companyId } = useParams<{ slug?: string; companyId?: string }>();
+  const redirectedSlug = canonicalCompanySlug(slug);
   const { user, profile } = useAuth();
   const { isWatching, toggleWatch } = useWatchlist();
   const [company, setCompany] = useState<any>(null);
@@ -79,6 +80,7 @@ export default function RegistryCompanyPage() {
   const isPremium = profile?.tier === "premium";
 
   useEffect(() => {
+    if (redirectedSlug) return;
     const identifier = slug || companyId;
     if (!identifier) return;
     const col = slug ? "slug" : "id";
@@ -96,7 +98,7 @@ export default function RegistryCompanyPage() {
           setFormerNames([...new Set((al || []).map((a) => a.alias).filter((a) => a.toLowerCase() !== own))]);
         }
       });
-  }, [slug, companyId]);
+  }, [slug, companyId, redirectedSlug]);
 
   // Address and registration date come only from the premium-checked function.
   useEffect(() => {
@@ -106,6 +108,10 @@ export default function RegistryCompanyPage() {
       setCompany((c: any) => (c && c.id === company.id ? { ...c, address: row?.address ?? null, registration_date: row?.registration_date ?? null } : c));
     });
   }, [isPremium, company?.id, company?.address]);
+
+  if (redirectedSlug) {
+    return <Navigate to={`/directory/company/${redirectedSlug}`} replace />;
+  }
 
   if (loading) {
     return (

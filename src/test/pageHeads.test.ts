@@ -46,3 +46,14 @@ describe("publish-time page heads", () => {
     expect(html).toContain('rel="canonical" href="https://bhubnetwork.com/search"');
   });
 });
+
+describe("company slug redirects", () => {
+  it("redirects legacy placeholder and random-suffix company slugs to clean names", async () => {
+    const { canonicalCompanySlug } = await import("../../supabase/functions/_shared/companySeo");
+    expect(canonicalCompanySlug("nicosia-1027")).toBe("national-bank-of-greece-cyprus-limited-nicosia");
+    expect(canonicalCompanySlug("efg-private-bank-limited-mnvjotll")).toBe("efg-private-bank-limited-nicosia");
+    expect(canonicalCompanySlug("fai-comply-mnvjphaf")).toBe("fai-comply-nicosia");
+    expect(canonicalCompanySlug("cyprus-development-bank-public-company-limited-mnvjoqzr")).toBe("cyprus-development-bank-public-company-limited-nicosia");
+    expect(canonicalCompanySlug("bdo-limited-nicosia")).toBeNull();
+  });
+});

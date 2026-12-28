@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-import { companySeoText, companyStructuredData } from "../_shared/companySeo.ts";
+import { canonicalCompanySlug, companySeoText, companyStructuredData } from "../_shared/companySeo.ts";
 
 const BASE_URL = "https://bhubnetwork.com";
 
@@ -180,6 +180,16 @@ Deno.serve(async (req) => {
 
   // Single company render
   if (slug) {
+    const redirected = canonicalCompanySlug(slug);
+    if (redirected) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `${BASE_URL}/directory/company/${redirected}`,
+          "Cache-Control": "public, max-age=86400, s-maxage=604800",
+        },
+      });
+    }
     const { data: company, error } = await supabase
       .from("directory_companies")
       .select("slug,company_name,registration_no,city,city_slug,organisation_status,organisation_type,organisation_sub_type,nace_code,activity_description")

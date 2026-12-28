@@ -22,6 +22,19 @@ export function companySeoText(c: CompanySeo): { title: string; description: str
   return { title, description: description.length <= 200 ? description : description.slice(0, 197).replace(/\s+\S*$/, "") + "…" };
 }
 
+/** Legacy placeholder or random-suffix company slugs that permanently redirect to clean URLs. */
+export const COMPANY_SLUG_REDIRECTS: Record<string, string> = {
+  "nicosia-1027": "national-bank-of-greece-cyprus-limited-nicosia",
+  "efg-private-bank-limited-mnvjotll": "efg-private-bank-limited-nicosia",
+  "fai-comply-mnvjphaf": "fai-comply-nicosia",
+  "cyprus-development-bank-public-company-limited-mnvjoqzr": "cyprus-development-bank-public-company-limited-nicosia",
+};
+
+export function canonicalCompanySlug(slug?: string | null): string | null {
+  if (!slug) return null;
+  return COMPANY_SLUG_REDIRECTS[slug] ?? null;
+}
+
 export function companyStructuredData(c: CompanySeo, url: string) {
   return {
     "@context": "https://schema.org",
