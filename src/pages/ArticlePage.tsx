@@ -493,7 +493,7 @@ export default function ArticlePage() {
                   <p className="section-label mb-3">Topics</p>
                   <div className="flex flex-wrap gap-2">
                     {publicTags(article.tags).map((tag) => (
-                      <Link key={tag} to={`/search?q=${encodeURIComponent(tag)}`}>
+                      <Link key={tag} to={`/search?q=${encodeURIComponent(tag)}`} rel="nofollow">
                         <Badge variant="outline" className="text-xs hover:border-secondary hover:text-secondary">{tag}</Badge>
                       </Link>
                     ))}

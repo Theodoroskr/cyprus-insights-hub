@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { STATIC_ENTRIES } from "../src/lib/sitemap";
-import { buildPageHtml, companyHead, lessonHead, programmeHead, certificateShareHead, sectionHead, type PageHead } from "../src/lib/pageHeads";
+import { buildPageHtml, companyHead, lessonHead, programmeHead, certificateShareHead, sectionHead, SEARCH_PAGE_HEAD, type PageHead } from "../src/lib/pageHeads";
 import { indexableCompanies } from "./indexableCompanies";
 
 function readEnv(): Record<string, string> {
@@ -49,6 +49,7 @@ async function main() {
   if (!existsSync(tplPath)) throw new Error("dist/index.html missing");
   const template = readFileSync(tplPath, "utf8");
   for (const e of STATIC_ENTRIES) { const h = sectionHead(e.path); if (h) write(template, h); }
+  write(template, SEARCH_PAGE_HEAD);
   if (!API_URL || !API_KEY) throw new Error("database URL/key not set");
   const [dests, places, anns, items, res, companies, dirNews] = await Promise.all([
     safe(fetchAll<{ slug: string; name_en: string; intro_en: string | null }>("tour_destinations", "select=slug,name_en,intro_en&status=eq.published")),

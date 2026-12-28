@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPageHtml, companyHead, sectionHead } from "@/lib/pageHeads";
+import { buildPageHtml, companyHead, sectionHead, SEARCH_PAGE_HEAD } from "@/lib/pageHeads";
 import { DIRECTORY_SECTORS, DIRECTORY_SEO, sectorPath, sectorSeo } from "@/lib/directorySectors";
 import { STATIC_ENTRIES } from "@/lib/sitemap";
 
@@ -39,5 +39,10 @@ describe("publish-time page heads", () => {
     const h = companyHead({ slug: "a", company_name: "ACME LTD", city: "Limassol", registration_no: "HE12345", organisation_status: "Active" });
     expect(h.title).toBe("ACME LTD (HE12345) — Cyprus Company Profile | BusinessHub.cy");
     expect(h.description).toContain("Registration: HE12345. Status: Active. Limassol, Cyprus.");
+  });
+  it("marks the publish-time /search head as noindex, follow", () => {
+    const html = buildPageHtml(TPL, SEARCH_PAGE_HEAD);
+    expect(html).toContain('name="robots" content="noindex, follow"');
+    expect(html).toContain('rel="canonical" href="https://bhubnetwork.com/search"');
   });
 });

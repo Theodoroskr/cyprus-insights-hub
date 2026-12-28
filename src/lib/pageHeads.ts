@@ -12,7 +12,15 @@ export { companySeoText } from "../../supabase/functions/_shared/companySeo";
 
 const SITE = SITE_HOST;
 
-export interface PageHead { path: string; title: string; description: string; image?: string; type?: string; jsonLd?: Record<string, unknown>; /** Public page text placed in the initial HTML (replaced when the app starts). */ bodyHtml?: string }
+export interface PageHead { path: string; title: string; description: string; image?: string; type?: string; robots?: string; jsonLd?: Record<string, unknown>; /** Public page text placed in the initial HTML (replaced when the app starts). */ bodyHtml?: string }
+
+/** Publish-time head for internal search results (not in sitemaps, noindex in initial HTML). */
+export const SEARCH_PAGE_HEAD: PageHead = {
+  path: "/search",
+  title: "Search | BusinessHub.cy",
+  description: "Search companies, people, and articles in the Cyprus business directory.",
+  robots: "noindex, follow",
+};
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const inline = (t: string) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -158,6 +166,7 @@ export function buildPageHtml(template: string, p: PageHead): string {
   let html = template.replace(/\s*<meta data-rh="true"[^>]*>/g, "").replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
   const tags = [
     `<meta data-rh="true" name="description" content="${desc}" />`,
+    ...(p.robots ? [`<meta data-rh="true" name="robots" content="${escapeAttr(p.robots)}" />`] : []),
     `<link data-rh="true" rel="canonical" href="${url}" />`,
     `<meta data-rh="true" property="og:type" content="${p.type ?? "website"}" />`,
     `<meta data-rh="true" property="og:site_name" content="BusinessHub.cy" />`,

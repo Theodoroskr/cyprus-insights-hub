@@ -18,6 +18,7 @@ interface SEOHeadProps {
   /** Hub vertical — picks the branded share image when `image` is absent. */
   vertical?: string;
   type?: string;
+  robots?: string;
   breadcrumbs?: BreadcrumbItem[];
   jsonLd?: Record<string, any>;
 }
@@ -32,6 +33,7 @@ export function SEOHead({
   image,
   vertical,
   type = "website",
+  robots,
   breadcrumbs,
   jsonLd,
 }: SEOHeadProps) {
@@ -59,6 +61,7 @@ export function SEOHead({
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
+      {robots && <meta name="robots" content={robots} />}
       <link rel="canonical" href={url} />
 
       {/* Open Graph */}

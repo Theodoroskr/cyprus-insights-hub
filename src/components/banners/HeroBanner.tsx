@@ -38,7 +38,7 @@ export function HeroBanner() {
     <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide py-2 border-b border-[hsl(var(--ink)/0.25)]">
       <span className="text-[11px] font-semibold uppercase tracking-[0.18em] whitespace-nowrap">{t("Trending")}</span>
       {trendingTags.map((tag) => (
-        <Link key={tag} to={`/search?q=${encodeURIComponent(tag)}`} className="text-xs whitespace-nowrap hover:underline">{tag}</Link>
+        <Link key={tag} to={`/search?q=${encodeURIComponent(tag)}`} rel="nofollow" className="text-xs whitespace-nowrap hover:underline">{tag}</Link>
       ))}
     </div>
   );

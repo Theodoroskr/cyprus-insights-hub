@@ -109,6 +109,7 @@ const ROUTE_META: Record<string, RouteMeta> = {
   "/directory/admin": { title: "Directory Admin", description: "BusinessHub.cy company directory administration.", noindex: true },
   "/kyb/success": { title: "Report Order Confirmed", description: "Your BusinessHub.cy company report order was received.", noindex: true },
   "/kyb/cancelled": { title: "Report Order Cancelled", description: "Your BusinessHub.cy company report order was cancelled.", noindex: true },
+  "/search": { title: "Search", description: "Search companies, people, and articles in the Cyprus business directory.", noindex: true },
 };
 
 /** Page-specific search text for a route, or null when the page sets its own. */

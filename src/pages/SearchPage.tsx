@@ -62,7 +62,7 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title={query ? `Search: ${query} | Cyprus Intelligence` : "Search | Cyprus Intelligence"} description="Search companies, people, and articles in the Cyprus business directory." />
+      <SEOHead title={query ? `Search: ${query} | Cyprus Intelligence` : "Search | Cyprus Intelligence"} description="Search companies, people, and articles in the Cyprus business directory." robots="noindex, follow" />
       <TopNavigation onSearch={() => {}} />
 
       <div className="bg-card border-b border-border">

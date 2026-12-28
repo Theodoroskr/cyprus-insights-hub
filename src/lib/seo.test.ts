@@ -66,6 +66,8 @@ describe("routeMeta", () => {
 
   it("keeps the account dashboard out of search results but not public pages", () => {
     expect(routeMeta("/dashboard")?.noindex).toBe(true);
+    expect(routeMeta("/search")?.noindex).toBe(true);
+    expect(routeMeta("/search?q=Business%20Financing")?.noindex).toBe(true);
     expect(routeMeta("/news")?.noindex).toBeFalsy();
   });
 
