@@ -4,7 +4,7 @@ import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedC
 import { safeFetch, isPublicHttpsUrl } from "../_shared/publicUrl.ts";
 import { nicosiaHour } from "../_shared/ecb.ts";
 import { parseCpiSheet } from "../_shared/cpiWorkbook.ts";
-import { INTEGRITY_SOURCES, extractLinks, contentFingerprint, nextCpiUrl, claimStatus, classifyFailure, healthChanged, isWorking, type SourceStatus } from "../_shared/integritySources.ts";
+import { INTEGRITY_SOURCES, extractLinks, contentFingerprint, nextCpiUrl, claimStatus, classifyFailure, isApprovedSourceUrl, healthChanged, isWorking, type SourceStatus } from "../_shared/integritySources.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
     if ("manual_only" in body) patch.manual_only = !!body.manual_only;
     if ("url" in body) {
       const u = body.url === null || body.url === "" ? null : String(body.url);
-      if (u && !/^https:\/\/[^\s]+$/.test(u)) return json({ error: "Address must start with https://" }, 400);
+      if (u && !isApprovedSourceUrl(slug, u)) return json({ error: "Address must be on this source's official website" }, 400);
       patch.url_override = u;
     }
     await sb.from("integrity_source_health").upsert(patch, { onConflict: "slug" });
@@ -189,12 +189,14 @@ Deno.serve(async (req) => {
     const h = health.get(s.slug);
     if (h?.manual_only && !only) { results.push({ source: s.slug, ok: true, status: h.last_status, found: 0, error: "manual check" }); continue; }
     const url = typeof body.url === "string" && only === s.slug ? body.url : (h?.url_override ?? s.url);
-    if (!isPublicHttpsUrl(url)) { results.push({ source: s.slug, ok: false, error: "Address must be a public https:// link", status: "error" as SourceStatus }); continue; }
+    const edited = url !== s.url; // edited addresses, and their redirects, stay on the source's official website
+    const allowed = (u: string) => isPublicHttpsUrl(u) && (!edited || isApprovedSourceUrl(s.slug, u));
+    if (!allowed(url)) { results.push({ source: s.slug, ok: false, error: "Address must be on this source's official website", status: "error" as SourceStatus }); continue; }
     let http: number | undefined;
     try {
       let html = "", base = url;
       try {
-        const r = await safeFetch(url, { headers: UA, signal: AbortSignal.timeout(20000) });
+        const r = await safeFetch(url, { headers: UA, signal: AbortSignal.timeout(20000) }, 5, allowed);
         http = r.status;
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         html = await r.text(); base = r.url;

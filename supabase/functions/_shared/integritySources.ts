@@ -30,6 +30,17 @@ export function contentFingerprint(text: string): string {
   return h.toString(16).padStart(8, "0");
 }
 
+/** An edited address must stay on the official site already approved for that source. */
+export function isApprovedSourceUrl(slug: string, raw: string): boolean {
+  const base = slug === "ti-cpi" ? "https://www.transparency.org" : INTEGRITY_SOURCES.find((s) => s.slug === slug)?.url;
+  if (!base) return false;
+  try {
+    const u = new URL(raw);
+    const site = new URL(base).hostname.replace(/^www\./, "");
+    return u.protocol === "https:" && !u.port && !u.username && !u.password && (u.hostname === site || u.hostname.endsWith(`.${site}`));
+  } catch { return false; }
+}
+
 /** Pull candidate links (title + href) from a listing page. */
 export function extractLinks(html: string, base: string, keywords: RegExp): { title: string; url: string }[] {
   const out = new Map<string, string>();

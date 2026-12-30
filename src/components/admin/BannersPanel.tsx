@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { BannerPreviewImage } from "@/components/banners/BannerPreviewImage";
+import { uploadBannerImage } from "@/lib/bannerImage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -191,10 +193,8 @@ export function BannersPanel() {
     try {
       const ext = file.name.split(".").pop();
       const path = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("banner-images").upload(path, file, { upsert: true });
-      if (error) throw error;
-      const { data: urlData } = supabase.storage.from("banner-images").getPublicUrl(path);
-      setForm((f) => ({ ...f, image_url: urlData.publicUrl }));
+      const image_url = await uploadBannerImage(path, file);
+      setForm((f) => ({ ...f, image_url }));
       toast.success("Image uploaded successfully.");
     } catch (err) {
       toast.error((err as Error).message);
@@ -255,7 +255,7 @@ export function BannersPanel() {
                 {/* Thumbnail */}
                 <div className="w-24 h-16 rounded border border-border bg-muted/30 flex items-center justify-center overflow-hidden shrink-0">
                   {b.image_url ? (
-                    <img src={b.image_url} alt={b.name} className="w-full h-full object-cover" />
+                    <BannerPreviewImage url={b.image_url} alt={b.name} className="w-full h-full object-cover" />
                   ) : (
                     <Image className="w-6 h-6 text-muted-foreground/40" />
                   )}
@@ -352,7 +352,7 @@ export function BannersPanel() {
                 </label>
               </div>
               {form.image_url && (
-                <img src={form.image_url} alt="Preview" className="mt-2 h-24 w-full object-contain rounded border border-border bg-muted/20" />
+                <BannerPreviewImage url={form.image_url} alt="Preview" className="mt-2 h-24 w-full object-contain rounded border border-border bg-muted/20" />
               )}
             </div>
             <div>

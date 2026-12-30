@@ -12,10 +12,10 @@ export function isPublicHttpsUrl(raw: string): boolean {
   return true;
 }
 
-export async function safeFetch(url: string, init: RequestInit = {}, maxHops = 5): Promise<Response> {
+export async function safeFetch(url: string, init: RequestInit = {}, maxHops = 5, allowed: (url: string) => boolean = isPublicHttpsUrl): Promise<Response> {
   let current = url;
   for (let i = 0; i <= maxHops; i++) {
-    if (!isPublicHttpsUrl(current)) throw new Error("Address not allowed");
+    if (!isPublicHttpsUrl(current) || !allowed(current)) throw new Error("Address not allowed");
     const r = await fetch(current, { ...init, redirect: "manual" });
     const loc = r.status >= 300 && r.status < 400 ? r.headers.get("location") : null;
     if (!loc) return r;

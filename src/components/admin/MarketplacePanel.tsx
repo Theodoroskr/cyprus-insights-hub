@@ -1,3 +1,4 @@
+import { BannerPreviewImage } from "@/components/banners/BannerPreviewImage";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -119,8 +120,8 @@ function CreativeReview({ c, onAction }: { c: any; onAction: (x: { action: strin
   return (
     <div className="border border-[hsl(var(--ink)/0.3)] p-3 mb-3 space-y-2">
       <div className="text-sm">{c.alt_text} → <a className="underline" href={c.destination_url} target="_blank" rel="noopener noreferrer">{c.destination_url}</a></div>
-      <img src={c.desktop_url} alt="desktop" className="max-h-32 w-auto border" />
-      <img src={c.mobile_url} alt="mobile" className="max-h-32 w-auto border" />
+      <BannerPreviewImage url={c.desktop_url} alt="desktop" className="max-h-32 w-auto border" />
+      <BannerPreviewImage url={c.mobile_url} alt="mobile" className="max-h-32 w-auto border" />
       <Input placeholder="Notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <div className="flex gap-2">
         <Button size="sm" onClick={() => onAction({ action: "approve", notes })}>Approve</Button>

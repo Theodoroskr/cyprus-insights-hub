@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ARTICLE_STATUS_LABEL, EDITIONS, creditSummary, editionLabel, euro } from "@/lib/marketplace";
 import { ArticleEditor, emptyArticle, type MpArticle } from "./ArticleEditor";
-import { uploadMarketplaceImage } from "./upload";
+import { uploadCampaignImage } from "./upload";
+import { BannerPreviewImage } from "@/components/banners/BannerPreviewImage";
 import type { Placement } from "./BannerBooking";
 
 const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -106,7 +107,7 @@ export function Dashboard({ userId, categories, placements }: { userId: string; 
                 <div className="text-sm">{bs.map((b) => editionLabel(b.edition)).join(", ")} ·{" "}
                   <strong>{bs.some((b) => b.status === "flagged") ? "Needs admin review" : approved ? (started ? "Live" : "Scheduled") : started ? "Needs admin review (no approved artwork)" : pending ? "Artwork in review" : "Awaiting artwork"}</strong>
                 </div>
-                {approved && <img src={approved.desktop_url} alt={approved.alt_text} className="max-h-24 w-auto border" />}
+                {approved && <BannerPreviewImage url={approved.desktop_url} alt={approved.alt_text} className="max-h-24 w-auto border" />}
                 {cs[0]?.status === "changes_requested" && <div className="text-xs">Editor: {cs[0].editor_notes}</div>}
                 {!pending && pl && <CreativeForm userId={userId} orderId={orderId} placement={pl} />}
               </div>
@@ -145,7 +146,7 @@ function CreativeForm({ userId, orderId, placement }: { userId: string; orderId:
   const [preview, setPreview] = useState<"desktop" | "mobile">("desktop");
   const up = async (f: File | undefined, s: (u: string) => void) => {
     if (!f) return;
-    try { s(await uploadMarketplaceImage(userId, f, placement.max_kb)); } catch (e) { toast.error((e as Error).message); }
+    try { s(await uploadCampaignImage(userId, f, placement.max_kb)); } catch (e) { toast.error((e as Error).message); }
   };
   const submit = useMutation({
     mutationFn: async () => {
@@ -166,7 +167,7 @@ function CreativeForm({ userId, orderId, placement }: { userId: string; orderId:
         <div>
           <div className="flex gap-2 mb-1"><Button size="sm" variant={preview === "desktop" ? "default" : "outline"} onClick={() => setPreview("desktop")}>Desktop preview</Button><Button size="sm" variant={preview === "mobile" ? "default" : "outline"} onClick={() => setPreview("mobile")}>Mobile preview</Button></div>
           <div className={`border p-2 mx-auto ${preview === "mobile" ? "max-w-[390px]" : ""}`}>
-            {(preview === "desktop" ? desk : mob) ? <img src={(preview === "desktop" ? desk : mob)!} alt={alt} className="block max-w-full h-auto mx-auto" /> : <div className="text-xs text-muted-foreground">Upload this size to preview it.</div>}
+            {(preview === "desktop" ? desk : mob) ? <BannerPreviewImage url={(preview === "desktop" ? desk : mob)!} alt={alt} className="block max-w-full h-auto mx-auto" /> : <div className="text-xs text-muted-foreground">Upload this size to preview it.</div>}
           </div>
         </div>
       )}
