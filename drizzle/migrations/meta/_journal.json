@@ -680,6 +680,13 @@
       "when": 1798011194765,
       "tag": "0096_clipping_claim_newest_first",
       "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798649374231,
+      "tag": "0097_reverse_refunded_article_credits",
+      "breakpoints": true
     }
   ]
 }

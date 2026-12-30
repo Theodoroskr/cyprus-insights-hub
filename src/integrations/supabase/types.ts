@@ -4720,6 +4720,7 @@ export type Database = {
           expires_at: string
           id: string
           order_id: string
+          purchased_credits: number | null
           user_id: string
         }
         ComputedFields: never
@@ -4730,6 +4731,7 @@ export type Database = {
           expires_at: string
           id?: string
           order_id: string
+          purchased_credits?: number | null
           user_id: string
         }
         Update: {
@@ -4739,6 +4741,7 @@ export type Database = {
           expires_at?: string
           id?: string
           order_id?: string
+          purchased_credits?: number | null
           user_id?: string
         }
         Relationships: [
@@ -8757,6 +8760,15 @@ export type Database = {
         Returns: string
       }
       mp_submit_article: { Args: { p_id: string }; Returns: string }
+      mp_sync_credit_reversal: {
+        Args: {
+          p_charged: number
+          p_disputed: boolean
+          p_orders: string[]
+          p_refunded: number
+        }
+        Returns: number
+      }
       mp_word_count: { Args: { t: string }; Returns: number }
       normalize_company_name: { Args: { _name: string }; Returns: string }
       publish_cpi_edition: { Args: { _year: number }; Returns: undefined }

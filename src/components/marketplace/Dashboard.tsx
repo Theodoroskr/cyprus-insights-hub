@@ -63,7 +63,7 @@ export function Dashboard({ userId, categories, placements }: { userId: string; 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
               {drafts.length > 0 && `Submitting all ${drafts.length} sponsored draft${drafts.length > 1 ? "s" : ""} needs ${drafts.length} credit${drafts.length > 1 ? "s" : ""}. `}
-              {(lots.data ?? []).filter((l) => new Date(l.expires_at) > now).map((l) => `${l.credits}-credit package valid until ${d(l.expires_at)}`).join(" · ")}
+              {(lots.data ?? []).filter((l) => l.credits > 0 && new Date(l.expires_at) > now).map((l) => `${l.credits}-credit package valid until ${d(l.expires_at)}`).join(" · ")}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" disabled={hasPr} title={hasPr ? "Your company's free press release already exists below" : "One free press release per company"} onClick={() => setEditing(emptyArticle("cy", "press_release"))}>Free press release</Button>
