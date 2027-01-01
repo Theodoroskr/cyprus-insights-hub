@@ -1,4 +1,7 @@
 # Roadmap
+## BrokerBazaar article correction
+- [x] Replace the poster with the supplied BrokerBazaar logo and add separate English/Greek BusinessHub analysis; keep the release, links and publication date unchanged.
+- [x] Verify the complete logo and all three analysis cards in English/Greek, preview/live, desktop/phone; 25 article regression tests passed.
 ## Banner visitor counts
 - [x] Replace shared-proxy counting with trusted visitor identifiers, preserve historical totals and deduplicate hourly views/clicks.
 - [x] Verify distinct browsers, repeated/concurrent requests, click-before-view, middle-click, consent refusal and live dates against the deployed service; preserve old totals.
