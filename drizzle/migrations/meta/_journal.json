@@ -701,6 +701,13 @@
       "when": 1798650690329,
       "tag": "0099_tighten_public_reads_and_submission_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798841614807,
+      "tag": "0100_banner_visitor_counting",
+      "breakpoints": true
     }
   ]
 }

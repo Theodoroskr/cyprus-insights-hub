@@ -82,6 +82,7 @@ export function AdSlot({ size = "leaderboard", slotId, label }: AdSlotProps) {
     <div ref={ref} className="flex justify-center" data-banner-slot={slotId ?? size}>
       <a
         href={banner.click_url}
+        onAuxClick={(e) => { if (e.button === 1) trackBanner(banner.id, "click"); }}
         onClick={(e) => {
           trackBanner(banner.id, "click");
           // Own pages open inside the site, so the count is never cut off by a reload.

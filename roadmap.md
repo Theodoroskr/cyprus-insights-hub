@@ -1,4 +1,8 @@
 # Roadmap
+## Banner visitor counts
+- [x] Replace shared-proxy counting with trusted visitor identifiers, preserve historical totals and deduplicate hourly views/clicks.
+- [x] Verify distinct browsers, repeated/concurrent requests, click-before-view, middle-click, consent refusal and live dates against the deployed service; preserve old totals.
+- [ ] Publish the updated banner tracking — waits on owner publication; old clients no longer add misleading counts.
 ## Tailored financial confidence demo
 - [x] Add direct signed-out access at /mastercard and the existing address, using public-safe bilingual text; keep private content and the logo admin-only.
 - [x] Verify both signed-out addresses, Greek switching, confidence tools and phone layout; access regression test passed.

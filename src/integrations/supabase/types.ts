@@ -8777,6 +8777,10 @@ export type Database = {
         Returns: number[]
       }
       track_banner: { Args: { _id: string; _kind: string }; Returns: undefined }
+      track_banner_visitor: {
+        Args: { _id: string; _kind: string; _viewer: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
