@@ -4454,6 +4454,7 @@ export type Database = {
           status: string
           submission_type: string
           submitted_at: string | null
+          submitter_domain: string | null
           summary: string
           updated_at: string
           user_id: string
@@ -4484,6 +4485,7 @@ export type Database = {
           status?: string
           submission_type?: string
           submitted_at?: string | null
+          submitter_domain?: string | null
           summary?: string
           updated_at?: string
           user_id: string
@@ -4513,6 +4515,7 @@ export type Database = {
           status?: string
           submission_type?: string
           submitted_at?: string | null
+          submitter_domain?: string | null
           summary?: string
           updated_at?: string
           user_id?: string
@@ -8771,6 +8774,7 @@ export type Database = {
       }
       mp_word_count: { Args: { t: string }; Returns: number }
       normalize_company_name: { Args: { _name: string }; Returns: string }
+      press_release_domain: { Args: { _email: string }; Returns: string }
       publish_cpi_edition: { Args: { _year: number }; Returns: undefined }
       submit_academy_quiz: {
         Args: { _answers: number[]; _programme_id: string }

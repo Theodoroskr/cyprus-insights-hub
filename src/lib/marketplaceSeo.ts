@@ -16,6 +16,7 @@ const EN = {
   prIntro: "Send one press release for editorial review in Cyprus (English or Greek), Greece (Greek) or International (English). There is no charge and no article credit is used.",
   prRules: [
     "One free submission per company, across all editions.",
+    "Use an account with your confirmed company email address. Personal mailboxes such as Gmail can’t be used; if your company has no email domain, write to info@businesshub.cy.",
     "Our editors can approve, request changes or reject it.",
     "Accepted announcements are labelled “Press release”, never presented as independent reporting or paid sponsored content.",
   ],
@@ -52,6 +53,7 @@ const EL: typeof EN = {
   prIntro: "Στείλτε ένα δελτίο τύπου για έλεγχο από τη σύνταξη στην έκδοση Κύπρου (Αγγλικά ή Ελληνικά), Ελλάδας (Ελληνικά) ή International (Αγγλικά). Χωρίς χρέωση και χωρίς χρήση πίστωσης άρθρου.",
   prRules: [
     "Μία δωρεάν υποβολή ανά εταιρεία, σε όλες τις εκδόσεις.",
+    "Χρησιμοποιήστε λογαριασμό με το επιβεβαιωμένο εταιρικό σας email. Προσωπικά email όπως το Gmail δεν γίνονται δεκτά· αν η εταιρεία σας δεν έχει δικό της domain, γράψτε στο info@businesshub.cy.",
     "Η σύνταξη μπορεί να το εγκρίνει, να ζητήσει αλλαγές ή να το απορρίψει.",
     "Οι εγκεκριμένες ανακοινώσεις φέρουν την ένδειξη «Δελτίο τύπου» και δεν παρουσιάζονται ποτέ ως ανεξάρτητο ρεπορτάζ ή χορηγούμενο περιεχόμενο.",
   ],

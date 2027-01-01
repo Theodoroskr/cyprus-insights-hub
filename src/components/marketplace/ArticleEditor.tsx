@@ -94,7 +94,7 @@ export function ArticleEditor({ userId, categories, article, onClose }: {
           <DialogTitle className="font-serif">{isPr ? "Free press release" : a.id ? "Edit sponsored article" : "New sponsored article"}</DialogTitle>
           <DialogDescription>
             {isPr
-              ? "One per company. Editors review every release; accepted releases are clearly labelled Press release, not Sponsored Content."
+              ? "One per company, sent from an account with a confirmed company email address. Editors review every release; accepted releases are clearly labelled Press release, not Sponsored Content."
               : "Drafts can be incomplete. Limits apply when you submit. Published with a Sponsored Content label after editorial approval."}
           </DialogDescription>
         </DialogHeader>

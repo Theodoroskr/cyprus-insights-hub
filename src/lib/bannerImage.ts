@@ -15,11 +15,9 @@ export async function uploadBannerImage(path: string, file: File): Promise<strin
   return bannerImageUrl(path);
 }
 
-/** Address for previewing artwork that is not live; works only for its owner or an admin. */
-export async function bannerPreviewUrl(url: string): Promise<string> {
-  const path = bannerImagePath(url);
-  if (!path) return url;
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, 3600);
+/** Artwork that is not live, read with the viewer's own access each time; no shareable link is created. */
+export async function bannerPreviewFile(path: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(path);
   if (error) throw new Error(error.message);
-  return data.signedUrl;
+  return data;
 }

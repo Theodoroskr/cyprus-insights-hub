@@ -278,13 +278,17 @@ async function refreshStates(sb: Any) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  let isEditor = false;
   if (authenticateCronRequest(req) !== null) {
     const caller = await requireTrustedCaller(req, sb);
     if (!caller.ok) return deniedResponse(caller, corsHeaders);
+    isEditor = caller.via === "admin";
   }
   let body: Any = {};
   try { body = await req.json(); } catch { /* scheduled run */ }
   const action = body.action ?? "run";
+  // Schedules may only collect; approving a change or adding a call is an editor's decision.
+  if (["submit_url", "apply_change"].includes(action) && !isEditor) return json({ error: "Editors only" }, 403);
   if (body.page_from) EU_FROM = Math.max(1, Number(body.page_from));
   if (body.pages) EU_PAGES = Math.min(10, Math.max(1, Number(body.pages)));
   if (body.page_size) EU_PAGE = Math.min(100, Math.max(1, Number(body.page_size)));
