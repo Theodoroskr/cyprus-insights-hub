@@ -1,5 +1,6 @@
 import type { ComponentType } from 'npm:react@18.3.1'
 import { template as jobStatus } from './job-status.tsx'
+import { template as jobEmployerInvite } from './job-employer-invite.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,4 +21,5 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'job-status': jobStatus,
+  'job-employer-invite': jobEmployerInvite,
 }

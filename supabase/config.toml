@@ -18,3 +18,6 @@ verify_jwt = false
 
 [functions.job-notify]
 verify_jwt = false
+
+[functions.job-invite]
+verify_jwt = false
