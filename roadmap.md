@@ -268,3 +268,9 @@
 - [x] Cyprus and Greece job pages, employer area, editor queue, credits, checkout, briefs; walked through end to end with test employers (removed afterwards)
 - [ ] Waiting on owner: launch switch per country, listing prices, first real employers
 - [ ] Waiting on first real vacancy: confirm status emails arrive (test vacancies never send email)
+
+## BusinessHub Jobs promotion (2 January 2027)
+- [x] Prepare employer and candidate artwork: six website banners, six social drafts, two Instagram posts and two Stories
+- [x] Save inactive website banner drafts without changing existing bookings
+- [x] Check artwork, desktop/phone placements and employer destinations; deliver upload-ready pack (temporary test editor; invited-employer submission not repeated)
+- [ ] Release waits on owner approval; candidate promotion also needs a launched Cyprus board with real vacancies
