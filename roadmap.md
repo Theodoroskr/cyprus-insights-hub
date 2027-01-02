@@ -274,3 +274,7 @@
 - [x] Save inactive website banner drafts without changing existing bookings
 - [x] Check artwork, desktop/phone placements and employer destinations; deliver upload-ready pack (temporary test editor; invited-employer submission not repeated)
 - [ ] Release waits on owner approval; candidate promotion also needs a launched Cyprus board with real vacancies
+
+## Jobs free first listing
+- [x] Enable confirmed-account company registration with one free Cyprus listing; existing six employers keep three each and both public launch settings stay off.
+- [x] Verify registration, concurrent repeat calls, exact credit quantity, reload/phone view, invalid name, signed-out rejection and hidden public boards with a temporary ordinary account; test employer/access/credit removed. Ten existing Jobs tests passed; reusable browser regression check saved.

@@ -764,6 +764,13 @@
       "when": 1798906739030,
       "tag": "0108_banner_counts_policy_once_per_query",
       "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798922440899,
+      "tag": "0109_jobs_free_first_listing_registration",
+      "breakpoints": true
     }
   ]
 }

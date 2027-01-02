@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LoginModal } from "@/components/auth/LoginModal";
@@ -31,6 +31,14 @@ export default function EmployerJobsPage() {
   const employer = access.employers.find((e) => e.id === company) ?? access.employers[0];
   const startNew = params.get("new"), editId = params.get("edit");
   const go = (k: "new" | "edit" | null, v = "") => setParams((p) => { const n = new URLSearchParams(p); n.delete("new"); n.delete("edit"); if (k) n.set(k, v); return n; });
+  const register = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("job_create_employer", { _name: name.trim() });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["job-access"] }),
+    onError: (error: { message: string }) => toast.error(error.message),
+  });
 
   const { data } = useQuery({ queryKey: ["my-jobs", employer?.id], enabled: !!employer, queryFn: async () => {
     const [jobs, credits, metrics, orders, history] = await Promise.all([
@@ -58,18 +66,19 @@ export default function EmployerJobsPage() {
   if (loading) body = <p role="status" className="py-16 text-center">{t("Loading…", "Φόρτωση…")}</p>;
   else if (!user) body = (
     <div className="border border-border p-8 max-w-xl space-y-4">
-      <p>{t("Sign in with your BusinessHub account to post and manage vacancies.", "Συνδεθείτε με τον λογαριασμό σας στο BusinessHub για να δημοσιεύετε και να διαχειρίζεστε αγγελίες.")}</p>
+      <p>{t("Sign in with your BusinessHub account to register your company and get your first Cyprus job listing free.", "Συνδεθείτε με τον λογαριασμό σας στο BusinessHub για να εγγράψετε την εταιρεία σας και να λάβετε δωρεάν την πρώτη αγγελία στην Κύπρο.")}</p>
       <div className="flex gap-3"><Button onClick={() => setLogin("login")}>{t("Sign in", "Σύνδεση")}</Button><Button variant="outline" onClick={() => setLogin("register")}>{t("Create an account", "Δημιουργία λογαριασμού")}</Button></div>
     </div>);
-  else if (!employer) body = editions && Object.values(editions).some((e) => e.public_enabled) ? (
-    <form className="border border-border p-8 max-w-xl space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); const { error } = await supabase.rpc("job_create_employer", { _name: name }); setBusy(false); if (error) toast.error(error.message); else qc.invalidateQueries({ queryKey: ["job-access"] }); }}>
+  else if (!employer) body = (
+    <form className="border border-border p-8 max-w-xl space-y-4" onSubmit={(e) => { e.preventDefault(); register.mutate(); }}>
+      <h2 className="font-serif text-xl font-bold">{t("Your first Cyprus job listing is free", "Η πρώτη αγγελία σας στην Κύπρο είναι δωρεάν")}</h2>
+      <p>{t("Register your company to receive one free Cyprus listing. Every vacancy is reviewed by an editor before publication.", "Εγγράψτε την εταιρεία σας για να λάβετε μία δωρεάν αγγελία στην Κύπρο. Κάθε αγγελία ελέγχεται από τη σύνταξη πριν δημοσιευθεί.")}</p>
       <Label htmlFor="employer-name">{t("Company name", "Επωνυμία εταιρείας")}</Label><Input id="employer-name" required minLength={2} maxLength={160} value={name} onChange={(e) => setName(e.target.value)} />
-      <Button disabled={busy}>{t("Continue", "Συνέχεια")}</Button>
+      <Button disabled={register.isPending}>{t("Register company", "Εγγραφή εταιρείας")}</Button>
+      {editions && !Object.values(editions).some((e) => e.public_enabled) && <p className="text-sm text-muted-foreground">{t("The public job boards are not launched yet. You can prepare and submit your vacancy now.", "Οι δημόσιες σελίδες αγγελιών δεν έχουν ανοίξει ακόμη. Μπορείτε να ετοιμάσετε και να υποβάλετε την αγγελία σας τώρα.")}</p>}
+      {access.admin && <Link className="underline" to="/editorial?tab=jobs">{t("Open the Jobs tab in Editorial", "Άνοιγμα της καρτέλας Jobs στη σύνταξη")}</Link>}
     </form>
-  ) : (
-    <div className="border border-border p-8 max-w-xl space-y-3"><p className="font-serif text-xl font-bold">{t("Jobs is open to invited employers for now", "Η υπηρεσία είναι προς το παρόν διαθέσιμη σε προσκεκλημένους εργοδότες")}</p>
-      <p>{t("Ask for an invitation at", "Ζητήστε πρόσκληση στο")} <a className="underline" href="mailto:info@businesshub.cy">info@businesshub.cy</a> {t("and tell us your company and the email you sign in with.", "αναφέροντας την εταιρεία σας και το email σύνδεσης.")}</p>
-      {access.admin && <Link className="underline" to="/editorial?tab=jobs">{t("Open the Jobs tab in Editorial", "Άνοιγμα της καρτέλας Jobs στη σύνταξη")}</Link>}</div>);
+  );
   else if (!data) body = <p role="status" className="py-16 text-center">{t("Loading…", "Φόρτωση…")}</p>;
   else {
     const editing = editId ? data.jobs.find((j) => j.id === editId) : null;
