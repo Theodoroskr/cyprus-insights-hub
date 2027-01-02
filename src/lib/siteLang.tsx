@@ -24,6 +24,8 @@ export function savedSiteLang(): SiteLang | null {
 
 export function saveSiteLang(lang: SiteLang) {
   try { localStorage.setItem(PREF_KEY, lang); } catch { /* ignore */ }
+  // An explicit reader choice replaces a page's automatic language pin.
+  pinned = null;
   subs.forEach((f) => f());
 }
 

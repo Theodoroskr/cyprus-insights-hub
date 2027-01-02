@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { siteLangFromLocation, uiText } from "@/lib/siteLang";
+import { createElement, type ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { act, renderHook } from "@testing-library/react";
+import { pinSiteLang, saveSiteLang, siteLangFromLocation, uiText, useSiteLang } from "@/lib/siteLang";
 
 describe("site language", () => {
   it("?lang=el makes the chrome Greek", () => expect(siteLangFromLocation("/article/x", "?lang=el", "bhubnetwork.com")).toBe("el"));
@@ -27,5 +30,23 @@ describe("language preference", () => {
     expect(defaultLangFromReferrer("https://l.facebook.com/l.php", "?lang=en", null)).toBeNull();
     expect(defaultLangFromReferrer("https://m.facebook.com/", "", "en")).toBeNull();
     expect(defaultLangFromReferrer("https://google.com/", "", null)).toBeNull();
+  });
+});
+
+describe("language switching", () => {
+  it("an explicit choice replaces a page's pinned language", () => {
+    localStorage.removeItem("site-lang");
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(MemoryRouter, { initialEntries: ["/jobs/preview/example"] }, children);
+    const { result, unmount } = renderHook(() => useSiteLang(), { wrapper });
+    try {
+      act(() => pinSiteLang("/jobs/preview/example", "el"));
+      expect(result.current).toBe("el");
+      act(() => saveSiteLang("en"));
+      expect(result.current).toBe("en");
+    } finally {
+      unmount();
+      act(() => saveSiteLang("en"));
+      localStorage.removeItem("site-lang");
+    }
   });
 });
