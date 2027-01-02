@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ type Tab = "review" | "changes" | "preview" | "sources" | "submit";
 
 async function invoke(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("ingest-funding", { body });
+  if (error instanceof FunctionsHttpError) throw new Error((await error.context.json().catch(() => null))?.error ?? error.message);
   if (error) throw error;
   return data;
 }
@@ -135,7 +137,7 @@ export function FundingPanel() {
         <div className="space-y-6 max-w-2xl">
           <div className="space-y-2">
             <p className="font-semibold">Add a call from its official page</p>
-            <p className="text-sm text-muted-foreground">For sources that can't be collected automatically. The call is read from the page and lands in the review queue.</p>
+            <p className="text-sm text-muted-foreground">For sources that can't be collected automatically. The call is read from the page and lands in the review queue. Only official sites are read: Cyprus government (gov.cy), EU (europa.eu), and the funding bodies under Sources.</p>
             <div className="flex gap-2"><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… official call page" />
               <Button disabled={busy || !url} onClick={async () => { const d = await run({ action: "submit_url", url }, "Read the page"); if (d) { toast.message(`Result: ${d.result ?? d.error}`); setUrl(""); } }}>Add</Button></div>
           </div>

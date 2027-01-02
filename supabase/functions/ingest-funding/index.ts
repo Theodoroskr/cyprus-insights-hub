@@ -1,10 +1,10 @@
-import { safeFetch, isPublicHttpsUrl } from "../_shared/publicUrl.ts";
+import { safeFetch } from "../_shared/publicUrl.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
 import {
   type CallInput, type ExistingCall, callState, classifySectors, dedupeKey, euEligibleForCyprus, euProgramme,
-  extractCallReference, isChangeNotice, looksLikeCall, planMerge,
+  extractCallReference, isChangeNotice, isOfficialFundingUrl, looksLikeCall, planMerge,
 } from "../_shared/funding.ts";
 import { readStream } from "../_shared/complianceAi.ts";
 
@@ -19,12 +19,14 @@ const UA = "Mozilla/5.0 (compatible; BusinessHubBot/1.0; +https://businesshub.cy
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function fetchText(url: string): Promise<string> {
+  if (!isOfficialFundingUrl(url)) throw new Error("Not an official funding website");
   try {
-    const r = await safeFetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en,el" }, signal: AbortSignal.timeout(25000) });
+    const r = await safeFetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en,el" }, signal: AbortSignal.timeout(25000) }, 5, isOfficialFundingUrl);
     if (r.ok) return await r.text();
     if (r.status !== 403 && r.status !== 429) throw new Error(`HTTP ${r.status}`);
   } catch (e) {
-    if (!Deno.env.get("FIRECRAWL_API_KEY")) throw e;
+    // A redirect off the official sites must not be retried through the scraping service, which would follow it.
+    if (!Deno.env.get("FIRECRAWL_API_KEY") || /^(Address not allowed|Too many redirects)$/.test((e as Error).message)) throw e;
   }
   const key = Deno.env.get("FIRECRAWL_API_KEY");
   if (!key) throw new Error("Blocked and no scraping service available");
@@ -34,6 +36,7 @@ async function fetchText(url: string): Promise<string> {
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d?.data?.html) throw new Error(`Unreachable (scraping service: ${d?.error ?? r.status})`);
+  if (!isOfficialFundingUrl(d.data.metadata?.url ?? d.data.metadata?.sourceURL ?? url)) throw new Error("Address not allowed");
   return d.data.html;
 }
 
@@ -243,7 +246,7 @@ async function runListing(sb: Any, src: Any, limit = 6) {
       try { links.push({ url: new URL(m[1], base).toString(), title: htmlToText(m[2]) }); } catch { /* */ }
     }
   }
-  links = links.filter((l) => l.title.length > 12 && (looksLikeCall(l.title) || isChangeNotice(l.title)));
+  links = links.filter((l) => l.title.length > 12 && isOfficialFundingUrl(l.url) && (looksLikeCall(l.title) || isChangeNotice(l.title)));
   const seen = new Set<string>(); links = links.filter((l) => !seen.has(l.url) && seen.add(l.url));
   // Skip pages already stored.
   const { data: known } = await sb.from("funding_call_sources").select("url").in("url", links.map((l) => l.url));
@@ -279,10 +282,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   let isEditor = false;
+  let editorId: string | null = null;
   if (authenticateCronRequest(req) !== null) {
     const caller = await requireTrustedCaller(req, sb);
     if (!caller.ok) return deniedResponse(caller, corsHeaders);
     isEditor = caller.via === "admin";
+    editorId = caller.userId ?? null;
   }
   let body: Any = {};
   try { body = await req.json(); } catch { /* scheduled run */ }
@@ -295,7 +300,7 @@ Deno.serve(async (req) => {
 
   if (action === "submit_url") {
     const url = String(body.url ?? "");
-    if (!isPublicHttpsUrl(url) || url.length > 600) return json({ error: "Paste the official https:// link of the call" }, 400);
+    if (!isOfficialFundingUrl(url) || url.length > 600) return json({ error: "Only official funding websites can be read: Cyprus government, EU, and the listed Cyprus funding bodies" }, 400);
     const host = new URL(url).hostname;
     const { data: sources } = await sb.from("funding_sources").select("*");
     const src = (sources ?? []).find((s: Any) => { try { return new URL(s.url).hostname === host; } catch { return false; } }) ?? null;
@@ -304,16 +309,18 @@ Deno.serve(async (req) => {
   }
 
   if (action === "apply_change") {
-    const { data: ch } = await sb.from("funding_call_changes").select("*").eq("id", body.id).single();
-    if (!ch) return json({ error: "Not found" }, 404);
-    if (body.accept && ch.field && ch.new_value !== null) {
-      const v = ["max_award_eur", "total_budget_eur"].includes(ch.field) ? Number(ch.new_value) : ch.field === "applicant_types" ? String(ch.new_value).split(",") : ch.new_value;
-      const { data: call } = await sb.from("funding_calls").select("*").eq("id", ch.call_id).single();
-      const merged = { ...call, [ch.field]: v };
-      await sb.from("funding_calls").update({ [ch.field]: v, call_state: callState(merged, today()), last_verified_at: new Date().toISOString() }).eq("id", ch.call_id);
-    }
-    await sb.from("funding_call_changes").update({ status: body.accept ? "applied" : "dismissed", reviewed_at: new Date().toISOString() }).eq("id", ch.id);
-    return json({ ok: true });
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(body.id ?? "")) || typeof body.accept !== "boolean") return json({ error: "Choose a change to apply or dismiss" }, 400);
+    // One transaction in the database: a change is decided once, and never over a newer applied one.
+    const { data: outcome, error } = await sb.rpc("review_funding_change", { _id: body.id, _accept: body.accept, _reviewer: editorId });
+    if (error) { console.error("review_funding_change:", error.message); return json({ error: "The change could not be saved" }, 500); }
+    if (outcome === "ok") return json({ ok: true });
+    const refused: Record<string, [string, number]> = {
+      not_found: ["Change not found", 404],
+      already_reviewed: ["This change was already applied or dismissed", 409],
+      superseded: ["A newer change to the same detail was already applied. Dismiss this one.", 409],
+    };
+    const [message, status] = refused[outcome] ?? ["This change cannot be applied", 422];
+    return json({ error: message }, status);
   }
 
   const { data: all } = await sb.from("funding_sources").select("*").eq("enabled", true).neq("method", "manual");

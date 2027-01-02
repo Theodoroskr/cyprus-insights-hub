@@ -201,6 +201,20 @@ export function isChangeNotice(title: string): boolean {
   return /extension|extended|παράταση|suspen|αναστολ|correction|corrigendum|διόρθωσ|exhaust|εξάντλ|amend|τροποπ/i.test(title);
 }
 
+/** Official issuers of funding calls open to Cyprus. The importer reads these sites (and their subdomains) only. */
+const OFFICIAL_FUNDING_SITES = [
+  "gov.cy", "europa.eu", "research.org.cy", "resecfund.org.cy", "anad.org.cy", "idep.org.cy", "erasmusplus.cy",
+  "interregnextmed.eu", "interreg-gr-cy.eu", "interreg-euro-med.eu",
+];
+
+export function isOfficialFundingUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" && !u.port && !u.username && !u.password &&
+      OFFICIAL_FUNDING_SITES.some((s) => u.hostname === s || u.hostname.endsWith(`.${s}`));
+  } catch { return false; }
+}
+
 /** Headlines that announce a funding call (Greek or English). */
 export function looksLikeCall(title: string): boolean {
   return /call for proposals|new call|pre-announcement|funding programme|grant scheme|subsid|voucher|scheme|πρόσκληση|προκήρυξη|σχέδιο χορηγ|χορηγ|επιδότ/i.test(title);

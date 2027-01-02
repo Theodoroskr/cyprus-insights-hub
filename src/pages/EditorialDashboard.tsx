@@ -443,6 +443,19 @@ const EditorialDashboard = () => {
     onError: (err) => toast.error((err as Error).message),
   });
 
+  // Held by the quality check: readers see the story only after an editor releases it
+  const releaseMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("cna_articles").update({ quality_flag: null }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["editorial-articles"] });
+      toast.success("Story released to readers.");
+    },
+    onError: (err) => toast.error((err as Error).message),
+  });
+
   // Highlight: keep a published story at the top of the homepage for a few hours
   const highlightMutation = useMutation({
     mutationFn: async ({ id, hours }: { id: string; hours: number | null }) => {
@@ -927,6 +940,11 @@ const EditorialDashboard = () => {
                       <Badge variant="outline" className={`text-[10px] ${sCfg.color}`}>
                         {sCfg.label}
                       </Badge>
+                      {article.quality_flag && (
+                        <Badge variant="destructive" className="text-[10px]">
+                          Held, hidden from readers: {article.quality_flag}
+                        </Badge>
+                      )}
                       {article.greece_related && (
                         <Badge variant="outline" className="text-[10px] gap-1 border-primary/30 text-primary" title="To present on BusinessHub.gr">
                           <Flag className="w-3 h-3" /> Greece
@@ -970,6 +988,11 @@ const EditorialDashboard = () => {
                         disabled={statusMutation.isPending}
                       >
                         <CheckCircle className="w-4 h-4 mr-1" /> Publish
+                      </Button>
+                    )}
+                    {article.status === "published" && article.quality_flag && (
+                      <Button size="sm" onClick={() => releaseMutation.mutate(article.id)} disabled={releaseMutation.isPending}>
+                        <CheckCircle className="w-4 h-4 mr-1" /> Release
                       </Button>
                     )}
                     {article.status === "published" && (

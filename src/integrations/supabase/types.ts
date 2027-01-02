@@ -8776,6 +8776,10 @@ export type Database = {
       normalize_company_name: { Args: { _name: string }; Returns: string }
       press_release_domain: { Args: { _email: string }; Returns: string }
       publish_cpi_edition: { Args: { _year: number }; Returns: undefined }
+      review_funding_change: {
+        Args: { _accept: boolean; _id: string; _reviewer: string }
+        Returns: string
+      }
       submit_academy_quiz: {
         Args: { _answers: number[]; _programme_id: string }
         Returns: number[]

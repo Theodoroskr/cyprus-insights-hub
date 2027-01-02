@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dedupeKey, planMerge, euEligibleForCyprus, callState, PREVIEW_LIMIT, TOURISM_FUNDING_HREF, readFilters, formatDeadline, type ExistingCall } from "@/lib/funding";
+import { isOfficialFundingUrl, dedupeKey, planMerge, euEligibleForCyprus, callState, PREVIEW_LIMIT, TOURISM_FUNDING_HREF, readFilters, formatDeadline, type ExistingCall } from "@/lib/funding";
 import { PRIMARY_NAV } from "@/config/siteSections";
 import { brands } from "@/config/brands";
 
@@ -26,6 +26,13 @@ describe("funding: one record per call", () => {
   it("editor-locked fields are never overwritten", () => {
     const plan = planMerge({ ...rif, id: "a", status: "review", eligibility_summary: "Editor text", editor_locked_fields: ["eligibility_summary"] }, { ...rif, eligibility_summary: "Imported" });
     expect(plan.action).toBe("none");
+  });
+});
+
+describe("funding: only official sites are read", () => {
+  it("accepts official issuers and refuses every other public site", () => {
+    for (const ok of ["https://www.gov.cy/meci/en/x", "https://ec.europa.eu/info", "https://resecfund.org.cy/en"]) expect(isOfficialFundingUrl(ok)).toBe(true);
+    for (const bad of ["https://example.com/call", "https://gov.cy.example.com/", "https://notgov.cy/", "http://www.gov.cy/", "https://u:p@www.gov.cy/", "https://www.gov.cy:8443/"]) expect(isOfficialFundingUrl(bad)).toBe(false);
   });
 });
 
