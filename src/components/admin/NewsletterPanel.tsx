@@ -42,7 +42,7 @@ export function NewsletterPanel() {
     queryFn: async () => {
       const { data, error } = await supabase.from("cna_articles")
         .select("id,title,summary,what_happened,why_it_matters,image_url,vertical,tags,published_at")
-        .eq("status", "published").contains("edition", ["cy"])
+        .eq("status", "published").is("quality_flag", null).contains("edition", ["cy"])
         .gte("published_at", from.toISOString()).lte("published_at", to.toISOString())
         .order("published_at", { ascending: false }).limit(600);
       if (error) throw error;

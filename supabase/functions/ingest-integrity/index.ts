@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
+import { approveUpdate, dismissUpdate } from "./approval.ts";
 import { safeFetch, isPublicHttpsUrl } from "../_shared/publicUrl.ts";
 import { nicosiaHour } from "../_shared/ecb.ts";
 import { parseCpiSheet } from "../_shared/cpiWorkbook.ts";
@@ -44,6 +45,8 @@ const LABEL: Record<string, [string, string]> = {
   ruling: ["Final ruling", "Τελική απόφαση"],
   development: ["Official development", "Επίσημη εξέλιξη"],
 };
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -95,10 +98,8 @@ Deno.serve(async (req) => {
 
   if (action === "approve-update") {
     const id = String(body.id ?? "");
-    const { data: u } = await sb.from("integrity_source_updates").select("*").eq("id", id).maybeSingle();
-    if (!u) return json({ error: "Update not found" }, 404);
-    const ids: string[] = [];
-    for (const aud of u.audience as ("cy" | "gr" | "intl")[]) {
+    if (!UUID.test(id)) return json({ error: "Update not found" }, 404);
+    const result = await approveUpdate(sb, id, (u) => (u.audience as ("cy" | "gr" | "intl")[]).map((aud) => {
       const el = aud === "gr";
       const h = HEAD[aud];
       const label = LABEL[u.claim_status]?.[el ? 1 : 0] ?? "";
@@ -113,17 +114,16 @@ Deno.serve(async (req) => {
         body_markdown: `## ${h[0]}\n\n${happened}\n\n## ${h[1]}\n\n${todo}\n\n## ${h[2]}\n\n${todo}`,
       };
       if (el) Object.assign(row, { title_el: u.title_el ?? u.title, what_happened_el: happened, why_it_matters_el: todo, what_to_do_el: todo, body_el: row.body_markdown, original_language: "el" });
-      const { data: a, error } = await sb.from("cna_articles").insert(row).select("id").single();
-      if (error) return json({ error: error.message }, 400);
-      ids.push(a.id);
-    }
-    await sb.from("integrity_source_updates").update({ status: "drafted", article_ids: ids }).eq("id", id);
-    return json({ ok: true, drafts: ids.length });
+      return row;
+    }));
+    return result.ok ? json(result) : json({ error: result.error }, result.status);
   }
 
   if (action === "dismiss-update") {
-    await sb.from("integrity_source_updates").update({ status: "dismissed" }).eq("id", String(body.id ?? ""));
-    return json({ ok: true });
+    const id = String(body.id ?? "");
+    if (!UUID.test(id)) return json({ error: "Update not found" }, 404);
+    const result = await dismissUpdate(sb, id);
+    return result.ok ? json({ ok: true }) : json({ error: result.error }, result.status);
   }
 
   if (action === "sources") {

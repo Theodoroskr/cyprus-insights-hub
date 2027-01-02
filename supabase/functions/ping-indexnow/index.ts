@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
   try {
     const since = new Date(Date.now() - LOOKBACK_HOURS * 3600_000).toISOString();
     const [arts, dirArts, res] = await Promise.all([
-      sb.from("cna_articles").select("id, title").eq("status", "published").gte("published_at", since).order("published_at", { ascending: false }).limit(1000),
+      sb.from("cna_articles").select("id, title").eq("status", "published").is("quality_flag", null).gte("published_at", since).order("published_at", { ascending: false }).limit(1000),
       sb.from("directory_articles").select("slug, article_type").eq("is_published", true).gte("updated_at", since).limit(200),
       sb.from("resources").select("slug").eq("is_published", true).gte("updated_at", since).limit(200),
     ]);
