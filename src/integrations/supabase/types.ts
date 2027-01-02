@@ -612,6 +612,33 @@ export type Database = {
           },
         ]
       }
+      banner_placement_stats: {
+        Row: {
+          banner_id: string
+          clicks: number
+          impressions: number
+        }
+        ComputedFields: never
+        Insert: {
+          banner_id: string
+          clicks?: number
+          impressions?: number
+        }
+        Update: {
+          banner_id?: string
+          clicks?: number
+          impressions?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "banner_placement_stats_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: true
+            referencedRelation: "banner_placements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       banner_placements: {
         Row: {
           click_url: string

@@ -106,10 +106,15 @@ export function BannersPanel() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("banner_placements")
-        .select("*")
+        .select("id, name, slot_id, image_url, click_url, is_active, starts_at, ends_at, created_at, updated_at, banner_placement_stats(impressions, clicks)")
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Banner[];
+      // Counts live in an admin-only table; a banner nobody has seen yet has no row there.
+      return (data as any[]).map(({ banner_placement_stats: stats, ...banner }) => ({
+        ...banner,
+        impressions: stats?.impressions ?? 0,
+        clicks: stats?.clicks ?? 0,
+      })) as Banner[];
     },
   });
 
