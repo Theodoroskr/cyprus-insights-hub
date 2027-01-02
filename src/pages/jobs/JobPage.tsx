@@ -51,7 +51,7 @@ export default function JobPage({ edition }: { edition: JobEdition }) {
         jsonLd={ready && state === "published" ? jobPostingJsonLd(job, placeName(job, "en"), logoUrl(job.logo_path)) : undefined} />
       <p className="mb-4">{all}</p>
       <JobBody job={job} lang={lang} action={state === "published" ? (
-        <div className="space-y-2"><Button className="w-full" size="lg" disabled={busy} onClick={apply}>{t("Apply on employer site", "Υποβολή αίτησης στον εργοδότη")}<ExternalLink className="h-4 w-4 ml-2" /></Button>
+        <div className="space-y-2"><Button className="w-full h-auto min-h-11 whitespace-normal" size="lg" disabled={busy} onClick={apply}>{t("Apply on employer site", "Υποβολή αίτησης στον εργοδότη")}<ExternalLink className="h-4 w-4 ml-2 shrink-0" /></Button>
           {job.apply_host && <p className="text-xs text-muted-foreground text-center break-all">{t("Opens", "Ανοίγει το")} {job.apply_host}</p>}</div>
       ) : (
         <div role="status" className="border-2 border-foreground p-4 space-y-2"><p className="font-serif text-lg font-bold">{state === "closed" ? t("This vacancy is closed", "Η θέση έκλεισε") : t("This vacancy has expired", "Η αγγελία έληξε")}</p><p className="text-sm">{t("Applications are no longer accepted.", "Δεν γίνονται πλέον δεκτές αιτήσεις.")}</p>{all}</div>

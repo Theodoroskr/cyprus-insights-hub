@@ -4221,6 +4221,7 @@ export type Database = {
           created_by: string | null
           directory_company_id: string | null
           id: string
+          invited: boolean
           is_test: boolean
           name: string
           website: string | null
@@ -4231,6 +4232,7 @@ export type Database = {
           created_by?: string | null
           directory_company_id?: string | null
           id?: string
+          invited?: boolean
           is_test?: boolean
           name: string
           website?: string | null
@@ -4240,6 +4242,7 @@ export type Database = {
           created_by?: string | null
           directory_company_id?: string | null
           id?: string
+          invited?: boolean
           is_test?: boolean
           name?: string
           website?: string | null

@@ -13,7 +13,7 @@ import { JobCard, JobLink } from "@/components/jobs/JobCard";
 import { Pick } from "@/components/jobs/Pick";
 import { useJobLists, useJobsOpen } from "@/hooks/useJobs";
 import { useSiteLang } from "@/lib/siteLang";
-import { ARRANGEMENTS, EDITION_NAME, HEADLINE, JOBS_PAGE_SIZE, JOB_EDITIONS, LEVELS, TYPES, jobsAppPath, jobsHref, type JobEdition, type JobSearchResult } from "@/lib/jobs";
+import { ARRANGEMENTS, EDITION_NAME, HEADLINE, JOBS_PAGE_SIZE, JOB_EDITIONS, LEVELS, TYPES, employerHref, jobsAppPath, jobsHref, type JobEdition, type JobSearchResult } from "@/lib/jobs";
 
 const FILTERS = ["location", "category", "level", "type", "arrangement"] as const;
 
@@ -64,7 +64,7 @@ export default function JobsPage({ edition }: { edition: JobEdition }) {
           <h1 className="font-serif text-4xl md:text-5xl font-bold">{HEADLINE[edition][lang]}</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">{t("Accounting, finance, AML, compliance, risk, fintech and technology roles.", "Λογιστική, χρηματοοικονομικά, AML, συμμόρφωση, διαχείριση κινδύνου, fintech και τεχνολογία.")}</p>
         </div>
-        <Button asChild size="lg"><JobLink to={`/jobs/employer?new=${edition}`}>{t("Post a job", "Δημοσιεύστε αγγελία")}</JobLink></Button>
+        <Button asChild size="lg"><JobLink to={employerHref(edition, lang)}>{t("Post a job", "Δημοσιεύστε αγγελία")}</JobLink></Button>
       </header>
       <form role="search" className="flex gap-2 mb-3" onSubmit={(e) => { e.preventDefault(); set("q", text.trim()); }}>
         <Input aria-label={t("Search jobs", "Αναζήτηση θέσεων")} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Job title, company or keyword", "Τίτλος, εταιρεία ή λέξη-κλειδί")} maxLength={100} />

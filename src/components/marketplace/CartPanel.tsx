@@ -33,7 +33,7 @@ export function CartPanel({ open, onOpenChange, items, onRemove, onCheckout, onR
                 {items.map((item) => (
                   <li key={item.id} className="py-4 flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-widest">{item.request.kind === "credits" ? "Sponsored articles" : "Banner campaign"}</div>
+                      <div className="text-[10px] uppercase tracking-widest">{item.request.kind === "credits" ? "Sponsored articles" : item.request.kind === "jobs" ? "Job listing" : "Banner campaign"}</div>
                       <div className="font-serif font-bold">{item.request.title}</div>
                       <div className="text-sm mt-1">{euro(item.amountCents)}</div>
                     </div>

@@ -263,3 +263,8 @@
 - [x] Add bilingual topic-specific next steps for funding, compliance and Greece–Cyprus articles; preserve language in related-story links.
 - [x] Verify topic matching tests and signed-out desktop/phone journeys; 21 tests pass, three next-step destinations opened, Greek related links preserve language, phone cards fit.
 - [ ] Publish article reading improvements — waits on owner publication.
+
+## BusinessHub Jobs (2 January 2027)
+- [x] Cyprus and Greece job pages, employer area, editor queue, credits, checkout, briefs; walked through end to end with test employers (removed afterwards)
+- [ ] Waiting on owner: launch switch per country, listing prices, first real employers
+- [ ] Waiting on first real vacancy: confirm status emails arrive (test vacancies never send email)

@@ -736,6 +736,20 @@
       "when": 1798893993885,
       "tag": "0104_jobs_logo_rules_and_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798894736737,
+      "tag": "0105_jobs_prelaunch_invited_employers_only",
+      "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798894936845,
+      "tag": "0106_jobs_no_direct_writes",
+      "breakpoints": true
     }
   ]
 }

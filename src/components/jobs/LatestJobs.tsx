@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { HEADLINE, jobsHref, type JobEdition, type JobSearchResult, type Lang } from "@/lib/jobs";
-import { useJobAccess, useJobEditions } from "@/hooks/useJobs";
+import { seesUnlaunched, useJobAccess, useJobEditions } from "@/hooks/useJobs";
 import { JobCard, JobLink } from "./JobCard";
 
 /** Up to four live vacancies of one country. Editors switch it on per homepage, or place it beside an article. */
 export function LatestJobs({ edition, lang, placed }: { edition: JobEdition; lang: Lang; placed?: boolean }) {
   const { data: editions } = useJobEditions(), { access, user } = useJobAccess();
   const e = editions?.[edition];
-  const show = !!e && (placed || e.latest_block_enabled) && (e.public_enabled || access.admin || access.employers.length > 0);
+  const show = !!e && (placed || e.latest_block_enabled) && (e.public_enabled || seesUnlaunched(access));
   const { data } = useQuery({ queryKey: ["jobs-latest", edition, user?.id], enabled: show, queryFn: async () => {
     const { data, error } = await supabase.rpc("job_search", { _edition: edition, _limit: 4 });
     if (error) throw error;

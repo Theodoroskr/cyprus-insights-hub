@@ -69,6 +69,8 @@ export function jobsHref(e: JobEdition, slug?: string, gr: boolean = onGrHost())
   const p = appPath(e, slug);
   return e === "gr" ? grHref(p, gr) : gr ? `${CY_HOST}${p}` : p;
 }
+/** Employer screens live on the main site; the reading language travels with the link. */
+export const employerHref = (e: JobEdition, lang: Lang, gr: boolean = onGrHost()) => `${gr ? CY_HOST : ""}/jobs/employer?new=${e}&lang=${lang}`;
 export const jobPublicUrl = (e: JobEdition, slug: string) => `${SITE_HOST}${appPath(e, slug)}`;
 
 // ---------- form ----------

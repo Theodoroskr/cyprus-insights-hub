@@ -11,7 +11,9 @@ export function useJobEditions() {
   } });
 }
 
-export interface JobAccess { admin: boolean; employers: { id: string; name: string; is_test: boolean }[] }
+export interface JobAccess { admin: boolean; employers: { id: string; name: string; is_test: boolean; invited: boolean }[] }
+/** Early view of a country that is not launched yet: admins and employers an admin set up. Mirrors job_visible(). */
+export const seesUnlaunched = (a: JobAccess) => a.admin || a.employers.some((e) => e.invited);
 /** Companies this account can act for; signing in with an invited address switches that access on. */
 export function useJobAccess() {
   const { user, loading } = useAuth();
@@ -27,7 +29,7 @@ export function useJobAccess() {
 export function useJobsOpen(edition: JobEdition) {
   const editions = useJobEditions(), { access, loading } = useJobAccess();
   const launched = !!editions.data?.[edition]?.public_enabled;
-  return { launched, open: launched || access.admin || access.employers.length > 0, loading: editions.isLoading || (!launched && loading), access };
+  return { launched, open: launched || seesUnlaunched(access), loading: editions.isLoading || (!launched && loading), access };
 }
 
 export function useJobLists() {
