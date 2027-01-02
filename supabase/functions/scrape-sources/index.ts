@@ -17,6 +17,7 @@ import { routeSourceItem, resolveSourcePath } from "../_shared/announcements.ts"
 import { flagDealForReview } from "./dealFlag.ts";
 import { isTourismStory } from "../_shared/tourismNews.ts";
 import { isEnergyStory } from "../_shared/energyNews.ts";
+import { ECB_PRESS_FEED, ecbFeedMarkdown, officialStoryAllowed } from "./officialListing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -353,32 +354,42 @@ Deno.serve(async (req) => {
 
         // Scrape via Firecrawl
         const scrapeUrl = `${source.url}${resolveSourcePath(source.scrape_path)}`;
-        const scrapeResponse = await fetch("https://api.firecrawl.dev/v2/scrape", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            url: scrapeUrl,
-            formats: ["markdown", "links"],
-            onlyMainContent: false,
-            waitFor: 5000,
-          }),
-        });
-
         let markdown = "";
-        if (!scrapeResponse.ok) {
-          const errBody = await scrapeResponse.text();
-          sourceResult.errors.push(`Scrape failed [${scrapeResponse.status}]: ${errBody.slice(0, 200)}`);
-        } else {
-          const scrapeData = await scrapeResponse.json();
-          markdown = scrapeData.data?.markdown || scrapeData.markdown || "";
-          const statusCode = scrapeData.data?.metadata?.statusCode ?? null;
-          const problem = listingPageProblem(markdown, statusCode);
-          if (problem) {
-            sourceResult.errors.push(problem);
-            markdown = "";
+        if (source.slug === "ecb") {
+          try {
+            const feed = await fetch(ECB_PRESS_FEED, { signal: AbortSignal.timeout(15000) });
+            if (feed.ok) markdown = ecbFeedMarkdown(await feed.text());
+          } catch (error) {
+            console.warn("ECB feed unavailable; falling back to listing scrape", String(error));
+          }
+        }
+        if (!markdown) {
+          const scrapeResponse = await fetch("https://api.firecrawl.dev/v2/scrape", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              url: scrapeUrl,
+              formats: ["markdown", "links"],
+              onlyMainContent: false,
+              waitFor: 5000,
+            }),
+          });
+
+          if (!scrapeResponse.ok) {
+            const errBody = await scrapeResponse.text();
+            sourceResult.errors.push(`Scrape failed [${scrapeResponse.status}]: ${errBody.slice(0, 200)}`);
+          } else {
+            const scrapeData = await scrapeResponse.json();
+            markdown = scrapeData.data?.markdown || scrapeData.markdown || "";
+            const statusCode = scrapeData.data?.metadata?.statusCode ?? null;
+            const problem = listingPageProblem(markdown, statusCode);
+            if (problem) {
+              sourceResult.errors.push(problem);
+              markdown = "";
+            }
           }
         }
 
@@ -391,6 +402,10 @@ Deno.serve(async (req) => {
           // Ingest each article
           for (const article of articles) {
             if (!article.title || article.title.length < 10) continue;
+            if (!officialStoryAllowed(source.slug, article.url || "")) {
+              sourceResult.rejected = (sourceResult.rejected || 0) + 1;
+              continue;
+            }
 
             const sourceId = `${source.slug}:${article.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60)}`;
 
@@ -505,7 +520,9 @@ Deno.serve(async (req) => {
             const status = source.auto_publish && !qualityFlag ? "published" : "draft";
 
             // A publisher logo, or a photo another story already uses, is not this story's own picture.
-            let storyPicture = ownStoryImage(articleImageUrl);
+            // New official-source permissions cover text, not separately owned photos.
+            const textOnlySource = ["ec-tourism", "edpb-news", "edps-press"].includes(source.slug);
+            let storyPicture = textOnlySource ? null : ownStoryImage(articleImageUrl);
             if (storyPicture) {
               const { data: samePicture } = await supabase.from("cna_articles").select("id").eq("image_url", storyPicture).limit(1);
               if (samePicture?.length) storyPicture = null;
@@ -543,7 +560,7 @@ Deno.serve(async (req) => {
                 source_id: sourceId,
                 canonical_url: canonicalUrl,
                 content_hash: contentHash,
-                image_url: sourceImageFor(source.slug) ?? storyPicture,
+                image_url: textOnlySource ? null : sourceImageFor(source.slug) ?? storyPicture,
                 vertical,
                 summary: intelligence.summary,
                 seo_title: intelligence.seo_title,

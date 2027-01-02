@@ -36,7 +36,7 @@ export function Footer() {
         <div className="footer-cols grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8 pt-6">
           {col("News & Analysis", [["/news", "Latest News"], ["/blog", "Cyprus Business Blog"], ["/interviews", "Interviews"], ["/economy", "Economic Indicators"], ["/rankings", "Cyprus Rankings"], ["/resources", "Resources"], ...(WHOISWHO_PUBLIC ? [["/whoiswho", "Who's Who"] as [string, string]] : [])])}
           {col("Markets & Data", [["/directory", "Business Directory"], ["/trade", "Trade Intelligence"], ["/real-estate", "Real Estate"], ["/tourism", "Tourism Intelligence"], ["/intelligence/mastercard", "Consumer Spending"], ["/open-data", "Official Data Sources"]])}
-          {col("Regulation & Hubs", [["/compliance", "ComplianceHub.cy"], ["/fintech", "FinTechHub.cy"], ["/regtech", "RegTechHub.cy"], ["/energy", "EnergyHub.cy"], ["/explore", "TourismHub.cy"], ["/funding", "EU Funding"]])}
+          {col("Regulation & Hubs", [["/compliance", "ComplianceHub.cy"], ["/fintech", "FinTechHub.cy"], ["/sme", "SMEHub.cy"], ["/regtech", "RegTechHub.cy"], ["/energy", "EnergyHub.cy"], ["/explore", "TourismHub.cy"], ["/funding", "EU Funding"]])}
           {col("Editions & Learning", [["/executive", "Executive Desk"], ["/", "Cyprus Edition"], ["/greece", "Greece Edition"], ["/intl", "International Edition"], ["/financial-literacy/academy", "Academy"], ["/financial-literacy", "Financial Literacy"]])}
           <div className="col-span-2 md:col-span-1">
             <h4 className="mb-3">Advertise & Contact</h4>
@@ -56,7 +56,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 py-3 border-y border-primary-foreground/25 font-sans text-[11px] uppercase tracking-[0.2em] text-center text-primary-foreground/70">
-          BHub Network: BusinessHub.cy · FinTechHub.cy · ComplianceHub.cy · RegTechHub.cy · TourismHub.cy · EnergyHub.cy
+          BHub Network: BusinessHub.cy · FinTechHub.cy · ComplianceHub.cy · SMEHub.cy · RegTechHub.cy · TourismHub.cy · EnergyHub.cy
         </div>
 
         <RssFeedLinks />

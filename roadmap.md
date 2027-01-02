@@ -1,4 +1,11 @@
 # Roadmap
+## Hub improvements (2 January 2027)
+- [x] Include SMEHub in shared hub/footer links; desktop and phone journeys verified.
+- [x] Repair ECB collection (14 new records) and METLEN listing (6 new records); EAC production address corrected but pause retained. Existing drafts unchanged.
+- [x] Activate Commission Tourism, EDPB and EDPS under published text-reuse terms: 5/15/13 published stories. Three tourism overview pages archived; dated news eligibility verified on deployed retry.
+- [x] Verify deployed collection, official-source records, temporary editor source list, desktop/phone links and reader pages; 35 tests passed and independent review clean. METLEN remains Greece edition, not the Cyprus Energy feed.
+- [ ] Alpha Bank, Bank of Cyprus and MOKAS collection remains unresolved: external access/connection failures; RES Fund awaits a valid certificate; Energy Service awaits a reachable validated listing. EAC needs an editorial rule excluding routine outages before activation. No access/TLS bypass.
+- [ ] Publish SMEHub navigation — waits on owner publication; collection changes and new stories are already live.
 ## Directory visibility
 - [x] Add practical no-match search guidance and a direct jump from the directory search area.
 - [x] Link the existing registration, VAT and AML guides back to company search, with official-record caveats.
