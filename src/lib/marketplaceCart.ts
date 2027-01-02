@@ -2,7 +2,8 @@
 // every amount and every banner rule from the database.
 export type CheckoutRequest =
   | { kind: "credits"; priceId: string; title: string }
-  | { kind: "banner"; placementId: string; editions: string[]; slots: Record<string, string>; month: string; title: string };
+  | { kind: "banner"; placementId: string; editions: string[]; slots: Record<string, string>; month: string; title: string }
+  | { kind: "jobs"; employerId: string; edition: "cy" | "gr"; product: "standard" | "featured" | "pack5"; title: string };
 
 export interface CartItem {
   id: string;
@@ -50,6 +51,7 @@ export function parseCart(raw: string | null): CartItem[] {
       if (!x || typeof x.id !== "string" || !Number.isInteger(x.amountCents) || x.amountCents < 0 || !x.request) return false;
       const r = x.request;
       if (r.kind === "credits") return typeof r.priceId === "string" && typeof r.title === "string";
+      if (r.kind === "jobs") return typeof r.employerId === "string" && ["cy", "gr"].includes(r.edition) && ["standard", "featured", "pack5"].includes(r.product) && typeof r.title === "string";
       if (r.kind !== "banner") return false;
       return typeof r.placementId === "string" && typeof r.month === "string" && /^\d{4}-\d{2}-01$/.test(r.month) &&
         Array.isArray(r.editions) && r.editions.length > 0 && r.editions.every((e: unknown) => ["cy", "gr", "intl"].includes(String(e))) &&

@@ -49,17 +49,22 @@ export function storyUrl(id: string, title?: string | null): string {
 }
 
 export function buildStoryHtml(template: string, story: PreviewStory): string {
-  const title = escapeAttr(`${plainText(searchTitle(story), 110)} | BusinessHub.cy`);
-  const desc = escapeAttr(plainText(story.summary || story.what_happened) || "Cyprus business intelligence from BusinessHub.cy.");
-  const img = escapeAttr(previewImage(story));
-  const url = escapeAttr(storyUrl(story.id, story.title));
+  return buildPreviewHtml(template, {
+    title: `${plainText(searchTitle(story), 110)} | BusinessHub.cy`, description: plainText(story.summary || story.what_happened) || "Cyprus business intelligence from BusinessHub.cy.",
+    image: previewImage(story), url: storyUrl(story.id, story.title), type: "article",
+  });
+}
+
+/** A copy of the built page carrying one page's own head tags. */
+export function buildPreviewHtml(template: string, page: { title: string; description: string; image: string; url: string; type: string }): string {
+  const title = escapeAttr(page.title), desc = escapeAttr(page.description), img = escapeAttr(page.image), url = escapeAttr(page.url);
   const isOwnImage = img.startsWith(`${SITE}/images/og-`);
   // Drop the site-wide fallback tags; replace with this story's.
   let html = template.replace(/\s*<meta data-rh="true"[^>]*>/g, "").replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
   const tags = [
     `<meta data-rh="true" name="description" content="${desc}" />`,
     `<link data-rh="true" rel="canonical" href="${url}" />`,
-    `<meta data-rh="true" property="og:type" content="article" />`,
+    `<meta data-rh="true" property="og:type" content="${page.type}" />`,
     `<meta data-rh="true" property="og:site_name" content="BusinessHub.cy" />`,
     `<meta data-rh="true" property="og:url" content="${url}" />`,
     `<meta data-rh="true" property="og:title" content="${title}" />`,

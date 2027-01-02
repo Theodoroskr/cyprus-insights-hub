@@ -16,6 +16,8 @@ import { CheckoutDialog } from "@/components/marketplace/CheckoutPanel";
 import { BannerBooking, type Placement } from "@/components/marketplace/BannerBooking";
 import { Dashboard } from "@/components/marketplace/Dashboard";
 import { ArticleEditor, emptyArticle } from "@/components/marketplace/ArticleEditor";
+import { JobProducts } from "@/components/jobs/JobProducts";
+import { useJobAccess, useJobEditions } from "@/hooks/useJobs";
 import { CartPanel } from "@/components/marketplace/CartPanel";
 import { ARTICLE_LIMITS, euro } from "@/lib/marketplace";
 import { useSiteLang } from "@/lib/siteLang";
@@ -41,6 +43,9 @@ export default function MarketplacePage() {
   const paid = params.get("checkout") === "done";
   const lang = useSiteLang();
   const t = MP_TEXT[lang];
+  // The Jobs category appears with the first public launch; invited employers and admins see it earlier.
+  const { access: jobAccess } = useJobAccess(), jobEditions = useJobEditions().data;
+  const showJobs = jobAccess.admin || jobAccess.employers.length > 0 || Object.values(jobEditions ?? {}).some((e) => e.public_enabled);
 
   const packages = useQuery({ queryKey: ["mp-packages"], queryFn: async () => (await supabase.from("mp_article_packages").select("*").eq("active", true).order("sort_order")).data ?? [] });
   const placements = useQuery({ queryKey: ["mp-placements"], queryFn: async () => ((await supabase.from("mp_banner_placements").select("*").eq("active", true).order("sort_order")).data ?? []) as unknown as Placement[] });
@@ -101,6 +106,7 @@ export default function MarketplacePage() {
             <TabsTrigger value="press-release">{t.tabPr}</TabsTrigger>
             <TabsTrigger value="articles">{t.tabArticles}</TabsTrigger>
             <TabsTrigger value="banners">{t.tabBanners}</TabsTrigger>
+            {showJobs && <TabsTrigger value="jobs">{lang === "el" ? "Θέσεις εργασίας" : "Jobs"}</TabsTrigger>}
             <TabsTrigger value="dashboard">{t.tabDashboard}</TabsTrigger>
           </TabsList>
           <TabsContent value="press-release">
@@ -152,6 +158,7 @@ export default function MarketplacePage() {
           <TabsContent value="banners">
             {placements.data && <BannerBooking placements={placements.data} deadlineDays={settings.data?.creative_deadline_business_days ?? 5} onCheckout={add} />}
           </TabsContent>
+          {showJobs && <TabsContent value="jobs"><JobProducts onAdd={add} /></TabsContent>}
           <TabsContent value="dashboard">
             {user ? (
               <Dashboard userId={user.id} categories={settings.data?.categories ?? []} placements={placements.data ?? []} />

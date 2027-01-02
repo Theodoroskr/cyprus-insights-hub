@@ -27,6 +27,7 @@ import { useSectionStories } from "@/hooks/useSectionStories";
 import { useMostRead } from "@/components/broadsheet/BroadsheetExtras";
 import { CpiHomeCard } from "@/components/home/CpiHomeCard";
 import { BusinessBlogPreview } from "@/components/home/BusinessBlogPreview";
+import { LatestJobs } from "@/components/jobs/LatestJobs";
 import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 
 const HUB_KEYS = [{ id: "/fintech", vertical: "fintech" }, { id: "/sme", vertical: "sme" }, { id: "/compliance", vertical: "compliance" }];
@@ -107,7 +108,8 @@ const Index = () => {
   // Stories the newspaper and Most Read already show; Sections and The Hubs skip them.
   const [paperIds, setPaperIds] = useState<string[]>([]);
   const { data: mostRead = [] } = useMostRead();
-  const home = CY_HOME_SEO[useSiteLang()];
+  const lang = useSiteLang();
+  const home = CY_HOME_SEO[lang];
   const exclude = [...paperIds, ...mostRead.slice(0, 15).map((m: any) => m.article_id)];
   // Same query as The Hubs (cached), so Business Index also skips the Sections and Hubs headlines.
   const { data: lower } = useSectionStories([...SECTION_KEYS, ...HUB_KEYS], 2, exclude);
@@ -178,6 +180,8 @@ const Index = () => {
         <LeaderboardAdSlot slotId="homepage-mid" />
 
         
+        <LatestJobs edition="cy" lang={lang} />
+
         {/* FinTech · EU Funding · Compliance — 3-column row */}
         <HubTripleRow exclude={exclude} />
 

@@ -38,13 +38,16 @@ async function syncReversal(chargeId: string, env: StripeEnv) {
     const { error } = await sb().rpc("mp_fulfill_order", { p_order: id });
     if (error) throw error;
   }
-  const { error } = await sb().rpc("mp_sync_credit_reversal", {
+  const totals = {
     p_orders: ids,
     p_charged: charge.amount_captured || charge.amount,
     p_refunded: charge.amount_refunded,
     p_disputed: disputes.data.some((d) => disputeHoldsMoney(d.status)),
-  });
-  if (error) throw error;
+  };
+  for (const fn of ["mp_sync_credit_reversal", "job_sync_credit_reversal"]) {
+    const { error } = await sb().rpc(fn, totals);
+    if (error) throw error;
+  }
 }
 
 async function handle(req: Request, env: StripeEnv) {

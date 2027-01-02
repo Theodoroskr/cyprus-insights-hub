@@ -58,6 +58,8 @@ export function grHostToAppPath(path: string): string {
   const p = (path || "/").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
   if (p === "/") return GR_PREFIX;
   if (/^\/org\/[^/]+$/.test(p)) return `${GR_PREFIX}${p}`;
+  // Employer and preview screens stay on the main site.
+  if (/^\/jobs(\/(?!(employer|preview)$)[^/]+)?$/.test(p)) return `${GR_PREFIX}${p}`;
   const one = /^\/([^/]+)$/.exec(p);
   if (one && (GR_SECTIONS.some((s) => s.slug === one[1]) || GR_PAGES.some((s) => s.slug === one[1]))) return `${GR_PREFIX}${p}`;
   return p;

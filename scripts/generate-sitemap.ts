@@ -20,6 +20,8 @@ import {
   type SitemapEntry,
 } from "../src/lib/sitemap";
 import { indexableCompanies } from "./indexableCompanies";
+import { publicJobs } from "./publicJobs";
+import { jobsAppPath } from "../src/lib/jobs";
 import { articlePath } from "../src/lib/articleUrl";
 
 function readEnv(): Record<string, string> {
@@ -103,6 +105,12 @@ async function main() {
     ...resources.map((r) => ({ path: `/resources/${encodeURIComponent(r.slug)}`, changefreq: "monthly" as const, priority: "0.6" })),
   ];
 
+  // Vacancies anyone can read: launched countries only, never closed, expired or test ones.
+  const jobEntries: SitemapEntry[] = (await Promise.all((await publicJobs(API_URL, API_KEY)).map(async ({ edition, jobs }) => [
+    { path: jobsAppPath(edition), changefreq: "daily" as const, priority: "0.8" },
+    ...jobs.map((j) => ({ path: jobsAppPath(edition, j.slug), lastmod: dateOnly(j.published_at), changefreq: "weekly" as const, priority: "0.7" })),
+  ]))).flat();
+
   const articleEntries: SitemapEntry[] = [
     ...stories
       .filter((s) => s.slug)
@@ -153,6 +161,7 @@ async function main() {
   };
 
   write("static.xml", buildUrlset(staticEntries));
+  if (jobEntries.length) write("jobs.xml", buildUrlset(jobEntries));
   write("articles.xml", buildUrlset(articleEntries));
   companyChunks.forEach((slugs, i) =>
     write(

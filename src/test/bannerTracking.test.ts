@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { bannerVisitor, trackBanner } from "@/lib/bannerTracking";
-import { clientAddress, visitorHash } from "../../supabase/functions/banner-track/visitor";
+import { clientAddress, visitorHash } from "../../supabase/functions/_shared/visitor";
 
 afterEach(() => vi.unstubAllGlobals());
 describe("banner visitor counting", () => {

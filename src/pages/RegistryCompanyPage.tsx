@@ -1,3 +1,4 @@
+import { CompanyJobs } from "@/components/jobs/LatestJobs";
 import { companySeoText } from "@/lib/pageHeads";
 import { canonicalCompanySlug, companyStructuredData } from "../../supabase/functions/_shared/companySeo";
 import { NoIndex } from "@/components/NoIndex";
@@ -218,6 +219,8 @@ export default function RegistryCompanyPage() {
               </div>
             </div>
           </div>
+
+          {company?.id && <CompanyJobs companyId={company.id} />}
 
           {/* Official certificates & reports */}
           <OfficialDocumentsCard company={company} />

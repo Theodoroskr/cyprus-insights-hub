@@ -1,0 +1,174 @@
+import { CY_HOST, SITE_HOST, grHref, onGrHost } from "@/lib/edition";
+
+/** BusinessHub Jobs: wording and rules shared by the public, employer and editor screens. The database enforces every rule here. */
+export type JobEdition = "cy" | "gr";
+export type Lang = "en" | "el";
+export const JOB_EDITIONS: JobEdition[] = ["cy", "gr"];
+export const JOBS_PAGE_SIZE = 20;
+/** Cyprus and Greece share the same clock. */
+export const JOB_TZ: Record<JobEdition, string> = { cy: "Europe/Nicosia", gr: "Europe/Athens" };
+
+export interface JobCardData {
+  slug: string; edition: JobEdition; title: string; language: Lang; company: string; company_slug: string | null; logo_path: string | null;
+  category: string; location: string; location_other: string | null; work_arrangement: string; remote_eligibility: string | null;
+  employment_type: string; experience_level: string; salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null;
+  published_at: string | null; deadline: string | null; featured: boolean; is_test: boolean;
+}
+export interface JobDetail extends JobCardData {
+  status: string; description: string; responsibilities: string; requirements: string; benefits: string | null;
+  expires_at: string | null; company_website: string | null; apply_host: string | null; public: boolean;
+}
+export interface JobSearchResult { total: number; plain_total: number; featured: JobCardData[]; jobs: JobCardData[] }
+
+type L = Record<Lang, string>;
+const l = (en: string, el: string): L => ({ en, el });
+
+export const EDITION_NAME: Record<JobEdition, L> = { cy: l("Cyprus", "Κύπρος"), gr: l("Greece", "Ελλάδα") };
+export const HEADLINE: Record<JobEdition, L> = { cy: l("Jobs in Cyprus", "Θέσεις εργασίας στην Κύπρο"), gr: l("Jobs in Greece", "Θέσεις εργασίας στην Ελλάδα") };
+export const ARRANGEMENTS: Record<string, L> = { onsite: l("On-site", "Με φυσική παρουσία"), hybrid: l("Hybrid", "Υβριδική"), remote: l("Remote", "Εξ αποστάσεως") };
+export const TYPES: Record<string, L> = {
+  full_time: l("Full-time", "Πλήρης απασχόληση"), part_time: l("Part-time", "Μερική απασχόληση"), contract: l("Contract", "Σύμβαση έργου"),
+  temporary: l("Temporary", "Προσωρινή"), internship: l("Internship", "Πρακτική άσκηση"),
+};
+export const LEVELS: Record<string, L> = { entry: l("Entry level", "Αρχικό επίπεδο"), mid: l("Mid level", "Μεσαίο επίπεδο"), senior: l("Senior", "Ανώτερο επίπεδο"), lead: l("Lead / management", "Διοικητική θέση") };
+export const PERIODS: Record<string, L> = { hour: l("per hour", "ανά ώρα"), day: l("per day", "ανά ημέρα"), month: l("per month", "ανά μήνα"), year: l("per year", "ανά έτος") };
+export const LANGUAGES: Record<Lang, L> = { en: l("English", "Αγγλικά"), el: l("Greek", "Ελληνικά") };
+export const STATUS: Record<string, L> = {
+  draft: l("Draft", "Πρόχειρο"), pending_review: l("Pending review", "Σε έλεγχο"), changes_requested: l("Changes requested", "Ζητήθηκαν αλλαγές"), approved: l("Approved", "Εγκρίθηκε"),
+  published: l("Published", "Δημοσιευμένη"), closed: l("Closed", "Έκλεισε"), expired: l("Expired", "Έληξε"), rejected: l("Rejected", "Απορρίφθηκε"),
+};
+
+/** What happens next and who acts, in words for both the employer and the editor. */
+export function nextStep(status: string, revision: string | null | undefined, lang: Lang): string {
+  const key = status === "published" && revision ? `edit_${revision}` : status;
+  const t: Record<string, L> = {
+    draft: l("Employer: finish the details and submit.", "Εργοδότης: συμπληρώστε τα στοιχεία και υποβάλετε."),
+    pending_review: l("BusinessHub: an editor is reviewing it.", "BusinessHub: ελέγχεται από τη σύνταξη."),
+    changes_requested: l("Employer: make the requested changes and resubmit.", "Εργοδότης: κάντε τις αλλαγές που ζητήθηκαν και υποβάλετε ξανά."),
+    approved: l("BusinessHub: approved, waiting to be published.", "BusinessHub: εγκρίθηκε, αναμένεται η δημοσίευση."),
+    published: l("Live. No action needed.", "Δημοσιευμένη. Δεν απαιτείται ενέργεια."),
+    edit_draft: l("Live. Employer: submit your edit for review.", "Δημοσιευμένη. Εργοδότης: υποβάλετε την αλλαγή για έλεγχο."),
+    edit_pending_review: l("Live with the approved text. BusinessHub: an editor is reviewing the edit.", "Δημοσιευμένη με το εγκεκριμένο κείμενο. BusinessHub: η αλλαγή ελέγχεται."),
+    edit_changes_requested: l("Live with the approved text. Employer: correct the edit and resubmit.", "Δημοσιευμένη με το εγκεκριμένο κείμενο. Εργοδότης: διορθώστε την αλλαγή και υποβάλετε ξανά."),
+    closed: l("Closed. Copy it to advertise again.", "Έκλεισε. Αντιγράψτε την για νέα δημοσίευση."),
+    expired: l("Expired. Copy it to advertise again.", "Έληξε. Αντιγράψτε την για νέα δημοσίευση."),
+    rejected: l("Not accepted. The listing credit was returned.", "Δεν έγινε δεκτή. Η πίστωση επιστράφηκε."),
+  };
+  return t[key]?.[lang] ?? "";
+}
+
+/** A live vacancy whose end has passed counts as expired even before the daily job records it. */
+export const jobState = (j: { status: string; expires_at: string | null }, now = new Date()) =>
+  j.status === "published" && j.expires_at && new Date(j.expires_at) <= now ? "expired" : j.status;
+
+// ---------- addresses ----------
+const appPath = (e: JobEdition, slug?: string) => `${e === "gr" ? "/greece/jobs" : "/jobs"}${slug ? `/${slug}` : ""}`;
+export const jobsAppPath = appPath;
+/** Link as written on the current host. */
+export function jobsHref(e: JobEdition, slug?: string, gr: boolean = onGrHost()): string {
+  const p = appPath(e, slug);
+  return e === "gr" ? grHref(p, gr) : gr ? `${CY_HOST}${p}` : p;
+}
+export const jobPublicUrl = (e: JobEdition, slug: string) => `${SITE_HOST}${appPath(e, slug)}`;
+
+// ---------- form ----------
+export const JOB_FIELDS = ["language", "title", "category", "location", "location_other", "work_arrangement", "remote_eligibility", "employment_type", "experience_level", "description", "responsibilities",
+  "requirements", "benefits", "apply_url", "salary_min", "salary_max", "salary_currency", "salary_period", "deadline", "logo_path"] as const;
+export type JobField = (typeof JOB_FIELDS)[number];
+export type JobForm = Record<JobField, string>;
+export const emptyJob = (language: Lang): JobForm => ({ ...(Object.fromEntries(JOB_FIELDS.map((k) => [k, ""])) as JobForm), language, salary_currency: "EUR", salary_period: "month" });
+export const toForm = (row: Record<string, unknown>): JobForm => {
+  const f = Object.fromEntries(JOB_FIELDS.map((k) => [k, row[k] == null ? "" : String(row[k])])) as JobForm;
+  return { ...f, salary_currency: f.salary_currency || "EUR", salary_period: f.salary_period || "month" };
+};
+
+const HTTPS = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}(:443)?([/?#][^\s<>"]*)?$/i;
+export const todayIn = (e: JobEdition, now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: JOB_TZ[e] });
+
+/** Mirrors job_problems() in the database: the details that still stop a vacancy from being submitted. */
+export function jobProblems(e: JobEdition, f: JobForm, contact: string, now = new Date()): string[] {
+  const r: string[] = [], len = (s: string) => s.trim().length, out = (s: string, a: number, b: number) => len(s) < a || len(s) > b;
+  if (out(f.title, 3, 120)) r.push("title");
+  if (!f.category) r.push("category");
+  if (!f.location || (f.location === "other" && out(f.location_other, 2, 80))) r.push("location");
+  if (!ARRANGEMENTS[f.work_arrangement]) r.push("work_arrangement");
+  if (f.work_arrangement === "remote" && out(f.remote_eligibility, 2, 160)) r.push("remote_eligibility");
+  if (!TYPES[f.employment_type]) r.push("employment_type");
+  if (!LEVELS[f.experience_level]) r.push("experience_level");
+  if (out(f.description, 50, 8000)) r.push("description");
+  if (out(f.responsibilities, 10, 6000)) r.push("responsibilities");
+  if (out(f.requirements, 10, 6000)) r.push("requirements");
+  if (len(f.benefits) > 4000) r.push("benefits");
+  if (!HTTPS.test(f.apply_url.trim()) || len(f.apply_url) > 1000) r.push("apply_url");
+  const lo = f.salary_min === "" ? null : Number(f.salary_min), hi = f.salary_max === "" ? null : Number(f.salary_max);
+  if ([lo, hi].some((n) => n !== null && !(n >= 0)) || (lo !== null && hi !== null && lo > hi)) r.push("salary");
+  if (f.deadline) {
+    const today = todayIn(e, now), max = new Date(`${today}T12:00:00Z`); max.setUTCDate(max.getUTCDate() + 366);
+    if (f.deadline < today || f.deadline > max.toISOString().slice(0, 10)) r.push("deadline");
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact.trim())) r.push("contact");
+  return r;
+}
+
+export const PROBLEM: Record<string, L> = {
+  title: l("Enter a job title (3–120 characters).", "Συμπληρώστε τίτλο θέσης (3–120 χαρακτήρες)."), language: l("Choose the listing language.", "Επιλέξτε γλώσσα αγγελίας."),
+  category: l("Choose a category.", "Επιλέξτε κατηγορία."), location: l("Choose a location, or name it under “Other location”.", "Επιλέξτε τοποθεσία ή γράψτε την στην «Άλλη τοποθεσία»."),
+  work_arrangement: l("Choose the work arrangement.", "Επιλέξτε τρόπο εργασίας."), remote_eligibility: l("Say where remote candidates can be based.", "Αναφέρετε πού μπορούν να βρίσκονται οι υποψήφιοι."),
+  employment_type: l("Choose the employment type.", "Επιλέξτε τύπο απασχόλησης."), experience_level: l("Choose the experience level.", "Επιλέξτε επίπεδο εμπειρίας."),
+  description: l("Describe the job in at least 50 characters.", "Περιγράψτε τη θέση με τουλάχιστον 50 χαρακτήρες."), responsibilities: l("Add the main responsibilities.", "Προσθέστε τις βασικές αρμοδιότητες."),
+  requirements: l("Add the requirements.", "Προσθέστε τα απαιτούμενα προσόντα."), benefits: l("Shorten the benefits.", "Συντομεύστε τις παροχές."),
+  apply_url: l("Enter the full application address, starting with https://", "Συμπληρώστε την πλήρη διεύθυνση αίτησης, που αρχίζει με https://"),
+  salary: l("Check the salary range: the minimum cannot be above the maximum.", "Ελέγξτε το εύρος μισθού: το ελάχιστο δεν μπορεί να υπερβαίνει το μέγιστο."),
+  deadline: l("Choose a deadline from today up to one year ahead.", "Επιλέξτε προθεσμία από σήμερα έως ένα έτος."), logo: l("Upload the logo again.", "Ανεβάστε ξανά το λογότυπο."),
+  contact: l("Enter a private contact email.", "Συμπληρώστε ιδιωτικό email επικοινωνίας."),
+};
+
+/** Words for an error raised by the database. */
+export function jobError(message: string, lang: Lang): string {
+  const m = /PROBLEMS:([a-z_,]+)/.exec(message);
+  if (m) return m[1].split(",").map((k) => PROBLEM[k]?.[lang] ?? k).join(" ");
+  if (/NO_CREDIT/.test(message)) return lang === "el" ? "Δεν υπάρχει διαθέσιμη πίστωση αγγελίας για αυτή τη χώρα. Ζητήστε δοκιμαστική αγγελία από το info@businesshub.cy." : "No listing credit is available for this country. Ask info@businesshub.cy for a pilot listing.";
+  return message;
+}
+
+// ---------- display ----------
+export const jobDate = (iso: string | null, e: JobEdition, lang: Lang) =>
+  iso ? new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: JOB_TZ[e] }) : "";
+
+export function salaryText(j: Pick<JobCardData, "salary_min" | "salary_max" | "salary_currency" | "salary_period">, lang: Lang): string | null {
+  if (j.salary_min == null && j.salary_max == null) return null;
+  const n = (v: number) => new Intl.NumberFormat(lang === "el" ? "el-GR" : "en-GB", { style: "currency", currency: j.salary_currency ?? "EUR", maximumFractionDigits: v % 1 ? 2 : 0 }).format(v);
+  const range = j.salary_min != null && j.salary_max != null ? (Number(j.salary_min) === Number(j.salary_max) ? n(Number(j.salary_min)) : `${n(Number(j.salary_min))} – ${n(Number(j.salary_max))}`)
+    : j.salary_min != null ? `${lang === "el" ? "Από" : "From"} ${n(Number(j.salary_min))}` : `${lang === "el" ? "Έως" : "Up to"} ${n(Number(j.salary_max))}`;
+  return `${range} ${PERIODS[j.salary_period ?? "month"]?.[lang] ?? ""}`.trim();
+}
+
+/** Copy-ready weekly brief: live vacancies of one country first published in the last seven days. */
+export function weeklyBrief(edition: JobEdition, jobs: { slug: string; edition: string; title: string; company: string; place: string; status: string; published_at: string | null; expires_at: string | null }[], now = new Date()): string {
+  const from = new Date(now.getTime() - 7 * 86_400_000);
+  const rows = jobs.filter((j) => j.edition === edition && jobState(j, now) === "published" && j.published_at && new Date(j.published_at) >= from && new Date(j.published_at) <= now)
+    .sort((a, b) => (b.published_at! > a.published_at! ? 1 : -1));
+  const title = edition === "gr" ? "Θέσεις εργασίας στην Ελλάδα" : "Cyprus Jobs Brief";
+  const date = now.toLocaleDateString(edition === "gr" ? "el-GR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: JOB_TZ[edition] });
+  const body = rows.length ? rows.map((j, i) => `${i + 1}. ${j.title}\n${j.company} · ${j.place}\n${jobPublicUrl(edition, j.slug)}`).join("\n\n")
+    : edition === "gr" ? "Δεν δημοσιεύθηκαν νέες θέσεις τις τελευταίες επτά ημέρες." : "No new vacancies in the last seven days.";
+  return `${title}\n${date}\n\n${body}`;
+}
+
+/** Google's JobPosting data for a live, public vacancy; only details the employer supplied. */
+export function jobPostingJsonLd(j: JobDetail, place: string, logo: string | null): Record<string, unknown> | undefined {
+  if (!j.public || j.status !== "published") return undefined;
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = [j.description, j.responsibilities, j.requirements, j.benefits].filter(Boolean).map((t) => t!.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")).join("");
+  const type: Record<string, string> = { full_time: "FULL_TIME", part_time: "PART_TIME", contract: "CONTRACTOR", temporary: "TEMPORARY", internship: "INTERN" };
+  const unit: Record<string, string> = { hour: "HOUR", day: "DAY", month: "MONTH", year: "YEAR" };
+  return {
+    "@context": "https://schema.org", "@type": "JobPosting", title: j.title, description: html, datePosted: j.published_at, validThrough: j.expires_at, employmentType: type[j.employment_type], directApply: false,
+    hiringOrganization: { "@type": "Organization", name: j.company, ...(j.company_website ? { sameAs: j.company_website } : {}), ...(logo ? { logo } : {}) },
+    ...(j.work_arrangement === "remote"
+      ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "AdministrativeArea", name: j.remote_eligibility } }
+      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: place, addressCountry: j.edition.toUpperCase() } } }),
+    ...(j.salary_min != null || j.salary_max != null ? { baseSalary: { "@type": "MonetaryAmount", currency: j.salary_currency, value: { "@type": "QuantitativeValue", unitText: unit[j.salary_period ?? "month"],
+      ...(j.salary_min != null ? { minValue: Number(j.salary_min) } : {}), ...(j.salary_max != null ? { maxValue: Number(j.salary_max) } : {}) } } } : {}),
+  };
+}

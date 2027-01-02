@@ -61,6 +61,7 @@ export function useSiteLang(): SiteLang {
 
 const EL: Record<string, string> = {
   ...HOMEPAGE_GREEK,
+  "Jobs": "Θέσεις εργασίας", "Jobs in Greece": "Θέσεις εργασίας στην Ελλάδα",
   "All news": "Όλες οι ειδήσεις", "Directory": "Κατάλογος", "Business Directory": "Επιχειρηματικός κατάλογος",
   "Tourism: Nicosia City & Countryside": "Τουρισμός: Λευκωσία & ύπαιθρος", "Nicosia City & Countryside": "Λευκωσία & ύπαιθρος",
   "Conference Venues": "Χώροι συνεδρίων", "Funding": "Χρηματοδότηση", "Economy": "Οικονομία", "Trade": "Εμπόριο",

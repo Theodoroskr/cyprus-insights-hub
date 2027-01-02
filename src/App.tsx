@@ -20,6 +20,10 @@ import { hostRedirect, onGrHost, onIntlHost } from "./lib/edition";
 
 // Lazy-loaded route components
 import Index from "./pages/Index";
+const JobsPage = lazy(() => import("./pages/jobs/JobsPage"));
+const JobPage = lazy(() => import("./pages/jobs/JobPage"));
+const JobPreviewPage = lazy(() => import("./pages/jobs/JobPreviewPage"));
+const EmployerJobsPage = lazy(() => import("./pages/jobs/EmployerJobsPage"));
 const GreecePage = lazy(() => import("./pages/greece/GreecePage"));
 const CompareGreeceCyprusPage = lazy(() => import("./pages/CompareGreeceCyprusPage"));
 const ON_GR_HOST = onGrHost();
@@ -171,6 +175,8 @@ const App = () => (
                     <Route path="/" element={<GreecePage />} />
                     <Route path="/compare/greece-cyprus" element={<CompareGreeceCyprusPage />} />
                     <Route path="/org/:slug" element={<GreecePage />} />
+                    <Route path="/jobs" element={<JobsPage key="gr" edition="gr" />} />
+                    <Route path="/jobs/:slug" element={<JobPage edition="gr" />} />
                     <Route path="/:section" element={<GreecePage />} />
                     <Route path="/article/:id" element={<ArticlePage />} />
                     <Route path="/article/:id/:slug" element={<ArticlePage />} />
@@ -270,6 +276,12 @@ const App = () => (
                   <Route path="/whoiswho/:slug" element={<WhoIsWhoRoute><WhoIsWhoProfilePage /></WhoIsWhoRoute>} />
                   <Route path="/greece" element={<GreecePage />} />
                   <Route path="/compare/greece-cyprus" element={<CompareGreeceCyprusPage />} />
+                  <Route path="/jobs" element={<JobsPage key="cy" edition="cy" />} />
+                  <Route path="/jobs/employer" element={<EmployerJobsPage />} />
+                  <Route path="/jobs/preview/:id" element={<JobPreviewPage />} />
+                  <Route path="/jobs/:slug" element={<JobPage edition="cy" />} />
+                  <Route path="/greece/jobs" element={<JobsPage key="gr" edition="gr" />} />
+                  <Route path="/greece/jobs/:slug" element={<JobPage edition="gr" />} />
                   <Route path="/greece/org/:slug" element={<GreecePage />} />
                   <Route path="/greece/:section" element={<GreecePage />} />
                   <Route path="/news" element={<NewsListPage />} />

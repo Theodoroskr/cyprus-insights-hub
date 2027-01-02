@@ -18,6 +18,8 @@ import { editionMenuSection, editionNav, visibleMenuSections } from "@/config/si
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useJobEditions } from "@/hooks/useJobs";
+import { jobsHref } from "@/lib/jobs";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { LoginModal } from "@/components/auth/LoginModal";
@@ -76,8 +78,11 @@ export function TopNavigation({ onSearch, lang: langProp, hideBrand }: TopNaviga
   // Each edition shows its own top links; the Menu drawer lists that edition's links first.
   const tl = <T extends { label: string; children?: { label: string; href: string }[] }>(i: T): T => ({ ...i, label: t(i.label), ...(i.children ? { children: i.children.map((c) => ({ ...c, label: t(c.label) })) } : {}) });
   const visibleNav = editionNav(edition, lang, host).map(tl);
+  // Jobs joins the menu country by country, once an admin launches it.
+  const jobEditions = useJobEditions().data;
+  const jobLinks = [...(jobEditions?.cy?.public_enabled ? [{ label: "Jobs", href: jobsHref("cy") }] : []), ...(jobEditions?.gr?.public_enabled ? [{ label: "Jobs in Greece", href: jobsHref("gr") }] : [])];
   const ownSection = editionMenuSection(edition, lang, host);
-  const menuSections = [...(ownSection ? [ownSection] : []), ...visibleMenuSections(WHOISWHO_PUBLIC)].map((sec) => ({ title: t(sec.title), links: sec.links.map(tl) }));
+  const menuSections = [...(ownSection ? [ownSection] : []), ...(jobLinks.length ? [{ title: "Jobs", links: jobLinks }] : []), ...visibleMenuSections(WHOISWHO_PUBLIC)].map((sec) => ({ title: t(sec.title), links: sec.links.map(tl) }));
   const home = edition === "intl" ? intlHome(host) : edition === "gr" ? { href: grHome(), external: false } : cyprusHome(host);
 
   /** A link is current when its page is open; shortcuts to a block of one page (#…) and other domains never are. */

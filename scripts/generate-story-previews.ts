@@ -4,7 +4,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { resolve } from "path";
 import { articlePath, legacyHeadlineSlug } from "../src/lib/articleUrl";
-import { buildStoryHtml, type PreviewStory } from "../src/lib/storyPreview";
+import { SITE_HOST } from "../src/lib/edition";
+import { EDITION_NAME, jobPublicUrl, jobsAppPath } from "../src/lib/jobs";
+import { publicJobs } from "./publicJobs";
+import { buildPreviewHtml, buildStoryHtml, plainText, type PreviewStory } from "../src/lib/storyPreview";
 
 function readEnv(): Record<string, string> {
   const env: Record<string, string> = {};
@@ -47,6 +50,16 @@ async function main() {
     const prior = old ? resolve(dir, old) : dir;
     if (prior !== dir && prior !== full) { mkdirSync(prior, { recursive: true }); writeFileSync(resolve(prior, "index.html"), html); }
   }
+  let jobCount = 0;
+  for (const { edition, jobs } of await publicJobs(url, key)) for (const j of jobs) {
+    const dir = resolve("dist" + jobsAppPath(edition, j.slug));
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resolve(dir, "index.html"), buildPreviewHtml(template, { title: `${plainText(j.title, 110)} | ${j.company} | BusinessHub.cy`,
+      description: j.language === "el" ? `Θέση εργασίας: ${j.title}, ${j.company}, ${EDITION_NAME[edition].el}.` : `Job vacancy: ${j.title} at ${j.company}, ${EDITION_NAME[edition].en}.`,
+      image: `${SITE_HOST}/images/og-businesshub.png`, url: jobPublicUrl(edition, j.slug), type: "website" }));
+    jobCount++;
+  }
+  console.log(`job previews: wrote ${jobCount} pages`);
   console.log(`story previews: wrote ${stories.length} pages`);
 }
 

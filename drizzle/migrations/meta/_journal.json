@@ -722,6 +722,20 @@
       "when": 1798893142170,
       "tag": "0102_hide_held_records_and_guard_one_time_steps",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1798893958876,
+      "tag": "0103_businesshub_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1798893993885,
+      "tag": "0104_jobs_logo_rules_and_indexes",
+      "breakpoints": true
     }
   ]
 }

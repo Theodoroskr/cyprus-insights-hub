@@ -22,6 +22,7 @@ import { isInternationalStory } from "@/lib/storyOrigin";
 import { listImage } from "@/lib/fallbackImage";
 import { Helmet } from "react-helmet-async";
 import { BroadsheetEdition, EL_LABELS, type BroadsheetSection } from "@/pages/BroadsheetPage";
+import { LatestJobs } from "@/components/jobs/LatestJobs";
 import { EditorsNote } from "@/components/broadsheet/EditorsNote";
 import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -238,6 +239,7 @@ function Home({ lang }: { lang: Lang }) {
         labels={lang === "el" ? EL_LABELS : undefined} href={(a) => grLangHref(articlePath(a.id, a.title), lang)}
         topBanner={<AdSlot size="wide-banner" slotId="greece-top" label={adLabel(lang)} />} />
     </div>
+    <LatestJobs edition="gr" lang={lang} />
     <CpiGreeceCard lang={lang} />
     <div className="mt-10"><AdSlot size="leaderboard" slotId="greece-mid" label={adLabel(lang)} /></div>
     {shown.length > 0 && <div className="grid md:grid-cols-2 gap-x-8 gap-y-10 mt-10">

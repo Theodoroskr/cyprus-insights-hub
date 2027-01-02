@@ -21,7 +21,9 @@ const BannerItem = z.object({
   slots: z.record(z.string().regex(/^[a-z0-9-]+$/)),
   month: z.string().regex(/^\d{4}-\d{2}-01$/),
 });
-const Item = z.discriminatedUnion("kind", [CreditItem, BannerItem]);
+const JobsItem = z.object({ kind: z.literal("jobs"), employerId: z.string().uuid(), edition: z.enum(["cy", "gr"]), product: z.enum(["standard", "featured", "pack5"]) });
+const JOB_PRODUCT = { standard: "Job listing, 30 days", featured: "Featured job listing, 30 days", pack5: "Five job listings, 30 days each" } as const;
+const Item = z.discriminatedUnion("kind", [CreditItem, BannerItem, JobsItem]);
 type Item = z.infer<typeof Item>;
 const Body = z.object({
   environment: z.enum(["sandbox", "live"]),
@@ -76,12 +78,24 @@ Deno.serve(async (req) => {
   };
 
   try {
-    const prepared: { item: Item; kind: "credits" | "banner"; priceId: string; description: string; amount: number }[] = [];
+    const prepared: { item: Item; kind: "credits" | "banner" | "jobs"; priceId: string; description: string; amount: number; quantity?: number }[] = [];
     for (const item of b.items) {
       if (item.kind === "credits") {
         const { data: pk } = await admin.from("mp_article_packages").select("*").eq("price_id", item.priceId).eq("active", true).maybeSingle();
         if (!pk) return json({ error: "Unknown package" }, 400);
         prepared.push({ item, kind: "credits", priceId: pk.price_id, description: `Sponsored articles: ${pk.name}`, amount: pk.price_cents });
+      } else if (item.kind === "jobs") {
+        // Jobs prices are set by an admin; a product without one, or off sale, cannot be bought.
+        const [{ data: product }, { data: member }] = await Promise.all([
+          admin.from("job_products").select("*").eq("edition", item.edition).eq("kind", item.product).eq("active", true).not("price_cents", "is", null).maybeSingle(),
+          admin.from("job_employer_users").select("employer_id, job_employers(name, is_test)").eq("employer_id", item.employerId).eq("user_id", user.id).maybeSingle(),
+        ]);
+        if (!product) return json({ error: "This job listing is not on sale" }, 400);
+        const employer = member?.job_employers as unknown as { name: string; is_test: boolean } | null;
+        if (!employer) return json({ error: "Choose your own company" }, 403);
+        // Test cards may only credit test employers, and real money only real ones.
+        if (employer.is_test !== (env === "sandbox")) return json({ error: env === "sandbox" ? "Preview payments work for test employers only" : "Test employers cannot buy listings" }, 400);
+        prepared.push({ item, kind: "jobs", priceId: `jobs_${item.edition}_${item.product}`, description: `${JOB_PRODUCT[item.product]} · ${item.edition === "cy" ? "Cyprus" : "Greece"} · ${employer.name}`, amount: product.price_cents, quantity: product.quantity });
       } else {
         const { data: pl } = await admin.from("mp_banner_placements").select("*").eq("id", item.placementId).eq("active", true).maybeSingle();
         if (!pl) return json({ error: "Unknown placement" }, 400);
@@ -97,11 +111,22 @@ Deno.serve(async (req) => {
     }
 
     const stripe = createStripeClient(env);
-    const prices = await stripe.prices.list({ lookup_keys: prepared.map((p) => p.priceId), limit: 100 });
+    const prices = await stripe.prices.list({ lookup_keys: ["sponsored_article_1_once", ...prepared.filter((p) => p.kind !== "jobs").map((p) => p.priceId)], limit: 100 });
     const customerId = await resolveOrCreateCustomer(stripe, { email: user.email ?? undefined, userId: user.id });
     const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
     const productNames: string[] = [];
     for (const p of prepared) {
+      if (p.item.kind === "jobs") {
+        // Same tax treatment as the site's other advertising products.
+        const base = prices.data.find((x) => x.lookup_key === "sponsored_article_1_once");
+        if (!base) return json({ error: "Price not found" }, 400);
+        const reference = await stripe.products.retrieve(typeof base.product === "string" ? base.product : base.product.id);
+        const taxCode = typeof reference.tax_code === "string" ? reference.tax_code : reference.tax_code?.id;
+        const name = JOB_PRODUCT[p.item.product];
+        productNames.push(name);
+        lineItems.push({ quantity: 1, price_data: { currency: "eur", unit_amount: p.amount, ...(base.tax_behavior && base.tax_behavior !== "unspecified" ? { tax_behavior: base.tax_behavior } : {}), product_data: { name, ...(taxCode ? { tax_code: taxCode } : {}) } } });
+        continue;
+      }
       const price = prices.data.find((x) => x.lookup_key === p.priceId);
       if (!price) return json({ error: "Price not found" }, 400);
       const productId = typeof price.product === "string" ? price.product : price.product.id;
@@ -119,6 +144,7 @@ Deno.serve(async (req) => {
         amount_cents: p.amount,
         environment: env,
         checkout_group_id: groupId,
+        ...(p.item.kind === "jobs" ? { job_employer_id: p.item.employerId, job_edition: p.item.edition, job_kind: p.item.product, job_quantity: p.quantity } : {}),
       }).select("id").single();
       if (oe || !order) return abort("Could not create order", 500);
       orderIds.push(order.id);

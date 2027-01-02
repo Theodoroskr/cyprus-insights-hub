@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.25.76";
-import { clientAddress, visitorHash } from "./visitor.ts";
+import { clientAddress, visitorHash } from "../_shared/visitor.ts";
 
 const bannerEventSchema = z.object({
   id: z.string().uuid(), kind: z.enum(["impression", "click"]),

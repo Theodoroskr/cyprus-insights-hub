@@ -20,6 +20,7 @@ import { earlyStory, clearEarlyStory } from "@/lib/earlyStory";
 import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 import { articlePath } from "@/lib/articleUrl";
 import { articleShareHref } from "@/lib/socialShare";
+import { ArticleJobs } from "@/components/jobs/LatestJobs";
 import { RelatedFunding } from "@/components/funding/RelatedFunding";
 import { StoryBriefingSignup } from "@/components/StoryBriefingSignup";
 import { useQuery } from "@tanstack/react-query";
@@ -518,6 +519,7 @@ export default function ArticlePage() {
           </div>
 
           {id && <RelatedFunding articleId={id} />}
+          {id && <ArticleJobs articleId={id} lang={lang} />}
 
           {/* Related articles */}
           {related.length > 4 && (
