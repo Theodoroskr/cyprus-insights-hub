@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { JobEditor } from "@/components/jobs/JobEditor";
 import { useJobEditions, useJobLists } from "@/hooks/useJobs";
-import { flushJobEmails, sendJobInvite } from "@/lib/jobActions";
+import { flushJobEmails, giveEmployerAccess, sendJobInvite } from "@/lib/jobActions";
 import { EDITION_NAME, HEADLINE, JOB_EDITIONS, JOB_FIELDS, STATUS, jobDate, jobError, jobsHref, jobState, nextStep, weeklyBrief, type JobEdition } from "@/lib/jobs";
 
 type Row = Record<string, any>;
@@ -132,7 +132,18 @@ function Employers({ data, act, setEdit }: { data: Row; act: Act; setEdit: SetEd
             {JOB_EDITIONS.map((x) => <Button key={x} size="sm" variant="outline" onClick={() => setEdit({ job: null, employer: e, edition: x })}>Enter vacancy: {EDITION_NAME[x].en}</Button>)}
           </div>
           <div className="flex flex-wrap gap-2">
-            <form className="flex gap-2" onSubmit={async (x) => { x.preventDefault(); const to = (email[e.id] ?? "").trim().toLowerCase(); if (await act(() => supabase.from("job_employer_users").insert({ employer_id: e.id, email: to }), "Access given.")) { setEmail({ ...email, [e.id]: "" }); if (e.is_test) return; if (await sendJobInvite(e.id, to)) toast.success(`Invitation email sent to ${to}.`); else toast.error(`Access given, but the invitation email to ${to} was not sent. Tell them to sign in with this address.`); } }}><Input aria-label={`Email to invite for ${e.name}`} type="email" required placeholder="Sign-in email to give access" className="h-9 w-64" value={email[e.id] ?? ""} onChange={(x) => setEmail({ ...email, [e.id]: x.target.value })} /><Button size="sm" variant="outline">Give access</Button></form>
+            <form className="flex gap-2" onSubmit={async (x) => {
+              x.preventDefault();
+              const to = (email[e.id] ?? "").trim().toLowerCase();
+              const known = e.job_employer_users.find((u: Row) => u.email === to);
+              if (known?.user_id) { toast.info(`${to} already has access.`); setEmail({ ...email, [e.id]: "" }); return; }
+              if (await act(() => giveEmployerAccess(e.id, to), known ? "Access was already given." : "Access given.")) {
+                setEmail({ ...email, [e.id]: "" });
+                if (e.is_test) return;
+                if (await sendJobInvite(e.id, to)) toast.success(`Invitation email sent to ${to}.`);
+                else toast.error(`Access given, but the invitation email to ${to} was not sent. Tell them to sign in with this address.`);
+              }
+            }}><Input aria-label={`Email to invite for ${e.name}`} type="email" required placeholder="Sign-in email to give access" className="h-9 w-64" value={email[e.id] ?? ""} onChange={(x) => setEmail({ ...email, [e.id]: x.target.value })} /><Button size="sm" variant="outline">Give access</Button></form>
             <form className="flex gap-2" onSubmit={(x) => { x.preventDefault(); link(e); }}><Input aria-label={`Registration number for ${e.name}`} required placeholder="Registration no., e.g. HE 6771" className="h-9 w-56" value={reg[e.id] ?? ""} onChange={(x) => setReg({ ...reg, [e.id]: x.target.value })} /><Button size="sm" variant="outline">Link profile</Button></form>
           </div>
         </article>; })}
