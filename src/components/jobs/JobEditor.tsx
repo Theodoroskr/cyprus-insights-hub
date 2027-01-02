@@ -87,21 +87,22 @@ function Editor({ job, employer, edition, lang, onDone, savedContact }: Paramete
         {input("title", t("Job title", "Τίτλος θέσης"), { maxLength: 120 })}
         {choose("language", t("Listing language", "Γλώσσα αγγελίας"), opts(LANGUAGES))}
         {choose("category", t("Category", "Κατηγορία"), categories.filter((c) => c.active).map(named))}
-        {choose("location", t("Location", "Τοποθεσία"), locations.filter((x) => x.edition === edition && x.active).map(named))}
+        {choose("location", `${t("Location", "Τοποθεσία")} (${opt})`, locations.filter((x) => x.edition === edition && x.active).map(named))}
         {f.location === "other" && input("location_other", t("Name of the location", "Όνομα τοποθεσίας"), { maxLength: 80 })}
-        {choose("work_arrangement", t("Work arrangement", "Τρόπος εργασίας"), opts(ARRANGEMENTS))}
+        {choose("work_arrangement", `${t("Work arrangement", "Τρόπος εργασίας")} (${opt})`, opts(ARRANGEMENTS))}
         {f.work_arrangement === "remote" && input("remote_eligibility", t("Where can candidates be based?", "Πού μπορούν να βρίσκονται οι υποψήφιοι;"), { maxLength: 160, placeholder: t("e.g. Cyprus or any EU country", "π.χ. Ελλάδα ή άλλη χώρα της ΕΕ") })}
-        {choose("employment_type", t("Employment type", "Τύπος απασχόλησης"), opts(TYPES))}
-        {choose("experience_level", t("Experience level", "Επίπεδο εμπειρίας"), opts(LEVELS))}
+        {choose("employment_type", `${t("Employment type", "Τύπος απασχόλησης")} (${opt})`, opts(TYPES))}
+        {choose("experience_level", `${t("Experience level", "Επίπεδο εμπειρίας")} (${opt})`, opts(LEVELS))}
       </fieldset>
       <fieldset className="grid gap-5"><legend className="font-serif text-lg font-bold mb-3">{t("Description", "Περιγραφή")}</legend>
+        {area("summary", `${t("Job card summary", "Σύνοψη αγγελίας")} (${opt})`, 500)}
         {area("description", t("Job description", "Περιγραφή θέσης"), 8000, t("At least 50 characters. Start a line with “- ” for a list.", "Τουλάχιστον 50 χαρακτήρες. Αρχίστε μια γραμμή με «- » για λίστα."))}
         {area("responsibilities", t("Responsibilities", "Αρμοδιότητες"), 6000)}
         {area("requirements", t("Requirements", "Απαιτούμενα προσόντα"), 6000)}
         {area("benefits", `${t("Benefits", "Παροχές")} (${opt})`, 4000)}
       </fieldset>
       <fieldset className="grid md:grid-cols-2 gap-5"><legend className="font-serif text-lg font-bold mb-3">{t("Applications and pay", "Αιτήσεις και αποδοχές")}</legend>
-        {input("apply_url", t("Application web address", "Διεύθυνση υποβολής αίτησης"), { type: "url", placeholder: "https://", maxLength: 1000 })}
+        {input("apply_url", t("Application website or email link", "Ιστότοπος ή σύνδεσμος email αίτησης"), { placeholder: "https:// or mailto:hr@example.com?subject=Job%20title", maxLength: 1000 })}
         {input("deadline", `${t("Application deadline", "Προθεσμία αίτησης")} (${opt})`, { type: "date", min: todayIn(edition) }, t("The listing ends after this day, or after 30 days.", "Η αγγελία λήγει μετά την ημέρα αυτή ή μετά από 30 ημέρες."))}
         <div className="grid grid-cols-2 gap-3">{field("salary", `${t("Salary from", "Μισθός από")} (${opt})`, <Input id="job-salary" type="number" min={0} step="any" value={f.salary_min} onChange={(e) => set("salary_min")(e.target.value)} />)}{input("salary_max", `${t("Salary to", "Μισθός έως")} (${opt})`, { type: "number", min: 0, step: "any" })}</div>
         <div className="grid grid-cols-2 gap-3">{choose("salary_currency", t("Currency", "Νόμισμα"), [["EUR", "EUR €"], ["USD", "USD $"], ["GBP", "GBP £"]])}{choose("salary_period", t("Pay period", "Περίοδος αμοιβής"), opts(PERIODS))}</div>

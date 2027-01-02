@@ -771,6 +771,20 @@
       "when": 1798922440899,
       "tag": "0109_jobs_free_first_listing_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1798922819728,
+      "tag": "0110_jobs_email_applications_and_summary",
+      "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1798923000535,
+      "tag": "0111_jobs_explicit_email_summary_rules",
+      "breakpoints": true
     }
   ]
 }

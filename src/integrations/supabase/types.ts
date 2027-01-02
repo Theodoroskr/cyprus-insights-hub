@@ -4432,6 +4432,7 @@ export type Database = {
           staff_entered: boolean
           status: string
           submitted_at: string | null
+          summary: string | null
           title: string
           updated_at: string
           work_arrangement: string | null
@@ -4478,6 +4479,7 @@ export type Database = {
           staff_entered?: boolean
           status?: string
           submitted_at?: string | null
+          summary?: string | null
           title?: string
           updated_at?: string
           work_arrangement?: string | null
@@ -4521,6 +4523,7 @@ export type Database = {
           staff_entered?: boolean
           status?: string
           submitted_at?: string | null
+          summary?: string | null
           title?: string
           updated_at?: string
           work_arrangement?: string | null
@@ -9355,6 +9358,7 @@ export type Database = {
         Args: { _programme_id: string }
         Returns: string
       }
+      job_application_valid: { Args: { _url: string }; Returns: boolean }
       job_card: {
         Args: {
           p: Omit<

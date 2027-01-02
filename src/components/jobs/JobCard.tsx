@@ -20,6 +20,7 @@ export function JobCard({ job, lang }: { job: JobCardData; lang: Lang }) {
           {job.is_test && <Badge variant="destructive">{lang === "el" ? "Δοκιμή" : "Test"}</Badge>}
         </div>
         <p className="text-sm font-medium">{job.company}</p>
+        {job.summary && <p lang={job.language} className="text-sm mt-2">{job.summary}</p>}
         <p className="text-sm text-muted-foreground">
           {[placeName(job, lang), ARRANGEMENTS[job.work_arrangement]?.[lang], TYPES[job.employment_type]?.[lang]].filter(Boolean).join(" · ")}
         </p>

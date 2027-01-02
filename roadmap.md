@@ -278,3 +278,10 @@
 ## Jobs free first listing
 - [x] Enable confirmed-account company registration with one free Cyprus listing; existing six employers keep three each and both public launch settings stay off.
 - [x] Verify registration, concurrent repeat calls, exact credit quantity, reload/phone view, invalid name, signed-out rejection and hidden public boards with a temporary ordinary account; test employer/access/credit removed. Ten existing Jobs tests passed; reusable browser regression check saved.
+
+## Infocredit Group Greece draft
+- [x] Reuse Jobs editor and detail view with safe email applications and optional unconfirmed fields; explicit server definitions resolve the review finding.
+- [x] Save the supplied English vacancy as an unpublished Greece draft under the existing employer; existing three Cyprus credits unchanged.
+- [x] Verify editor preview on desktop/phone, email recipient/subject, and signed-out invisibility with temporary editor; 13 relevant tests pass.
+
+- [ ] Infocredit Greece publication waits on editor approval, a Greece listing credit, and Greece public launch; none was changed by this draft request.

@@ -9,14 +9,14 @@ export const JOBS_PAGE_SIZE = 20;
 export const JOB_TZ: Record<JobEdition, string> = { cy: "Europe/Nicosia", gr: "Europe/Athens" };
 
 export interface JobCardData {
-  slug: string; edition: JobEdition; title: string; language: Lang; company: string; company_slug: string | null; logo_path: string | null;
+  slug: string; edition: JobEdition; title: string; summary?: string | null; language: Lang; company: string; company_slug: string | null; logo_path: string | null;
   category: string; location: string; location_other: string | null; work_arrangement: string; remote_eligibility: string | null;
   employment_type: string; experience_level: string; salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null;
   published_at: string | null; deadline: string | null; featured: boolean; is_test: boolean;
 }
 export interface JobDetail extends JobCardData {
   status: string; description: string; responsibilities: string; requirements: string; benefits: string | null;
-  expires_at: string | null; company_website: string | null; apply_host: string | null; public: boolean;
+  expires_at: string | null; company_website: string | null; apply_host: string | null; apply_url?: string | null; public: boolean;
 }
 export interface JobSearchResult { total: number; plain_total: number; featured: JobCardData[]; jobs: JobCardData[] }
 
@@ -74,7 +74,7 @@ export const employerHref = (e: JobEdition, lang: Lang, gr: boolean = onGrHost()
 export const jobPublicUrl = (e: JobEdition, slug: string) => `${SITE_HOST}${appPath(e, slug)}`;
 
 // ---------- form ----------
-export const JOB_FIELDS = ["language", "title", "category", "location", "location_other", "work_arrangement", "remote_eligibility", "employment_type", "experience_level", "description", "responsibilities",
+export const JOB_FIELDS = ["language", "title", "summary", "category", "location", "location_other", "work_arrangement", "remote_eligibility", "employment_type", "experience_level", "description", "responsibilities",
   "requirements", "benefits", "apply_url", "salary_min", "salary_max", "salary_currency", "salary_period", "deadline", "logo_path"] as const;
 export type JobField = (typeof JOB_FIELDS)[number];
 export type JobForm = Record<JobField, string>;
@@ -85,6 +85,16 @@ export const toForm = (row: Record<string, unknown>): JobForm => {
 };
 
 const HTTPS = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}(:443)?([/?#][^\s<>"]*)?$/i;
+/** Only one recipient and one subject; no hidden recipients or email-header injection. */
+export function jobApplicationEmail(url: string | null | undefined): { email: string; subject: string; url: string } | null {
+  if (!url || url.length > 1000 || !/^mailto:[a-z0-9._+%-]+@[a-z0-9-]+(\.[a-z0-9-]+)+\?subject=([a-z0-9._~-]|%[0-9a-f]{2})+$/i.test(url) || /%(0a|0d|00)/i.test(url)) return null;
+  try {
+    const [email, encoded] = url.slice(7).split("?subject=");
+    return { email, subject: decodeURIComponent(encoded), url };
+  } catch { return null; }
+}
+export const validJobApplication = (url: string) => url.length <= 1000 && (HTTPS.test(url) || !!jobApplicationEmail(url));
+
 export const todayIn = (e: JobEdition, now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: JOB_TZ[e] });
 
 /** Mirrors job_problems() in the database: the details that still stop a vacancy from being submitted. */
@@ -92,16 +102,17 @@ export function jobProblems(e: JobEdition, f: JobForm, contact: string, now = ne
   const r: string[] = [], len = (s: string) => s.trim().length, out = (s: string, a: number, b: number) => len(s) < a || len(s) > b;
   if (out(f.title, 3, 120)) r.push("title");
   if (!f.category) r.push("category");
-  if (!f.location || (f.location === "other" && out(f.location_other, 2, 80))) r.push("location");
-  if (!ARRANGEMENTS[f.work_arrangement]) r.push("work_arrangement");
+  if (f.location === "other" && out(f.location_other, 2, 80)) r.push("location");
+  if (f.work_arrangement && !ARRANGEMENTS[f.work_arrangement]) r.push("work_arrangement");
   if (f.work_arrangement === "remote" && out(f.remote_eligibility, 2, 160)) r.push("remote_eligibility");
-  if (!TYPES[f.employment_type]) r.push("employment_type");
-  if (!LEVELS[f.experience_level]) r.push("experience_level");
+  if (f.employment_type && !TYPES[f.employment_type]) r.push("employment_type");
+  if (f.experience_level && !LEVELS[f.experience_level]) r.push("experience_level");
   if (out(f.description, 50, 8000)) r.push("description");
   if (out(f.responsibilities, 10, 6000)) r.push("responsibilities");
   if (out(f.requirements, 10, 6000)) r.push("requirements");
+  if (len(f.summary) > 500) r.push("summary");
   if (len(f.benefits) > 4000) r.push("benefits");
-  if (!HTTPS.test(f.apply_url.trim()) || len(f.apply_url) > 1000) r.push("apply_url");
+  if (!validJobApplication(f.apply_url.trim())) r.push("apply_url");
   const lo = f.salary_min === "" ? null : Number(f.salary_min), hi = f.salary_max === "" ? null : Number(f.salary_max);
   if ([lo, hi].some((n) => n !== null && !(n >= 0)) || (lo !== null && hi !== null && lo > hi)) r.push("salary");
   if (f.deadline) {
@@ -113,13 +124,14 @@ export function jobProblems(e: JobEdition, f: JobForm, contact: string, now = ne
 }
 
 export const PROBLEM: Record<string, L> = {
+  summary: l("Keep the card summary within 500 characters.", "Η σύνοψη πρέπει να έχει έως 500 χαρακτήρες."),
   title: l("Enter a job title (3–120 characters).", "Συμπληρώστε τίτλο θέσης (3–120 χαρακτήρες)."), language: l("Choose the listing language.", "Επιλέξτε γλώσσα αγγελίας."),
   category: l("Choose a category.", "Επιλέξτε κατηγορία."), location: l("Choose a location, or name it under “Other location”.", "Επιλέξτε τοποθεσία ή γράψτε την στην «Άλλη τοποθεσία»."),
   work_arrangement: l("Choose the work arrangement.", "Επιλέξτε τρόπο εργασίας."), remote_eligibility: l("Say where remote candidates can be based.", "Αναφέρετε πού μπορούν να βρίσκονται οι υποψήφιοι."),
   employment_type: l("Choose the employment type.", "Επιλέξτε τύπο απασχόλησης."), experience_level: l("Choose the experience level.", "Επιλέξτε επίπεδο εμπειρίας."),
   description: l("Describe the job in at least 50 characters.", "Περιγράψτε τη θέση με τουλάχιστον 50 χαρακτήρες."), responsibilities: l("Add the main responsibilities.", "Προσθέστε τις βασικές αρμοδιότητες."),
   requirements: l("Add the requirements.", "Προσθέστε τα απαιτούμενα προσόντα."), benefits: l("Shorten the benefits.", "Συντομεύστε τις παροχές."),
-  apply_url: l("Enter the full application address, starting with https://", "Συμπληρώστε την πλήρη διεύθυνση αίτησης, που αρχίζει με https://"),
+  apply_url: l("Enter a valid https:// address or a mailto: email link with a subject.", "Συμπληρώστε διεύθυνση https:// ή σύνδεσμο email mailto: με θέμα."),
   salary: l("Check the salary range: the minimum cannot be above the maximum.", "Ελέγξτε το εύρος μισθού: το ελάχιστο δεν μπορεί να υπερβαίνει το μέγιστο."),
   deadline: l("Choose a deadline from today up to one year ahead.", "Επιλέξτε προθεσμία από σήμερα έως ένα έτος."), logo: l("Upload the logo again.", "Ανεβάστε ξανά το λογότυπο."),
   contact: l("Enter a private contact email.", "Συμπληρώστε ιδιωτικό email επικοινωνίας."),
@@ -169,7 +181,7 @@ export function jobPostingJsonLd(j: JobDetail, place: string, logo: string | nul
     hiringOrganization: { "@type": "Organization", name: j.company, ...(j.company_website ? { sameAs: j.company_website } : {}), ...(logo ? { logo } : {}) },
     ...(j.work_arrangement === "remote"
       ? { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "AdministrativeArea", name: j.remote_eligibility } }
-      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: place, addressCountry: j.edition.toUpperCase() } } }),
+      : { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", ...(place ? { addressLocality: place } : {}), addressCountry: j.edition.toUpperCase() } } }),
     ...(j.salary_min != null || j.salary_max != null ? { baseSalary: { "@type": "MonetaryAmount", currency: j.salary_currency, value: { "@type": "QuantitativeValue", unitText: unit[j.salary_period ?? "month"],
       ...(j.salary_min != null ? { minValue: Number(j.salary_min) } : {}), ...(j.salary_max != null ? { maxValue: Number(j.salary_max) } : {}) } } } : {}),
   };
