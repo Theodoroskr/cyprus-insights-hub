@@ -1,4 +1,10 @@
 # Roadmap
+## Directory visibility
+- [x] Add practical no-match search guidance and a direct jump from the directory search area.
+- [x] Link the existing registration, VAT and AML guides back to company search, with official-record caveats.
+- [x] Make company identity and licence checks prominent in Compliance guidance.
+- [x] Verify all four signed-out guide-to-directory journeys, compliance links, registration-number search and phone layout; 22 regression tests passed.
+- [ ] Publish directory visibility improvements — waits on owner publication; search results depend on recrawling.
 ## BrokerBazaar article correction
 - [x] Replace the poster with the supplied BrokerBazaar logo and add separate English/Greek BusinessHub analysis; keep the release, links and publication date unchanged.
 - [x] Verify the complete logo and all three analysis cards in English/Greek, preview/live, desktop/phone; 25 article regression tests passed.

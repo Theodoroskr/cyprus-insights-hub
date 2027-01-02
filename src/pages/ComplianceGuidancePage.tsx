@@ -25,6 +25,12 @@ export default function ComplianceGuidancePage() {
           <SEOHead title="Guidance & Resources — ComplianceHub.cy" description="Compliance tools, templates, a regulatory horizon calendar and official authority links for Cyprus compliance officers." path="/compliance/guidance" vertical="compliance" />
           <section className="container mx-auto px-4 py-8 grid lg:grid-cols-[1fr_22rem] gap-8">
             <div>
+              <aside aria-label="Company identity and licence checks" className="mb-8 border border-border bg-muted/40 p-5">
+                <h2 className="font-serif text-xl font-bold mb-2">Start with company identity and licence checks</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-3">Compare the legal name and registration number before reviewing a counterparty. Company registration and regulatory authorisation are separate checks; confirm both with the relevant official register.</p>
+                <Link to="/directory" className="inline-flex items-center gap-2 text-sm text-secondary font-semibold underline underline-offset-4">Cyprus Company Search &amp; Licence Verification Directory <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/directory/cysec-licensed-firms" className="block mt-2 text-sm text-secondary hover:underline">Browse CySEC-licensed firms</Link>
+              </aside>
               <h2 className="section-label text-foreground text-sm mb-1">Interactive Compliance Tools</h2>
               <p className="text-xs text-muted-foreground mb-4">Self-assessment diagnostics tailored for Cyprus-registered businesses</p>
               <GDPRComplianceChecker />
@@ -55,7 +61,6 @@ export default function ComplianceGuidancePage() {
                   <li><Link to="/article/b1f1e2e0-34f6-4b21-a4ec-07393f2e369a/cyprus-ubo-register-access-filing-and-beneficial-owner-checks" className="text-secondary font-medium hover:underline">Cyprus UBO Register: Access, Filing &amp; Beneficial Owner Checks</Link></li>
                   <li><Link to="/resources/cyprus-vat-registration" className="text-secondary font-medium hover:underline">Cyprus VAT Registration Guide (Rates, Thresholds &amp; TFA)</Link></li>
                   <li><Link to="/resources/aml-compliance-checklist-small-business" className="text-secondary font-medium hover:underline">AML Compliance Checklist for Small Businesses</Link></li>
-                  <li><Link to="/directory" className="text-secondary font-medium hover:underline">Cyprus Company Search &amp; Licence Verification Directory</Link></li>
                 </ul>
               </div>
             </div>

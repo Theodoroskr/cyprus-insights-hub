@@ -240,6 +240,9 @@ export default function RegistryDirectoryPage() {
               </Button>
             </div>
           </form>
+          <a href="#company-search-guide" className="inline-block mt-5 text-sm text-white/90 underline underline-offset-4">
+            How to search Cyprus companies and check official records
+          </a>
         </div>
       </section>
 

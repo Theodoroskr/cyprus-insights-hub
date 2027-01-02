@@ -101,6 +101,16 @@ export function CompanySearchGuide({ totalCompanies }: { totalCompanies: number 
         ))}
       </div>
 
+      <div className="mb-10 max-w-4xl">
+        <h2 className="text-xl font-serif font-bold text-foreground mb-3">Company search not finding a match?</h2>
+        <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground leading-relaxed">
+          <li>Try a distinctive part of the legal name rather than the full name. A brand or trading name may differ from the registered company name.</li>
+          <li>If you have the registration number, search that instead. Compare the number on the result with the document you are checking.</li>
+          <li>Use district and sector pages to explore companies when you do not yet have a name. These lists are for discovery, not proof of authorisation.</li>
+          <li>No match does not establish that a company is unregistered. Check the Registrar’s online search for its current official record.</li>
+        </ul>
+      </div>
+
       <div className="rounded-xl border border-border bg-muted/40 p-5 mb-12 max-w-4xl">
         <h2 className="text-xl font-serif font-bold text-foreground mb-2">What this directory covers, and its limits</h2>
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-foreground/85 leading-relaxed">
