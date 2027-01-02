@@ -1,7 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { ARRANGEMENTS, EDITION_NAME, LANGUAGES, LEVELS, TYPES, jobDate, salaryText, type JobDetail, type Lang } from "@/lib/jobs";
+import { ARRANGEMENTS, EDITION_NAME, LEVELS, TYPES, jobDate, jobLanguages, localizeJob, salaryText, type JobDetail, type Lang } from "@/lib/jobs";
 import { logoUrl, useJobLists } from "@/hooks/useJobs";
 
 /** Employer text: plain formatting only. Raw HTML and pictures are never rendered. */
@@ -12,18 +12,19 @@ const Text = ({ children }: { children: string }) => (
 );
 
 /** The vacancy as candidates read it; the same view is used for previews before publication. */
-export function JobBody({ job, lang, action }: { job: Omit<JobDetail, "slug" | "public" | "status">; lang: Lang; action: React.ReactNode }) {
+export function JobBody({ job: given, lang, action }: { job: Omit<JobDetail, "slug" | "public" | "status">; lang: Lang; action: React.ReactNode }) {
   const { categoryName, placeName } = useJobLists();
+  const job = localizeJob(given, lang);
   const t = (en: string, el: string) => (lang === "el" ? el : en);
   const logo = logoUrl(job.logo_path), salary = salaryText(job, lang);
-  const [description, applicationInstructions] = job.description.split("\n\n### How to apply\n");
+  const [description, applicationInstructions] = job.description.split(/\n\n### (?:How to apply|Πώς να υποβάλετε αίτηση)\n/);
   const facts: [string, string | null][] = [
     [t("Location", "Τοποθεσία"), placeName(job, lang)], [t("Work arrangement", "Τρόπος εργασίας"), ARRANGEMENTS[job.work_arrangement]?.[lang]],
     [t("Candidates based in", "Υποψήφιοι από"), job.work_arrangement === "remote" ? job.remote_eligibility : null],
     [t("Employment type", "Τύπος απασχόλησης"), TYPES[job.employment_type]?.[lang]], [t("Experience", "Εμπειρία"), LEVELS[job.experience_level]?.[lang]],
     [t("Category", "Κατηγορία"), categoryName(job.category, lang)], [t("Salary", "Μισθός"), salary],
     [t("Apply by", "Προθεσμία αίτησης"), job.deadline ? jobDate(job.deadline, job.edition, lang) : null],
-    [t("Published", "Δημοσιεύθηκε"), jobDate(job.published_at, job.edition, lang) || null], [t("Listing language", "Γλώσσα αγγελίας"), LANGUAGES[job.language]?.[lang]],
+    [t("Published", "Δημοσιεύθηκε"), jobDate(job.published_at, job.edition, lang) || null], [t("Listing language", "Γλώσσα αγγελίας"), jobLanguages(job, lang)],
   ];
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-8">

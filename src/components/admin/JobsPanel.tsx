@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { JobEditor } from "@/components/jobs/JobEditor";
 import { useJobEditions, useJobLists } from "@/hooks/useJobs";
 import { flushJobEmails, giveEmployerAccess, sendJobInvite } from "@/lib/jobActions";
-import { EDITION_NAME, HEADLINE, JOB_EDITIONS, JOB_FIELDS, STATUS, jobDate, jobError, jobsHref, jobState, nextStep, weeklyBrief, type JobEdition } from "@/lib/jobs";
+import { EDITION_NAME, HEADLINE, JOB_EDITIONS, JOB_FIELDS, STATUS, jobDate, jobApplicationEmail, jobError, jobProblems, jobsHref, jobState, localizeJob, nextStep, openCredits, PROBLEM, toForm, waitsForEditor, weeklyBrief, type JobEdition } from "@/lib/jobs";
 
 type Row = Record<string, any>;
 const sel = "h-9 border border-input bg-background px-2 text-sm";
@@ -37,7 +37,7 @@ export function JobsPanel() {
   if (error) return <p role="alert">Jobs could not load: {(error as Error).message}</p>;
   if (!data) return <p role="status">Loading jobs…</p>;
   if (edit) return <JobEditor job={edit.job} employer={{ id: edit.employer.id, name: edit.employer.name }} edition={edit.edition} lang="en" onDone={() => { setEdit(null); refresh(); }} />;
-  const waiting = data.jobs.filter((j) => j.status === "pending_review" || j.status === "approved" || j.revision_status === "pending_review").length;
+  const waiting = data.jobs.filter((j) => waitsForEditor(j as any)).length;
   return (
     <div className="space-y-5" data-testid="jobs-panel">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-serif text-2xl font-bold">BusinessHub Jobs</h2><div className="flex gap-4 text-sm">{JOB_EDITIONS.map((e) => <Link key={e} className="underline" to={jobsHref(e)}>Preview {HEADLINE[e].en}</Link>)}</div></div>
@@ -60,10 +60,12 @@ function Queue({ data, act, setEdit }: { data: Row; act: Act; setEdit: SetEdit }
   const rows = (data.jobs as Row[]).filter((j) => {
     const day = (j.submitted_at ?? j.created_at).slice(0, 10), st = jobState(j as any);
     return (!edition || j.edition === edition) && (!company || j.employer_id === company) && (!from || day >= from) && (!to || day <= to) &&
-      (status === "all" || (status === "waiting" ? st === "pending_review" || st === "approved" || (st === "published" && j.revision_status === "pending_review") : st === status));
+      (status === "all" || (status === "waiting" ? waitsForEditor(j as any) : st === status));
   });
+  const quick = [["waiting", "Waiting for an editor", data.jobs.filter((j: Row) => waitsForEditor(j as any)).length], ["draft", "Drafts", data.jobs.filter((j: Row) => j.status === "draft").length], ["published", "Live", data.jobs.filter((j: Row) => jobState(j as any) === "published").length]] as const;
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Show">{quick.map(([k, label, n]) => <Button key={k} type="button" size="sm" variant={status === k ? "default" : "outline"} aria-pressed={status === k} onClick={() => setStatus(k)}>{label} ({n})</Button>)}</div>
       <div className="flex flex-wrap gap-2 items-end">
         <select aria-label="Country" className={sel} value={edition} onChange={(e) => setEdition(e.target.value)}><option value="">Both countries</option>{JOB_EDITIONS.map((e) => <option key={e} value={e}>{EDITION_NAME[e].en}</option>)}</select>
         <select aria-label="Company" className={sel} value={company} onChange={(e) => setCompany(e.target.value)}><option value="">All companies</option>{data.employers.map((e: Row) => <option key={e.id} value={e.id}>{e.name}</option>)}</select>
@@ -77,25 +79,34 @@ function Queue({ data, act, setEdit }: { data: Row; act: Act; setEdit: SetEdit }
 }
 
 function QueueItem({ j, data, act, setEdit }: { j: Row; data: Row; act: Act; setEdit: SetEdit }) {
+  const [checks, setChecks] = useState({ company: !!j.company_checked, link: !!j.link_checked });
   const [note, setNote] = useState(""), [busy, setBusy] = useState(false), [open, setOpen] = useState(false);
   const e = j.edition as JobEdition, st = jobState(j as any), emp = data.employers.find((x: Row) => x.id === j.employer_id), m = data.metrics.get(j.id), edited = st === "published" && j.revision_status === "pending_review";
   const history = useQuery({ queryKey: ["job-history", j.id], enabled: open, queryFn: async () => (await supabase.from("job_status_history").select("*").eq("job_id", j.id).order("created_at", { ascending: false })).data ?? [] });
   const review = async (action: string, ok: string) => { setBusy(true); if (await act(() => supabase.rpc("job_review", { _id: j.id, _action: action, _note: note || undefined }), ok)) setNote(""); setBusy(false); };
-  const check = (c: boolean, l: boolean) => act(() => supabase.rpc("job_check", { _id: j.id, _company: c, _link: l }), "Check saved");
+  // An editor's own draft and a submitted vacancy go live in one step; an employer's unfinished draft never does.
+  const ready = st === "pending_review" || (st === "draft" && j.staff_entered);
+  const contact = (Array.isArray(j.job_contacts) ? j.job_contacts[0] : j.job_contacts)?.email ?? "";
+  const missing = ready ? jobProblems(e, toForm(j), contact) : [];
+  const noCredit = st === "draft" && ready && emp && !openCredits(data.credits, data.jobs, emp.id, e);
+  const publish = async () => { setBusy(true); await act(() => supabase.rpc("job_publish_now", { _id: j.id, _company: checks.company, _link: checks.link }), "Published"); setBusy(false); };
+  const grant = async () => { setBusy(true); await act(() => supabase.rpc("job_grant_pilot", { _employer: j.employer_id, _edition: e }), `Free ${EDITION_NAME[e].en} listing added`); setBusy(false); };
   const shown = edited ? { ...j, ...j.pending_revision } : j;
   const mail = data.notices.find((n: Row) => n.job_id === j.id);
   return (
     <article className="border border-border p-4 bg-card space-y-3" data-testid="queue-item">
       <div className="flex flex-wrap items-center gap-2"><h3 className="font-serif text-lg font-bold">{j.title || "Untitled draft"}</h3><Badge variant="outline">{EDITION_NAME[e].en}</Badge><Badge>{STATUS[st].en}</Badge>{j.featured && <Badge variant="secondary">Featured</Badge>}{j.is_test && <Badge variant="destructive">Test</Badge>}{j.staff_entered && <Badge variant="outline">Entered by staff</Badge>}</div>
-      <p className="text-sm">{emp?.name} · {emp?.directory_companies ? <Link className="underline" to={`/directory/company/${emp.directory_companies.slug}`}>{emp.directory_companies.company_name}</Link> : "no directory profile linked"} · private contact: {(Array.isArray(j.job_contacts) ? j.job_contacts[0] : j.job_contacts)?.email ?? "none"}</p>
-      <p className="text-sm text-muted-foreground" data-testid="next-step">{nextStep(st, j.revision_status, "en")}{j.submitted_at ? ` Submitted ${jobDate(j.submitted_at, e, "en")}.` : ""}{j.published_at ? ` Published ${jobDate(j.published_at, e, "en")}, ends ${jobDate(j.expires_at, e, "en")}. ${m?.views ?? 0} views, ${m?.apply_clicks ?? 0} outbound Apply clicks.` : ""}{mail ? ` Last email (${mail.kind.replace(/_/g, " ")}): ${mail.status}.` : ""}</p>
+      <p className="text-sm">{emp?.name} · {emp?.directory_companies ? <Link className="underline" to={`/directory/company/${emp.directory_companies.slug}`}>{emp.directory_companies.company_name}</Link> : "no directory profile linked"} · private contact: {contact || "none"}</p>
+      <p className="text-sm text-muted-foreground" data-testid="next-step">{st === "draft" && ready ? "BusinessHub: check it and publish." : nextStep(st, j.revision_status, "en")}{j.submitted_at ? ` Submitted ${jobDate(j.submitted_at, e, "en")}.` : ""}{j.published_at ? ` Published ${jobDate(j.published_at, e, "en")}, ends ${jobDate(j.expires_at, e, "en")}. ${m?.views ?? 0} views, ${m?.apply_clicks ?? 0} outbound Apply clicks.` : ""}{mail ? ` Last email (${mail.kind.replace(/_/g, " ")}): ${mail.status}.` : ""}</p>
       {edited && <div className="text-sm border-l-4 border-foreground pl-3"><p className="font-semibold">Proposed changes</p><ul>{JOB_FIELDS.filter((k) => String(j[k] ?? "") !== String(j.pending_revision[k] ?? "") && Number(j[k] ?? NaN) !== Number(j.pending_revision[k] ?? NaN)).map((k) => <li key={k} className="break-words"><span className="text-muted-foreground">{k.replace(/_/g, " ")}:</span> <del>{String(j[k] ?? "—").slice(0, 300)}</del> → <ins>{String(j.pending_revision[k] ?? "—").slice(0, 300)}</ins></li>)}</ul></div>}
-      <div className="flex flex-wrap gap-4 text-sm"><Link className="underline" to={`/jobs/preview/${j.id}`}>Preview in {EDITION_NAME[e].en}</Link>{j.published_at && <Link className="underline" to={jobsHref(e, j.slug)}>Live page</Link>}{/^https:\/\//.test(shown.apply_url ?? "") && <a className="underline break-all" href={shown.apply_url} target="_blank" rel="noopener noreferrer">Application link ↗</a>}<button type="button" className="underline" onClick={() => setOpen(!open)}>{open ? "Hide history" : "History"}</button></div>
+      <div className="flex flex-wrap gap-4 text-sm"><Link className="underline" to={`/jobs/preview/${j.id}`}>Preview in {EDITION_NAME[e].en}</Link>{j.published_at && <Link className="underline" to={jobsHref(e, j.slug)}>Live page</Link>}{/^https:\/\//.test(shown.apply_url ?? "") && <a className="underline break-all" href={shown.apply_url} target="_blank" rel="noopener noreferrer">Application link ↗</a>}{jobApplicationEmail(shown.apply_url) && <a className="underline break-all" href={shown.apply_url}>Applications go to {jobApplicationEmail(shown.apply_url)!.email}</a>}<button type="button" className="underline" onClick={() => setOpen(!open)}>{open ? "Hide history" : "History"}</button></div>
       {open && <ul className="text-xs text-muted-foreground">{(history.data ?? []).map((h) => <li key={h.id}>{new Date(h.created_at).toLocaleString("en-GB", { timeZone: "Europe/Nicosia" })} · {h.from_status ?? "new"} → {h.to_status} · {h.action.replace(/_/g, " ")} · {h.actor_role}{h.actor_id ? ` (${h.actor_id.slice(0, 8)})` : ""}{h.reason ? ` · ${h.reason}` : ""}</li>)}</ul>}
-      {st === "pending_review" && <div className="flex flex-wrap gap-4 text-sm"><label className="flex gap-2"><input type="checkbox" checked={j.company_checked} onChange={(x) => check(x.target.checked, j.link_checked)} />Company checked</label><label className="flex gap-2"><input type="checkbox" checked={j.link_checked} onChange={(x) => check(j.company_checked, x.target.checked)} />Application link checked</label></div>}
+      {missing.length > 0 && <div className="text-sm border-l-4 border-destructive pl-3"><p className="font-semibold">Fix before publishing</p><ul>{missing.map((k) => <li key={k}>{PROBLEM[k].en}</li>)}</ul></div>}
+      {noCredit && <div className="flex flex-wrap items-center gap-3 border-l-4 border-foreground pl-3 text-sm"><p>{emp.name} has no free {EDITION_NAME[e].en} listing left.</p><Button size="sm" variant="outline" disabled={busy} onClick={grant}>Add 1 free {EDITION_NAME[e].en} listing</Button></div>}
+      {ready && <div className="flex flex-wrap gap-4 text-sm"><label className="flex gap-2"><input type="checkbox" checked={checks.company} onChange={(x) => setChecks({ ...checks, company: x.target.checked })} />Company checked</label><label className="flex gap-2"><input type="checkbox" checked={checks.link} onChange={(x) => setChecks({ ...checks, link: x.target.checked })} />Application link checked</label></div>}
       {(["pending_review", "approved", "changes_requested"].includes(st) || edited) && <Textarea aria-label="Note for the employer" rows={2} maxLength={1000} placeholder="Note for the employer (needed to request changes or reject)" value={note} onChange={(x) => setNote(x.target.value)} />}
       <div className="flex flex-wrap gap-2">
-        {st === "pending_review" && <Button size="sm" disabled={busy || !j.company_checked || !j.link_checked} onClick={() => review("approve", "Approved. Publish it when ready.")}>Approve</Button>}
+        {ready && <Button size="sm" disabled={busy || !checks.company || !checks.link || missing.length > 0 || !!noCredit} onClick={publish}>Approve & publish</Button>}
         {st === "approved" && <Button size="sm" disabled={busy} onClick={() => review("publish", "Published")}>Publish</Button>}
         {["pending_review", "approved"].includes(st) && <Button size="sm" variant="outline" disabled={busy || !note.trim()} onClick={() => review("request_changes", "Changes requested")}>Request changes</Button>}
         {["pending_review", "approved", "changes_requested"].includes(st) && <Button size="sm" variant="destructive" disabled={busy || !note.trim()} onClick={() => review("reject", "Rejected. The credit was returned.")}>Reject</Button>}
@@ -122,13 +133,13 @@ function Employers({ data, act, setEdit }: { data: Row; act: Act; setEdit: SetEd
         <label className="text-sm flex gap-2"><input type="checkbox" checked={test} onChange={(x) => setTest(x.target.checked)} />Test employer (its vacancies can never appear publicly)</label><Button>Add employer</Button>
       </form>
       {data.employers.map((e: Row) => {
-        const credits = data.credits.filter((c: Row) => c.employer_id === e.id), pilot = credits.find((c: Row) => c.source === "pilot");
+        const credits = data.credits.filter((c: Row) => c.employer_id === e.id), pilot = (x: JobEdition) => credits.some((c: Row) => c.source === "pilot" && c.edition === x);
         return <article key={e.id} className="border border-border p-4 space-y-3 text-sm" data-testid="employer">
           <div className="flex flex-wrap gap-2 items-center"><h3 className="font-serif text-lg font-bold">{e.name}</h3>{e.is_test && <Badge variant="destructive">Test</Badge>}{e.directory_companies && <Link className="underline" to={`/directory/company/${e.directory_companies.slug}`}>{e.directory_companies.company_name}</Link>}</div>
           <p>Listings: {credits.length ? credits.map((c: Row) => `${c.source === "pilot" ? "free pilot" : c.featured ? "featured" : "standard"} · ${EDITION_NAME[c.edition as JobEdition].en} · ${data.jobs.filter((j: Row) => j.credit_id === c.id).length} of ${c.quantity} in use`).join("; ") : "none yet"}</p>
           <p>People: {e.job_employer_users.length ? e.job_employer_users.map((u: Row) => <span key={u.email} className="mr-3">{u.email} ({u.user_id ? "active" : "invited"}) <button type="button" className="underline" aria-label={`Remove ${u.email}`} onClick={() => window.confirm(`Remove ${u.email}?`) && act(() => supabase.from("job_employer_users").delete().eq("employer_id", e.id).eq("email", u.email), "Access removed")}>remove</button></span>) : "nobody yet"}</p>
           <div className="flex flex-wrap gap-2">
-            {!pilot && JOB_EDITIONS.map((x) => <Button key={x} size="sm" onClick={() => act(() => supabase.rpc("job_grant_pilot", { _employer: e.id, _edition: x }), `Free listing granted for ${EDITION_NAME[x].en}`)}>Grant free listing: {EDITION_NAME[x].en}</Button>)}
+            {JOB_EDITIONS.filter((x) => !pilot(x)).map((x) => <Button key={x} size="sm" onClick={() => act(() => supabase.rpc("job_grant_pilot", { _employer: e.id, _edition: x }), `Free listing granted for ${EDITION_NAME[x].en}`)}>Grant free listing: {EDITION_NAME[x].en}</Button>)}
             {JOB_EDITIONS.map((x) => <Button key={x} size="sm" variant="outline" onClick={() => setEdit({ job: null, employer: e, edition: x })}>Enter vacancy: {EDITION_NAME[x].en}</Button>)}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -153,7 +164,7 @@ function Employers({ data, act, setEdit }: { data: Row; act: Act; setEdit: SetEd
 
 function Brief({ data }: { data: Row }) {
   const [test, setTest] = useState(false), { placeName } = useJobLists();
-  const text = (e: JobEdition) => weeklyBrief(e, data.jobs.filter((j: Row) => j.is_test === test).map((j: Row) => ({ ...j, company: data.employers.find((x: Row) => x.id === j.employer_id)?.name ?? "", place: placeName(j as any, e === "gr" ? "el" : "en") })) as any);
+  const text = (e: JobEdition) => weeklyBrief(e, data.jobs.filter((j: Row) => j.is_test === test).map((j: Row) => ({ ...localizeJob(j as any, e === "gr" ? "el" : "en"), company: data.employers.find((x: Row) => x.id === j.employer_id)?.name ?? "", place: placeName(j as any, e === "gr" ? "el" : "en") })) as any);
   return <div className="space-y-4"><p className="text-sm text-muted-foreground">Live vacancies published in the last seven days. Nothing is sent automatically.</p>
     <label className="text-sm flex gap-2"><input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} />Show test vacancies instead (for checking the format only)</label>
     <div className="grid lg:grid-cols-2 gap-4">{JOB_EDITIONS.map((e) => <div key={e} className="space-y-2"><div className="flex justify-between items-center"><h3 className="font-bold">{EDITION_NAME[e].en}</h3><Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(text(e)).then(() => toast.success("Copied"), () => toast.error("Copying was blocked. Select the text instead."))}>Copy</Button></div><Textarea readOnly rows={14} aria-label={`${EDITION_NAME[e].en} brief`} value={text(e)} /></div>)}</div></div>;

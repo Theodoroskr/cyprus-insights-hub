@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyJob, jobPostingJsonLd, jobProblems, jobState, jobsHref, nextStep, weeklyBrief, type JobDetail } from "@/lib/jobs";
+import { emptyJob, jobPostingJsonLd, jobProblems, jobState, jobsHref, localizeJob, nextStep, openCredits, waitsForEditor, weeklyBrief, type JobDetail } from "@/lib/jobs";
 import { grHostToAppPath } from "@/lib/edition";
 
 const now = new Date("2027-01-02T12:00:00Z");
@@ -53,4 +53,31 @@ it("says who acts next, and keeps each country at its own address", () => {
   expect(nextStep("published", "pending_review", "en")).toMatch(/approved text/);
   expect([jobsHref("cy", undefined, false), jobsHref("gr", "x", false), jobsHref("gr", "x", true)]).toEqual(["/jobs", "/greece/jobs/x", "/jobs/x"]);
   expect([grHostToAppPath("/jobs/x"), grHostToAppPath("/jobs/employer")]).toEqual(["/greece/jobs/x", "/jobs/employer"]);
+});
+
+describe("one listing in two languages", () => {
+  const tr = { title_tr: "Υπεύθυνος AML", description_tr: "ψ".repeat(60), responsibilities_tr: "Έλεγχος ειδοποιήσεων", requirements_tr: "Διετής εμπειρία σε AML" };
+  it("accepts a full translation and refuses half of one", () => {
+    expect(problems(tr)).toEqual([]);
+    expect(problems({ title_tr: tr.title_tr })).toEqual(["translation"]);
+    expect(problems({ ...tr, summary: "Short summary" })).toEqual(["translation"]);
+  });
+  it("shows the reader's language, or the original when there is only one", () => {
+    const job = { language: "en", title: "AML Officer", benefits: null, ...tr, benefits_tr: null };
+    expect(localizeJob(job, "el")).toMatchObject({ language: "el", title: tr.title_tr, description: tr.description_tr });
+    expect(localizeJob(job, "en").title).toBe("AML Officer");
+    expect(localizeJob({ ...job, title_tr: null }, "el").title).toBe("AML Officer");
+  });
+});
+
+it("editors see drafts they entered, but not an employer's unfinished draft", () => {
+  const d = { status: "draft", expires_at: null, revision_status: null };
+  expect(waitsForEditor({ ...d, staff_entered: true })).toBe(true);
+  expect(waitsForEditor({ ...d, staff_entered: false })).toBe(false);
+});
+
+it("counts unused listings per employer and country", () => {
+  const c = { id: "a", employer_id: "e", edition: "cy", featured: false, expires_at: null, quantity: 3 };
+  expect(openCredits([c], [{ credit_id: "a" }], "e", "cy", now)).toBe(2);
+  expect(openCredits([c], [], "e", "gr", now)).toBe(0);
 });

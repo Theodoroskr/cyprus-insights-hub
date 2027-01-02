@@ -14,17 +14,18 @@ import { JobLink } from "@/components/jobs/JobCard";
 import { logoUrl, useJobAccess, useJobLists } from "@/hooks/useJobs";
 import { trackJob } from "@/lib/jobTracking";
 import { useSiteLang } from "@/lib/siteLang";
-import { HEADLINE, jobApplicationEmail, jobPostingJsonLd, jobsAppPath, jobsHref, jobState, type JobDetail, type JobEdition } from "@/lib/jobs";
+import { HEADLINE, jobApplicationEmail, jobPostingJsonLd, jobsAppPath, jobsHref, jobState, localizeJob, type JobDetail, type JobEdition } from "@/lib/jobs";
 
 export default function JobPage({ edition }: { edition: JobEdition }) {
   const { slug = "" } = useParams(), lang = useSiteLang(), t = (en: string, el: string) => (lang === "el" ? el : en);
   const { user, loading } = useJobAccess(), { placeName, ready } = useJobLists(), qc = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const { data: job, isLoading, isError } = useQuery({ queryKey: ["job", edition, slug, user?.id], enabled: !loading, queryFn: async () => {
+  const { data: found, isLoading, isError } = useQuery({ queryKey: ["job", edition, slug, user?.id], enabled: !loading, queryFn: async () => {
     const { data, error } = await supabase.rpc("job_public", { _edition: edition, _slug: slug });
     if (error) throw error;
     return data as unknown as JobDetail | null;
   } });
+  const job = found && localizeJob(found, lang);
   const state = job ? jobState(job) : null;
   useEffect(() => { if (state === "published") trackJob(edition, slug, "view").catch(() => {}); }, [edition, slug, state]);
   if (loading || isLoading) return <JobsShell lang={lang}><p role="status" className="py-20 text-center">{t("Loading…", "Φόρτωση…")}</p></JobsShell>;

@@ -284,4 +284,8 @@
 - [x] Save the supplied English vacancy as an unpublished Greece draft under the existing employer; existing three Cyprus credits unchanged.
 - [x] Verify editor preview on desktop/phone, email recipient/subject, and signed-out invisibility with temporary editor; 13 relevant tests pass.
 
-- [ ] Infocredit Greece publication waits on editor approval, a Greece listing credit, and Greece public launch; none was changed by this draft request.
+- [ ] Infocredit Greece publication waits on the owner: check the Greek text, add the free Greece listing, Approve & publish (the Greece board is already public).
+
+## Easier job approval and two languages (2 January 2027)
+- [x] Drafts visible in the queue, one-step Approve & publish, free listing per country from the card
+- [x] One listing in English and Greek; Infocredit Greek text added for review

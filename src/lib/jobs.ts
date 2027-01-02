@@ -9,7 +9,7 @@ export const JOBS_PAGE_SIZE = 20;
 export const JOB_TZ: Record<JobEdition, string> = { cy: "Europe/Nicosia", gr: "Europe/Athens" };
 
 export interface JobCardData {
-  slug: string; edition: JobEdition; title: string; summary?: string | null; language: Lang; company: string; company_slug: string | null; logo_path: string | null;
+  slug: string; edition: JobEdition; title: string; summary?: string | null; title_tr?: string | null; summary_tr?: string | null; language: Lang; company: string; company_slug: string | null; logo_path: string | null;
   category: string; location: string; location_other: string | null; work_arrangement: string; remote_eligibility: string | null;
   employment_type: string; experience_level: string; salary_min: number | null; salary_max: number | null; salary_currency: string | null; salary_period: string | null;
   published_at: string | null; deadline: string | null; featured: boolean; is_test: boolean;
@@ -17,6 +17,7 @@ export interface JobCardData {
 export interface JobDetail extends JobCardData {
   status: string; description: string; responsibilities: string; requirements: string; benefits: string | null;
   expires_at: string | null; company_website: string | null; apply_host: string | null; apply_url?: string | null; public: boolean;
+  description_tr?: string | null; responsibilities_tr?: string | null; requirements_tr?: string | null; benefits_tr?: string | null;
 }
 export interface JobSearchResult { total: number; plain_total: number; featured: JobCardData[]; jobs: JobCardData[] }
 
@@ -57,6 +58,29 @@ export function nextStep(status: string, revision: string | null | undefined, la
   return t[key]?.[lang] ?? "";
 }
 
+/** Fields that can carry a second language, stored beside the original as `<field>_tr`. */
+export const TEXT_FIELDS = ["title", "summary", "description", "responsibilities", "requirements", "benefits"] as const;
+export const otherLang = (lang: Lang): Lang => (lang === "el" ? "en" : "el");
+/** The vacancy in the reader's language when the employer gave both; otherwise its one original language. */
+export function localizeJob<T extends { language: string; title_tr?: string | null }>(j: T, lang: Lang): T {
+  if (!j.title_tr || j.language === lang) return j;
+  const row = j as Record<string, unknown>;
+  return { ...j, language: lang, ...Object.fromEntries(TEXT_FIELDS.filter((k) => k in row || `${k}_tr` in row).map((k) => [k, row[`${k}_tr`]])) };
+}
+export const jobLanguages = (j: { language: Lang; title_tr?: string | null }, lang: Lang) =>
+  j.title_tr ? `${LANGUAGES.en[lang]}, ${LANGUAGES.el[lang]}` : LANGUAGES[j.language]?.[lang];
+
+/** Standard listings an employer can still use in one country; the database applies the same rule when publishing. */
+export const openCredits = (credits: { employer_id: string; edition: string; featured: boolean; expires_at: string | null; id: string; quantity: number }[], jobs: { credit_id: string | null }[], employer: string, e: JobEdition, now = new Date()) =>
+  credits.filter((c) => c.employer_id === employer && c.edition === e && !c.featured && (!c.expires_at || new Date(c.expires_at) > now))
+    .reduce((n, c) => n + Math.max(0, c.quantity - jobs.filter((j) => j.credit_id === c.id).length), 0);
+
+/** What an editor has to act on: submitted vacancies and edits, approved ones, and drafts the editors entered themselves. */
+export const waitsForEditor = (j: { status: string; expires_at: string | null; revision_status: string | null; staff_entered: boolean }) => {
+  const st = jobState(j);
+  return st === "pending_review" || st === "approved" || (st === "draft" && j.staff_entered) || (st === "published" && j.revision_status === "pending_review");
+};
+
 /** A live vacancy whose end has passed counts as expired even before the daily job records it. */
 export const jobState = (j: { status: string; expires_at: string | null }, now = new Date()) =>
   j.status === "published" && j.expires_at && new Date(j.expires_at) <= now ? "expired" : j.status;
@@ -75,7 +99,8 @@ export const jobPublicUrl = (e: JobEdition, slug: string) => `${SITE_HOST}${appP
 
 // ---------- form ----------
 export const JOB_FIELDS = ["language", "title", "summary", "category", "location", "location_other", "work_arrangement", "remote_eligibility", "employment_type", "experience_level", "description", "responsibilities",
-  "requirements", "benefits", "apply_url", "salary_min", "salary_max", "salary_currency", "salary_period", "deadline", "logo_path"] as const;
+  "requirements", "benefits", "apply_url", "salary_min", "salary_max", "salary_currency", "salary_period", "deadline", "logo_path",
+  "title_tr", "summary_tr", "description_tr", "responsibilities_tr", "requirements_tr", "benefits_tr"] as const;
 export type JobField = (typeof JOB_FIELDS)[number];
 export type JobForm = Record<JobField, string>;
 export const emptyJob = (language: Lang): JobForm => ({ ...(Object.fromEntries(JOB_FIELDS.map((k) => [k, ""])) as JobForm), language, salary_currency: "EUR", salary_period: "month" });
@@ -112,6 +137,8 @@ export function jobProblems(e: JobEdition, f: JobForm, contact: string, now = ne
   if (out(f.requirements, 10, 6000)) r.push("requirements");
   if (len(f.summary) > 500) r.push("summary");
   if (len(f.benefits) > 4000) r.push("benefits");
+  if (TEXT_FIELDS.some((k) => f[`${k}_tr`].trim()) && (out(f.title_tr, 3, 120) || out(f.description_tr, 50, 8000) || out(f.responsibilities_tr, 10, 6000) || out(f.requirements_tr, 10, 6000)
+    || len(f.summary_tr) > 500 || len(f.benefits_tr) > 4000 || !len(f.summary) !== !len(f.summary_tr) || !len(f.benefits) !== !len(f.benefits_tr))) r.push("translation");
   if (!validJobApplication(f.apply_url.trim())) r.push("apply_url");
   const lo = f.salary_min === "" ? null : Number(f.salary_min), hi = f.salary_max === "" ? null : Number(f.salary_max);
   if ([lo, hi].some((n) => n !== null && !(n >= 0)) || (lo !== null && hi !== null && lo > hi)) r.push("salary");
@@ -124,6 +151,7 @@ export function jobProblems(e: JobEdition, f: JobForm, contact: string, now = ne
 }
 
 export const PROBLEM: Record<string, L> = {
+  translation: l("Finish the second language: every part filled in above needs its translation, or clear it completely.", "Ολοκληρώστε τη δεύτερη γλώσσα: κάθε συμπληρωμένο πεδίο χρειάζεται μετάφραση, διαφορετικά αφήστε την εντελώς κενή."),
   summary: l("Keep the card summary within 500 characters.", "Η σύνοψη πρέπει να έχει έως 500 χαρακτήρες."),
   title: l("Enter a job title (3–120 characters).", "Συμπληρώστε τίτλο θέσης (3–120 χαρακτήρες)."), language: l("Choose the listing language.", "Επιλέξτε γλώσσα αγγελίας."),
   category: l("Choose a category.", "Επιλέξτε κατηγορία."), location: l("Choose a location, or name it under “Other location”.", "Επιλέξτε τοποθεσία ή γράψτε την στην «Άλλη τοποθεσία»."),

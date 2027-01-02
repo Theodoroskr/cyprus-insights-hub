@@ -12,7 +12,7 @@ import { uploadMarketplaceImage } from "@/components/marketplace/upload";
 import { Pick } from "@/components/jobs/Pick";
 import { logoUrl, useJobLists } from "@/hooks/useJobs";
 import { flushJobEmails } from "@/lib/jobActions";
-import { ARRANGEMENTS, EDITION_NAME, LANGUAGES, LEVELS, PERIODS, PROBLEM, TYPES, emptyJob, jobError, jobProblems, toForm, todayIn, type JobEdition, type JobField, type JobForm, type Lang } from "@/lib/jobs";
+import { ARRANGEMENTS, EDITION_NAME, LANGUAGES, LEVELS, PERIODS, PROBLEM, TEXT_FIELDS, TYPES, emptyJob, jobError, jobProblems, otherLang, toForm, todayIn, type JobEdition, type JobField, type JobForm, type Lang } from "@/lib/jobs";
 
 type Row = Record<string, any>;
 /** Create, resume or revise one vacancy. Edits of a live vacancy are kept apart until an editor approves them. */
@@ -31,6 +31,7 @@ function Editor({ job, employer, edition, lang, onDone, savedContact }: Paramete
   const [contact, setContact] = useState(savedContact || (job ? "" : user?.email ?? ""));
   const [problems, setProblems] = useState<string[]>([]);
   const [featured, setFeatured] = useState(!!job?.featured);
+  const [both, setBoth] = useState(() => TEXT_FIELDS.some((k) => f[`${k}_tr`]));
   const [busy, setBusy] = useState(false);
   const set = (k: JobField) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const hasFeatured = useQuery({ queryKey: ["job-credits", employer.id], queryFn: async () => (await supabase.from("job_credits").select("*").eq("employer_id", employer.id)).data ?? [] }).data?.some((c) => c.featured && c.edition === edition && c.quantity > 0);
@@ -74,6 +75,8 @@ function Editor({ job, employer, edition, lang, onDone, savedContact }: Paramete
   const opts = (m: Record<string, { en: string; el: string }>) => Object.entries(m).map(([k, v]) => [k, v[lang]] as [string, string]);
   const named = (r: { slug: string; label_en: string; label_el: string }) => [r.slug, lang === "el" ? r.label_el : r.label_en] as [string, string];
   const opt = t("optional", "προαιρετικό");
+  const second = LANGUAGES[otherLang(f.language as Lang)][lang], inSecond = (label: string) => `${label} – ${second}`;
+  const dropSecond = () => { if (TEXT_FIELDS.some((k) => f[`${k}_tr`]) && !window.confirm(t(`Remove the ${second} text?`, "Να αφαιρεθεί το κείμενο της δεύτερης γλώσσας;"))) return; setF((x) => ({ ...x, ...Object.fromEntries(TEXT_FIELDS.map((k) => [`${k}_tr`, ""])) })); setBoth(false); };
 
   return (
     <form className="space-y-8" onSubmit={(e) => { e.preventDefault(); submit(); }} data-testid="job-editor">
@@ -100,6 +103,19 @@ function Editor({ job, employer, edition, lang, onDone, savedContact }: Paramete
         {area("responsibilities", t("Responsibilities", "Αρμοδιότητες"), 6000)}
         {area("requirements", t("Requirements", "Απαιτούμενα προσόντα"), 6000)}
         {area("benefits", `${t("Benefits", "Παροχές")} (${opt})`, 4000)}
+      </fieldset>
+      <fieldset id="job-translation" tabIndex={-1} className="grid gap-5"><legend className="font-serif text-lg font-bold mb-3">{t("Second language", "Δεύτερη γλώσσα")} ({opt})</legend>
+        <p className="text-sm text-muted-foreground">{t("One listing, one link: readers see the text in the language they browse in.", "Μία αγγελία, ένας σύνδεσμος: οι αναγνώστες βλέπουν το κείμενο στη γλώσσα που διαβάζουν.")}</p>
+        {problems.includes("translation") && <p className="text-sm text-destructive" role="alert">{PROBLEM.translation[lang]}</p>}
+        {both ? <>
+          {input("title_tr", inSecond(t("Job title", "Τίτλος θέσης")), { maxLength: 120 })}
+          {area("summary_tr", inSecond(t("Job card summary", "Σύνοψη αγγελίας")), 500)}
+          {area("description_tr", inSecond(t("Job description", "Περιγραφή θέσης")), 8000)}
+          {area("responsibilities_tr", inSecond(t("Responsibilities", "Αρμοδιότητες")), 6000)}
+          {area("requirements_tr", inSecond(t("Requirements", "Απαιτούμενα προσόντα")), 6000)}
+          {area("benefits_tr", inSecond(t("Benefits", "Παροχές")), 4000)}
+          <Button type="button" variant="outline" className="justify-self-start" onClick={dropSecond}>{t("Remove second language", "Αφαίρεση δεύτερης γλώσσας")}</Button>
+        </> : <Button type="button" variant="outline" className="justify-self-start" onClick={() => setBoth(true)}>{t("Add text in", "Προσθήκη κειμένου:")} {second}</Button>}
       </fieldset>
       <fieldset className="grid md:grid-cols-2 gap-5"><legend className="font-serif text-lg font-bold mb-3">{t("Applications and pay", "Αιτήσεις και αποδοχές")}</legend>
         {input("apply_url", t("Application website or email link", "Ιστότοπος ή σύνδεσμος email αίτησης"), { placeholder: "https:// or mailto:hr@example.com?subject=Job%20title", maxLength: 1000 })}

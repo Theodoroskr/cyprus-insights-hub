@@ -4396,6 +4396,7 @@ export type Database = {
         Row: {
           apply_url: string | null
           benefits: string | null
+          benefits_tr: string | null
           category: string | null
           closed_at: string | null
           company_checked: boolean
@@ -4404,6 +4405,7 @@ export type Database = {
           credit_id: string | null
           deadline: string | null
           description: string
+          description_tr: string | null
           edition: string
           editor_note: string | null
           employer_id: string
@@ -4422,7 +4424,9 @@ export type Database = {
           published_at: string | null
           remote_eligibility: string | null
           requirements: string
+          requirements_tr: string | null
           responsibilities: string
+          responsibilities_tr: string | null
           revision_status: string | null
           salary_currency: string | null
           salary_max: number | null
@@ -4433,7 +4437,9 @@ export type Database = {
           status: string
           submitted_at: string | null
           summary: string | null
+          summary_tr: string | null
           title: string
+          title_tr: string | null
           updated_at: string
           work_arrangement: string | null
           job_card: Json | null
@@ -4443,6 +4449,7 @@ export type Database = {
         Insert: {
           apply_url?: string | null
           benefits?: string | null
+          benefits_tr?: string | null
           category?: string | null
           closed_at?: string | null
           company_checked?: boolean
@@ -4451,6 +4458,7 @@ export type Database = {
           credit_id?: string | null
           deadline?: string | null
           description?: string
+          description_tr?: string | null
           edition: string
           editor_note?: string | null
           employer_id: string
@@ -4469,7 +4477,9 @@ export type Database = {
           published_at?: string | null
           remote_eligibility?: string | null
           requirements?: string
+          requirements_tr?: string | null
           responsibilities?: string
+          responsibilities_tr?: string | null
           revision_status?: string | null
           salary_currency?: string | null
           salary_max?: number | null
@@ -4480,13 +4490,16 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           summary?: string | null
+          summary_tr?: string | null
           title?: string
+          title_tr?: string | null
           updated_at?: string
           work_arrangement?: string | null
         }
         Update: {
           apply_url?: string | null
           benefits?: string | null
+          benefits_tr?: string | null
           category?: string | null
           closed_at?: string | null
           company_checked?: boolean
@@ -4495,6 +4508,7 @@ export type Database = {
           credit_id?: string | null
           deadline?: string | null
           description?: string
+          description_tr?: string | null
           edition?: string
           editor_note?: string | null
           employer_id?: string
@@ -4513,7 +4527,9 @@ export type Database = {
           published_at?: string | null
           remote_eligibility?: string | null
           requirements?: string
+          requirements_tr?: string | null
           responsibilities?: string
+          responsibilities_tr?: string | null
           revision_status?: string | null
           salary_currency?: string | null
           salary_max?: number | null
@@ -4524,7 +4540,9 @@ export type Database = {
           status?: string
           submitted_at?: string | null
           summary?: string | null
+          summary_tr?: string | null
           title?: string
+          title_tr?: string | null
           updated_at?: string
           work_arrangement?: string | null
         }
@@ -9416,11 +9434,19 @@ export type Database = {
         Args: { _id: string; _kind: string; _note?: string }
         Returns: undefined
       }
+      job_open_credit: {
+        Args: { _edition: string; _employer: string; _featured: boolean }
+        Returns: string
+      }
       job_problems: {
         Args: { _d: Json; _edition: string; _employer: string }
         Returns: string[]
       }
       job_public: { Args: { _edition: string; _slug: string }; Returns: Json }
+      job_publish_now: {
+        Args: { _company: boolean; _id: string; _link: boolean }
+        Returns: string
+      }
       job_review: {
         Args: { _action: string; _id: string; _note?: string }
         Returns: string
