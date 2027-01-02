@@ -18,6 +18,7 @@ import { flagDealForReview } from "./dealFlag.ts";
 import { isTourismStory } from "../_shared/tourismNews.ts";
 import { isEnergyStory } from "../_shared/energyNews.ts";
 import { ECB_PRESS_FEED, ecbFeedMarkdown, officialStoryAllowed } from "./officialListing.ts";
+import { datedListing, fullHeadline, releaseTime } from "./datedListing.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -223,6 +224,21 @@ If no distinct articles can be identified, return an empty array.`;
 }
 
 // Strip common boilerplate patterns from scraped markdown
+/** These two sites drop connections at random, so a failed read gets one more ordinary try. */
+const UNSTEADY_SITES = ["mokas", "bank-of-cyprus-press"];
+async function readPage(slug: string, apiKey: string, options: Record<string, unknown>): Promise<Response> {
+  const read = () => fetch("https://api.firecrawl.dev/v2/scrape", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(options),
+  });
+  const first = await read();
+  if (first.ok || first.status < 500 || !UNSTEADY_SITES.includes(slug)) return first;
+  await first.body?.cancel();
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  return await read();
+}
+
 async function sha256(input: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -364,18 +380,11 @@ Deno.serve(async (req) => {
           }
         }
         if (!markdown) {
-          const scrapeResponse = await fetch("https://api.firecrawl.dev/v2/scrape", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              url: scrapeUrl,
-              formats: ["markdown", "links"],
-              onlyMainContent: false,
-              waitFor: 5000,
-            }),
+          const scrapeResponse = await readPage(source.slug, FIRECRAWL_API_KEY, {
+            url: scrapeUrl,
+            formats: ["markdown", "links"],
+            onlyMainContent: false,
+            waitFor: 5000,
           });
 
           if (!scrapeResponse.ok) {
@@ -394,10 +403,13 @@ Deno.serve(async (req) => {
         }
 
         if (markdown) {
-          // Extract articles using AI
-          const articles = await extractArticles(prepareListingMarkdown(markdown), source.name, source.url, LOVABLE_API_KEY);
+          // Official dated lists are read by rule; every other source is extracted using AI
+          const dated = datedListing(source.slug, markdown);
+          const articles: Array<{ title: string; body: string; url?: string; source_url?: string; image_url?: string; date?: string }> = dated
+            ? dated.stories.map((s) => ({ ...s, body: "" }))
+            : await extractArticles(prepareListingMarkdown(markdown), source.name, source.url, LOVABLE_API_KEY);
           sourceResult.articles_found = articles.length;
-          if (articles.length === 0) sourceResult.errors.push("No articles recognised on the news page");
+          if (dated ? dated.listed === 0 : articles.length === 0) sourceResult.errors.push("No articles recognised on the news page");
 
           // Ingest each article
           for (const article of articles) {
@@ -407,7 +419,10 @@ Deno.serve(async (req) => {
               continue;
             }
 
-            const sourceId = `${source.slug}:${article.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60)}`;
+            let titleKey = article.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
+            // A Greek headline leaves almost nothing here ("2026"), so dated lists use the address instead.
+            if (article.date && titleKey.length < 15) titleKey = (article.url || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(-60);
+            const sourceId = `${source.slug}:${titleKey}`;
 
             const { data: existing } = await supabase
               .from("cna_articles")
@@ -432,24 +447,18 @@ Deno.serve(async (req) => {
             if (article.url && article.url.startsWith("http")) {
               try {
                 console.log(`  Deep-scraping article: ${article.url}`);
-                const articleScrape = await fetch("https://api.firecrawl.dev/v2/scrape", {
-                  method: "POST",
-                  headers: {
-                    Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
-                    "Content-Type": "application/json",
-                  },
-                  body: JSON.stringify({
-                    url: article.url,
-                    formats: ["markdown"],
-                    onlyMainContent: true,
-                    waitFor: 3000,
-                  }),
+                const articleScrape = await readPage(source.slug, FIRECRAWL_API_KEY, {
+                  url: article.url,
+                  formats: ["markdown"],
+                  onlyMainContent: true,
+                  waitFor: 3000,
                 });
 
                 if (articleScrape.ok) {
                   const articleData = await articleScrape.json();
                   deepStatus = (articleData.data?.metadata || articleData.metadata)?.statusCode ?? null;
                   let articleMarkdown = articleData.data?.markdown || articleData.markdown || "";
+                  if (article.date) article.title = fullHeadline(article.title, articleMarkdown);
                   articleMarkdown = cleanBoilerplate(articleMarkdown);
                   if (articleMarkdown.length > fullBody.length + 50) {
                     fullBody = articleMarkdown;
@@ -521,7 +530,7 @@ Deno.serve(async (req) => {
 
             // A publisher logo, or a photo another story already uses, is not this story's own picture.
             // New official-source permissions cover text, not separately owned photos.
-            const textOnlySource = ["ec-tourism", "edpb-news", "edps-press"].includes(source.slug);
+            const textOnlySource = ["ec-tourism", "edpb-news", "edps-press", "resec-fund", "energy-gov-cy"].includes(source.slug);
             let storyPicture = textOnlySource ? null : ownStoryImage(articleImageUrl);
             if (storyPicture) {
               const { data: samePicture } = await supabase.from("cna_articles").select("id").eq("image_url", storyPicture).limit(1);
@@ -575,7 +584,7 @@ Deno.serve(async (req) => {
                 greece_related: isGreeceRelated({ title: article.title, summary: intelligence.summary, body: fullBody, tags: intelligence.tags, edition: gr?.edition }),
                 quality_flag: qualityFlag,
                 status,
-                published_at: status === "published" ? new Date().toISOString() : null,
+                published_at: status === "published" ? (article.date ? releaseTime(article.date) : new Date().toISOString()) : null,
               });
 
             if (insertError) {

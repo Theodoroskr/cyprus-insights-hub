@@ -4,7 +4,9 @@
 - [x] Repair ECB collection (14 new records) and METLEN listing (6 new records); EAC production address corrected but pause retained. Existing drafts unchanged.
 - [x] Activate Commission Tourism, EDPB and EDPS under published text-reuse terms: 5/15/13 published stories. Three tourism overview pages archived; dated news eligibility verified on deployed retry.
 - [x] Verify deployed collection, official-source records, temporary editor source list, desktop/phone links and reader pages; 35 tests passed and independent review clean. METLEN remains Greece edition, not the Cyprus Energy feed.
-- [ ] Alpha Bank, Bank of Cyprus and MOKAS collection remains unresolved: external access/connection failures; RES Fund awaits a valid certificate; Energy Service awaits a reachable validated listing. EAC needs an editorial rule excluding routine outages before activation. No access/TLS bypass.
+- [x] RES Fund, Energy Service (now the Ministry's gov.cy news) and MOKAS repaired with dated-list rules; five stories published with their own dates.
+- [x] Activate EAC (no outage notices; 4 stories) and Alpha Bank Cyprus (5 stories) — owner confirmed written permission 2 January 2027. Re-run creates no duplicates; reader pages verified live.
+- [ ] Bank of Cyprus — collector ready; waits on the bank's website accepting connections (checked automatically every 6 hours).
 - [ ] Publish SMEHub navigation — waits on owner publication; collection changes and new stories are already live.
 ## Directory visibility
 - [x] Add practical no-match search guidance and a direct jump from the directory search area.
