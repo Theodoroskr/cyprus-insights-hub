@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { canonicalArticleUrl, listingPageProblem, notAStoryPage, prepareListingMarkdown } from "../../supabase/functions/scrape-sources/listingPage";
+import { canonicalArticleUrl, listingPageProblem, notAStoryPage, prepareListingMarkdown, storySourceKey } from "../../supabase/functions/scrape-sources/listingPage";
 
 const realListing = "# News\n\n" + Array.from({ length: 10 }, (_, i) => `- [Announcement number ${i} about tax](https://example.cy/news/${i})`).join("\n");
 
@@ -22,6 +22,32 @@ describe("listingPageProblem", () => {
 
   it("flags empty pages", () => {
     expect(listingPageProblem("", 200)).toBe("No meaningful content scraped");
+  });
+});
+
+describe("storySourceKey", () => {
+  it("keeps Greek headlines with the same year distinct", () => {
+    const first = storySourceKey("ΕΛΣΤΑΤ: Αύξηση 1,6% στη βιομηχανική παραγωγή το 2026");
+    const second = storySourceKey("ΕΛΣΤΑΤ: Μείωση 1,9% στο εμπορικό έλλειμμα το 2026");
+    expect(first).toContain("ελστατ");
+    expect(second).toContain("ελστατ");
+    expect(first).not.toBe(second);
+  });
+
+  it("recognises the same Greek headline despite case, accents and punctuation", () => {
+    expect(storySourceKey("Νέα αύξηση των επιτοκίων το 2026!"))
+      .toBe(storySourceKey("ΝΕΑ ΑΥΞΗΣΗ ΤΩΝ ΕΠΙΤΟΚΙΩΝ ΤΟ 2026"));
+  });
+
+  it("keeps the existing English headline key", () => {
+    expect(storySourceKey("Bank posts €42m profit in 2026")).toBe("bankposts42mprofitin2026");
+  });
+
+  it("uses the story address when a headline leaves too short a key", () => {
+    expect(storySourceKey("2026", "https://example.gr/news/tax-reform"))
+      .toBe("httpsexamplegrnewstaxreform");
+    expect(storySourceKey("2026", "https://example.gr/news/budget"))
+      .toBe("httpsexamplegrnewsbudget");
   });
 });
 

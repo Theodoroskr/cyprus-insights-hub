@@ -32,6 +32,22 @@ export function listingPageProblem(markdown: string, statusCode?: number | null)
 }
 
 /**
+ * Duplicate-check key within one source. Keep Greek letters: stripping them leaves
+ * unrelated Greek headlines with the same digits (often just the year).
+ * Very short keys use the story address, which distinguishes short headlines too.
+ */
+export function storySourceKey(title: string, url?: string | null): string {
+  const key = (title || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\p{Script=Greek}]/gu, "")
+    .slice(0, 60);
+  if (key.length >= 15 || !url) return key;
+  return url.toLowerCase().replace(/[^a-z0-9\p{Script=Greek}]/gu, "").slice(-60) || key;
+}
+
+/**
  * Duplicate-check key for an article URL. Keeps meaningful query strings
  * (e.g. GetFile.aspx?guid=…, PressRelease?id=…) and drops only tracking parameters.
  */

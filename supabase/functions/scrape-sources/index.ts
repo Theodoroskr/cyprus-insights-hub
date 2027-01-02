@@ -10,7 +10,7 @@ import { grEditionFields } from "../_shared/greeceEdition.ts";
 import { isGreeceRelated } from "../_shared/greeceRelated.ts";
 import { cleanArticleMarkdown, stripPlayerArtifacts } from "./cleanArticleMarkdown.ts";
 import { articleQualityProblem } from "../_shared/articleQuality.ts";
-import { articlePageProblem, canonicalArticleUrl, notAStoryPage, describesMissingPage, listingPageProblem, prepareListingMarkdown } from "./listingPage.ts";
+import { articlePageProblem, canonicalArticleUrl, notAStoryPage, describesMissingPage, listingPageProblem, prepareListingMarkdown, storySourceKey } from "./listingPage.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { requireTrustedCaller, deniedResponse } from "../_shared/requireTrustedCaller.ts";
 import { routeSourceItem, resolveSourcePath } from "../_shared/announcements.ts";
@@ -419,10 +419,7 @@ Deno.serve(async (req) => {
               continue;
             }
 
-            let titleKey = article.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
-            // A Greek headline leaves almost nothing here ("2026"), so dated lists use the address instead.
-            if (article.date && titleKey.length < 15) titleKey = (article.url || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(-60);
-            const sourceId = `${source.slug}:${titleKey}`;
+            const sourceId = `${source.slug}:${storySourceKey(article.title, article.url)}`;
 
             const { data: existing } = await supabase
               .from("cna_articles")

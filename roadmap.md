@@ -8,6 +8,8 @@
 - [x] Activate EAC (no outage notices; 4 stories) and Alpha Bank Cyprus (5 stories) — owner confirmed written permission 2 January 2027. Re-run creates no duplicates; reader pages verified live.
 - [ ] Bank of Cyprus — collector ready; waits on the bank's website accepting connections (checked automatically every 6 hours).
 - [ ] Publish SMEHub navigation — waits on owner publication; collection changes and new stories are already live.
+- [x] Fix Greek duplicate keys: retain Greek letters, use story addresses for very short headline keys, preserve URL/content dedupe; collector deployed and 42 focused tests passed. Manual live collection was not available without a trusted session; the next scheduled run will exercise it.
+
 ## Directory visibility
 - [x] Add practical no-match search guidance and a direct jump from the directory search area.
 - [x] Link the existing registration, VAT and AML guides back to company search, with official-record caveats.
